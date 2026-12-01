@@ -105,6 +105,7 @@ const EXPECTED: Record<string, Expectation> = {
     "timelapse.revokeDesktopDevice": users("timelapse:write"),
     "timelapse.assignBrowserLabelVariant": users("timelapse:write"),
     "timelapse.assignBrowserWarningVariant": users("timelapse:write"),
+    "timelapse.assignBrowserHiddenVariant": users("timelapse:write"),
     "timelapse.getRecordingAvailability": users("timelapse:read"),
     "timelapse.createRecordingSession": users("timelapse:write"),
     "timelapse.getLookoutDrafts": users("timelapse:read"),

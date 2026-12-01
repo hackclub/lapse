@@ -165,6 +165,13 @@ export const BrowserLabelVariantSchema = z.enum(["none", "badge-less-stable", "b
 export type BrowserWarningVariant = z.infer<typeof BrowserWarningVariantSchema>;
 export const BrowserWarningVariantSchema = z.enum(["none", "warning"]);
 
+/**
+ * Whether, on a computer, the recording mode picker leaves out the Browser option and offers it only through a small
+ * "Record in browser instead" link, as part of an A/B test.
+ */
+export type BrowserHiddenVariant = z.infer<typeof BrowserHiddenVariantSchema>;
+export const BrowserHiddenVariantSchema = z.enum(["none", "hidden"]);
+
 export const timelapseRouterContract = oc.tag(ROUTER_TAGS.timelapse).router({
     query: contract("GET", "/timelapse/query")
         .route({ description: "Finds a timelapse by its ID. This endpoint will return a different view if the user owns the timelapse." })
@@ -303,6 +310,11 @@ export const timelapseRouterContract = oc.tag(ROUTER_TAGS.timelapse).router({
         .route({ description: "Puts the user in a variant of the Browser recording warning A/B test, or returns the one they already have. `null` when the user isn't part of the test." })
         .input(z.object({}))
         .output(apiResult({ variant: BrowserWarningVariantSchema.nullable() })),
+
+    assignBrowserHiddenVariant: contract("POST", "/timelapse/assignBrowserHiddenVariant")
+        .route({ description: "Puts the user in a variant of the hidden Browser option A/B test, or returns the one they already have. `null` when the user isn't part of the test." })
+        .input(z.object({}))
+        .output(apiResult({ variant: BrowserHiddenVariantSchema.nullable() })),
 
     getRecordingAvailability: contract("GET", "/timelapse/getRecordingAvailability")
         .route({ description: "Returns which recording modes the user can start right now. The Browser (screen) mode can be unavailable, e.g. during maintenance." })

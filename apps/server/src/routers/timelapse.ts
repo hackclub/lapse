@@ -22,7 +22,7 @@ import * as lookout from "@/lookout.js";
 import { archiveLookoutDraft, createLookoutDraft, restoreLookoutDraft } from "@/lookoutDraftEvents.js";
 import { finalizeIfPending, finalizeLookoutDraft, intentOf, storePublishIntent, timelapseUrl } from "@/lookoutPublish.js";
 import { createPairingCode, generatePanelToken } from "@/lookoutDesktop.js";
-import { assignBrowserLabelVariant, assignBrowserWarningVariant } from "@/experiments.js";
+import { assignBrowserHiddenVariant, assignBrowserLabelVariant, assignBrowserWarningVariant } from "@/experiments.js";
 import { BROWSER_RECORDING_MAINTENANCE_MESSAGE, isBrowserRecordingAvailable } from "@/recordingAvailability.js";
 import { notifyTimelapseChanged } from "@/changeWebhook.js";
 import { decodeChangeCursor, listTimelapseChanges } from "@/timelapseChanges.js";
@@ -637,6 +637,12 @@ export default os.router({
         .use(authorize("timelapse.assignBrowserWarningVariant"))
         .handler(async (req) => {
             return apiOk({ variant: await assignBrowserWarningVariant(req.context.user) });
+        }),
+
+    assignBrowserHiddenVariant: os.assignBrowserHiddenVariant
+        .use(authorize("timelapse.assignBrowserHiddenVariant"))
+        .handler(async (req) => {
+            return apiOk({ variant: await assignBrowserHiddenVariant(req.context.user) });
         }),
 
     getRecordingAvailability: os.getRecordingAvailability

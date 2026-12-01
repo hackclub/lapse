@@ -1,22 +1,23 @@
 import { randomInt } from "node:crypto";
-import type { BrowserLabelVariant, BrowserWarningVariant } from "@hackclub/lapse-api";
-
+import type { BrowserHiddenVariant, BrowserLabelVariant, BrowserWarningVariant } from "@hackclub/lapse-api";
 
 import { database } from "@/db.js";
 import { isHackatimeRestricted } from "@/routers/hackatime.js";
 import type * as safe from "@/secrets.js";
 
 /**
- * Two A/B tests on the recording mode picker, run side by side and assigned independently, to see what moves people
- * from the Browser option to the Lookout desktop app:
+ * A/B tests on the recording mode picker, assigned independently, to see what moves people from the Browser option to
+ * the Lookout desktop app:
  *
  * - `browser-label`: whether and how the Browser option is labelled (see `BrowserLabelVariant`).
  * - `browser-warning`: whether starting a Browser recording first asks "are you sure?" and recommends the desktop app.
+ * - `browser-hidden`: whether, on a computer, the Browser option is tucked behind a "Record in browser instead" link.
+ *   The client only asks for a variant on Windows, macOS and Linux, so only those users are in it.
  *
  * Outcomes are read from `Timelapse.recordedWith` and the `mode` on `created` draft events, for users with an
  * `ExperimentAssignment` row. Set a test's `*_TEST_ACTIVE` to `false` to end it.
  *
- * Both ended on 2026-12-01: everyone now gets the warning and a "Less stable" note under Browser, the two that moved
+ * `browser-label` and `browser-warning` ended on 2026-12-01: everyone now gets the warning and a "Less stable" note under Browser, the two that moved
  * people to the desktop app. The endpoints stay for older clients and return `null`; the rows are kept for reference.
  */
 export const BROWSER_LABEL_EXPERIMENT = "browser-label";
@@ -26,6 +27,10 @@ const BROWSER_LABEL_VARIANTS: readonly BrowserLabelVariant[] = ["none", "badge-l
 export const BROWSER_WARNING_EXPERIMENT = "browser-warning";
 export const BROWSER_WARNING_TEST_ACTIVE = false;
 const BROWSER_WARNING_VARIANTS: readonly BrowserWarningVariant[] = ["none", "warning"];
+
+export const BROWSER_HIDDEN_EXPERIMENT = "browser-hidden";
+export const BROWSER_HIDDEN_TEST_ACTIVE = true;
+const BROWSER_HIDDEN_VARIANTS: readonly BrowserHiddenVariant[] = ["none", "hidden"];
 
 /**
  * Returns the user's variant, assigning one at random the first time. Users who can't record in the browser at all
@@ -64,4 +69,11 @@ export async function assignBrowserWarningVariant(user: safe.User): Promise<Brow
         return null;
 
     return await assignVariant(user, BROWSER_WARNING_EXPERIMENT, BROWSER_WARNING_VARIANTS);
+}
+
+export async function assignBrowserHiddenVariant(user: safe.User): Promise<BrowserHiddenVariant | null> {
+    if (!BROWSER_HIDDEN_TEST_ACTIVE)
+        return null;
+
+    return await assignVariant(user, BROWSER_HIDDEN_EXPERIMENT, BROWSER_HIDDEN_VARIANTS);
 }

@@ -87,6 +87,7 @@ export const POLICIES = {
         revokeDesktopDevice: { access: "user", scopes: ["timelapse:write"] },
         assignBrowserLabelVariant: { access: "user", scopes: ["timelapse:write"] },
         assignBrowserWarningVariant: { access: "user", scopes: ["timelapse:write"] },
+        assignBrowserHiddenVariant: { access: "user", scopes: ["timelapse:write"] },
         getRecordingAvailability: { access: "user", scopes: ["timelapse:read"] },
         createRecordingSession: { access: "user", scopes: ["timelapse:write"] },
         getLookoutDrafts: { access: "user", scopes: ["timelapse:read"] },

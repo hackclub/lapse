@@ -4,7 +4,7 @@ import clsx from "clsx";
 import Icon from "@hackclub/icons";
 import { LookoutProvider, useLookout } from "@lookout/react";
 import type { CaptureMode } from "@lookout/react";
-import type { RecordingMode } from "@hackclub/lapse-api";
+import type { BrowserHiddenVariant, RecordingMode } from "@hackclub/lapse-api";
 
 import type { IconGlyph } from "@/common";
 import { api } from "@/api";
@@ -13,6 +13,15 @@ import { useHackatimeLinkStatus } from "@/hooks/useHackatimeRelink";
 import { useInterval } from "@/hooks/useInterval";
 import { useRecordingKeepAwake } from "@/hooks/useRecordingKeepAwake";
 import { checkBrowserRecorderSupport } from "@/components/lookout/engineSupport";
+import {
+  desktopDownloadFor,
+  detectPlatform,
+  hasUsedDesktopApp,
+  LOOKOUT_SITE,
+  rememberDesktopAppUsed,
+  supportsDesktopApp,
+  type ClientPlatform,
+} from "@/components/lookout/desktopDownload";
 import { storeSession } from "@/components/lookout/sessions";
 import { holdRecordingLock, pauseSessionOnExit } from "@/components/lookout/recordingPresence";
 import {
@@ -369,6 +378,17 @@ export default function LookoutRecorder() {
   const [fullCaptureUrl, setFullCaptureUrl] = useState<string | null>(null);
   const [pickingCamera, setPickingCamera] = useState(false);
   const [desktopLaunched, setDesktopLaunched] = useState(false);
+  // When the deep link last fired, and whether the session has since started recording - the only sign we get that
+  // the desktop app is installed and picked it up.
+  const [desktopLaunchedAt, setDesktopLaunchedAt] = useState(0);
+  const [desktopStarted, setDesktopStarted] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  const [platform, setPlatform] = useState<ClientPlatform>("unknown");
+  const [knownDesktopUser, setKnownDesktopUser] = useState(false);
+  // On a computer, half of users only get Browser through a link under Start (the `browser-hidden` A/B test).
+  const [browserHiddenVariant, setBrowserHiddenVariant] = useState<BrowserHiddenVariant | null>(null);
+  const [browserHiddenSettled, setBrowserHiddenSettled] = useState(false);
+  const [browserRevealed, setBrowserRevealed] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [phase, setPhase] = useState<"checking" | "ready">("checking");
   const hackatimeStatus = useHackatimeLinkStatus();
@@ -502,6 +522,66 @@ export default function LookoutRecorder() {
     return () => { cancelled = true; };
   }, []);
 
+  useEffect(() => {
+    setPlatform(detectPlatform());
+    setKnownDesktopUser(hasUsedDesktopApp());
+  }, []);
+
+  // The picker waits for the variant so the Browser tile never disappears under the user, but never for more than this.
+  useEffect(() => {
+    if (phase !== "ready" || !auth.currentUser)
+      return;
+
+    const current = detectPlatform();
+    if (!supportsDesktopApp(current)) {
+      setBrowserHiddenSettled(true);
+      return;
+    }
+
+    let cancelled = false;
+    const timeout = setTimeout(() => setBrowserHiddenSettled(true), 1500);
+    api.timelapse.assignBrowserHiddenVariant({})
+      .then(res => {
+        if (!cancelled && res.ok)
+          setBrowserHiddenVariant(res.data.variant);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled)
+          setBrowserHiddenSettled(true);
+      });
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
+  }, [phase, auth.currentUser]);
+
+  useInterval(() => {
+    if (!desktopLaunched || !config || desktopStarted)
+      return;
+
+    setNow(Date.now());
+    api.timelapse.pollLookoutStatus({ draftId: config.draftId })
+      .then(res => {
+        if (!res.ok || res.data.lookoutStatus === "pending")
+          return;
+
+        setDesktopStarted(true);
+        setKnownDesktopUser(true);
+        rememberDesktopAppUsed();
+      })
+      .catch(() => {});
+  }, desktopLaunched && !desktopStarted ? 3000 : null);
+
+  function launchDesktop(cfg: LookoutSessionConfig) {
+    window.location.href = desktopSessionLink(cfg.lookoutToken);
+    setDesktopStarted(false);
+    setDesktopLaunchedAt(Date.now());
+    setNow(Date.now());
+    setDesktopLaunched(true);
+  }
+
   async function createSessionAndStart(mode: RecordingMode, onReady: (cfg: LookoutSessionConfig) => void) {
     setIsCreating(true);
     try {
@@ -603,8 +683,7 @@ export default function LookoutRecorder() {
 
   function startWithConfig(cfg: LookoutSessionConfig) {
     if (selectedMode === "desktop") {
-      window.location.href = desktopSessionLink(cfg.lookoutToken);
-      setDesktopLaunched(true);
+      launchDesktop(cfg);
       return;
     }
 
@@ -626,7 +705,13 @@ export default function LookoutRecorder() {
     }
   }
 
-  if (phase === "checking") {
+  // A paused Browser recording has to be resumable in the Browser, whatever the test says.
+  const showBrowserOption = browserHiddenVariant !== "hidden"
+    || browserRevealed
+    || selectedMode === "screen"
+    || (resumingDraft !== null && !resumingDraft.recordedOnDesktop);
+
+  if (phase === "checking" || (phase === "ready" && !browserHiddenSettled)) {
     return (
       <RootLayout showHeader={false}>
         <div className="flex items-center justify-center h-app text-muted">Loading...</div>
@@ -644,6 +729,10 @@ export default function LookoutRecorder() {
 
   if (desktopLaunched && config) {
     const sessionLink = desktopSessionLink(config.lookoutToken);
+    const download = desktopDownloadFor(platform);
+    // Someone who has never had a recording reach the app from here probably doesn't have it, and neither does anyone
+    // still waiting a while after the link fired. Either way, installing is the way forward, so it leads.
+    const probablyNotInstalled = !desktopStarted && (!knownDesktopUser || now - desktopLaunchedAt > 15_000);
 
     return (
       <RootLayout showHeader={false}>
@@ -651,51 +740,77 @@ export default function LookoutRecorder() {
           <div className="flex flex-col items-center text-center gap-6 max-w-md">
             <img src="/images/lookout-icon.png" alt="Lookout" className="w-16 h-16 rounded-2xl" />
             <div className="flex flex-col gap-2">
-              <h1 className="text-2xl font-bold">Opening Lookout</h1>
+              <h1 className="text-2xl font-bold">
+                {desktopStarted ? "Recording in Lookout" : probablyNotInstalled ? "Get Lookout" : "Opening Lookout"}
+              </h1>
               <p className="text-muted">
-                The Lookout desktop app should open automatically — if it has&apos;t yet, you made need to install it. We&apos;ll bring you back here to publish your timelapse once you&apos;ve finished recording.
+                {desktopStarted
+                  ? "We'll bring you back here to publish once you stop recording."
+                  : probablyNotInstalled
+                    ? "Install the Lookout app, open it, then come back and press Open Lookout."
+                    : "Press Start in the Lookout app. We'll bring you back here to publish once you're done."}
               </p>
             </div>
-            <div className="flex flex-col gap-3 w-full">
-              {/* Installing is the way out of this screen for most people who end up reading it, so it leads. */}
-              <a
-                href="https://lookout.hackclub.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full bg-red hover:bg-red/90 text-white font-bold py-3 px-6 rounded-lg transition-colors text-center"
-              >
-                Get Lookout
-              </a>
+            {!desktopStarted && (
+              <div className="flex flex-col gap-3 w-full">
+                {probablyNotInstalled && (
+                  <div className="flex flex-col gap-2 w-full">
+                    <a
+                      href={download.url}
+                      target={download.url === LOOKOUT_SITE ? "_blank" : undefined}
+                      rel="noopener noreferrer"
+                      className="w-full flex items-center justify-center gap-2 bg-red hover:bg-red/90 text-white font-bold py-3 px-6 rounded-lg transition-colors"
+                    >
+                      <Icon glyph="download" size={24} />
+                      {download.label}
+                    </a>
+                    {download.alternative && (
+                      <span className="text-sm text-muted">
+                        <a href={download.alternative.url} className="underline hover:text-white">{download.alternative.label}</a>
+                        {" · "}
+                        <a href={LOOKOUT_SITE} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">Other downloads</a>
+                      </span>
+                    )}
+                  </div>
+                )}
 
-              <div className="flex items-center gap-3 w-full">
-                <button
-                  onClick={() => setDesktopLaunched(false)}
-                  title="Go back"
-                  aria-label="Go back"
-                  className="shrink-0 flex items-center justify-center w-12 h-12 border border-slate hover:bg-darkless rounded-lg transition-colors cursor-pointer"
-                >
-                  <Icon glyph="back" size={24} />
-                </button>
-                <a
-                  href={sessionLink}
-                  className="flex-1 border border-slate hover:bg-darkless font-bold py-3 px-6 rounded-lg transition-colors text-center"
-                >
-                  Open Lookout again
-                </a>
+                <div className="flex items-center gap-3 w-full">
+                  <button
+                    onClick={() => setDesktopLaunched(false)}
+                    title="Go back"
+                    aria-label="Go back"
+                    className="shrink-0 flex items-center justify-center w-12 h-12 border border-slate hover:bg-darkless rounded-lg transition-colors cursor-pointer"
+                  >
+                    <Icon glyph="back" size={24} />
+                  </button>
+                  <a
+                    href={sessionLink}
+                    onClick={() => {
+                      setDesktopLaunchedAt(Date.now());
+                      setNow(Date.now());
+                    }}
+                    className={clsx(
+                      "flex-1 font-bold py-3 px-6 rounded-lg transition-colors text-center",
+                      probablyNotInstalled ? "border border-slate hover:bg-darkless" : "bg-red hover:bg-red/90 text-white"
+                    )}
+                  >
+                    Open Lookout{probablyNotInstalled ? "" : " again"}
+                  </a>
+                </div>
               </div>
-            </div>
+            )}
 
             {/*
               The deep link, in the flesh. Lookout has a "paste a lookout:// link" box precisely for when the
               handoff doesn't fire on its own (a browser that swallows unknown schemes, a fresh install that
               hasn't registered one yet), and this is the only place the link exists to be copied from.
             */}
-            <div className="flex flex-col gap-2 w-full pt-4 border-t border-slate">
+            {!desktopStarted && <div className="flex flex-col gap-2 w-full pt-4 border-t border-slate">
               <p className="text-sm text-muted">
                 Still nothing? Copy this link and paste it into Lookout.
               </p>
               <CopyField value={sessionLink} label="Recording session link" />
-            </div>
+            </div>}
           </div>
         </div>
       </RootLayout>
@@ -839,7 +954,7 @@ export default function LookoutRecorder() {
                 onClick={() => { setSelectedMode("desktop"); setConfirmingBrowser(false); setShowScreenBlockedNotice(false); }}
                 recommended
               />
-              <RecordingModeOption
+              {showBrowserOption && <RecordingModeOption
                 icon="web"
                 title="Browser"
                 description="Share your screen"
@@ -855,7 +970,7 @@ export default function LookoutRecorder() {
                   setConfirmingBrowser(false);
                 }}
                 note="Less stable"
-              />
+              />}
               <RecordingModeOption
                 icon="camera"
                 title="Camera"
@@ -905,6 +1020,20 @@ export default function LookoutRecorder() {
                 className="w-full bg-red hover:bg-red/90 text-white font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isCreating ? "Setting up..." : selectedMode === "desktop" ? "Open Lookout" : resumingDraft ? "Resume Recording" : "Start Recording"}
+              </button>
+            )}
+
+            {!showBrowserOption && !screenModeBlocked && (
+              <button
+                onClick={() => {
+                  setBrowserRevealed(true);
+                  setSelectedMode("screen");
+                  setConfirmingBrowser(false);
+                  setShowScreenBlockedNotice(false);
+                }}
+                className="self-center text-sm text-muted underline hover:text-white transition-colors cursor-pointer"
+              >
+                Record in browser instead
               </button>
             )}
           </div>

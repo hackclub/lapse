@@ -40,6 +40,7 @@ export const INPUTS: Record<string, unknown> = {
     "timelapse.revokeDesktopDevice": { id: ENTITY_ID },
     "timelapse.assignBrowserLabelVariant": {},
     "timelapse.assignBrowserWarningVariant": {},
+    "timelapse.assignBrowserHiddenVariant": {},
     "timelapse.getRecordingAvailability": {},
     "timelapse.createRecordingSession": { mode: "desktop" },
     "timelapse.getLookoutDrafts": {},
