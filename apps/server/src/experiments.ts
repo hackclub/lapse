@@ -15,13 +15,16 @@ import type * as safe from "@/secrets.js";
  *
  * Outcomes are read from `Timelapse.recordedWith` and the `mode` on `created` draft events, for users with an
  * `ExperimentAssignment` row. Set a test's `*_TEST_ACTIVE` to `false` to end it.
+ *
+ * Both ended on 2026-12-01: everyone now gets the warning and a "Less stable" note under Browser, the two that moved
+ * people to the desktop app. The endpoints stay for older clients and return `null`; the rows are kept for reference.
  */
 export const BROWSER_LABEL_EXPERIMENT = "browser-label";
-export const BROWSER_LABEL_TEST_ACTIVE = true;
+export const BROWSER_LABEL_TEST_ACTIVE = false;
 const BROWSER_LABEL_VARIANTS: readonly BrowserLabelVariant[] = ["none", "badge-less-stable", "badge-legacy", "text-less-stable", "text-legacy"];
 
 export const BROWSER_WARNING_EXPERIMENT = "browser-warning";
-export const BROWSER_WARNING_TEST_ACTIVE = true;
+export const BROWSER_WARNING_TEST_ACTIVE = false;
 const BROWSER_WARNING_VARIANTS: readonly BrowserWarningVariant[] = ["none", "warning"];
 
 /**

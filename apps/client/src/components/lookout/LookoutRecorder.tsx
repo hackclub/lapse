@@ -4,7 +4,7 @@ import clsx from "clsx";
 import Icon from "@hackclub/icons";
 import { LookoutProvider, useLookout } from "@lookout/react";
 import type { CaptureMode } from "@lookout/react";
-import type { BrowserLabelVariant, BrowserWarningVariant, RecordingMode } from "@hackclub/lapse-api";
+import type { RecordingMode } from "@hackclub/lapse-api";
 
 import type { IconGlyph } from "@/common";
 import { api } from "@/api";
@@ -48,23 +48,13 @@ interface LookoutSessionConfig {
   lookoutSessionId: string;
 }
 
-const BROWSER_LABELS: Record<BrowserLabelVariant, { badge?: string; note?: string }> = {
-  "none": {},
-  "badge-less-stable": { badge: "Less stable" },
-  "badge-legacy": { badge: "Legacy" },
-  "text-less-stable": { note: "Less stable" },
-  "text-legacy": { note: "Legacy" },
-};
-
-function RecordingModeOption({ icon, title, description, selected, onClick, recommended, badge, note, dimmed, unavailable }: {
+function RecordingModeOption({ icon, title, description, selected, onClick, recommended, note, dimmed, unavailable }: {
   icon: IconGlyph;
   title: string;
   description: string;
   selected: boolean;
   onClick: () => void;
   recommended?: boolean;
-  /** A muted badge in the same spot as "Recommended". */
-  badge?: string;
   /** Small muted text under the description. */
   note?: string;
   dimmed?: boolean;
@@ -86,11 +76,6 @@ function RecordingModeOption({ icon, title, description, selected, onClick, reco
       {recommended && (
         <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-red text-white text-xs font-bold px-3 py-0.5 rounded-full uppercase tracking-wide">
           Recommended
-        </span>
-      )}
-      {!recommended && badge && (
-        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-darkless border border-slate text-muted text-xs font-bold px-3 py-0.5 rounded-full uppercase tracking-wide whitespace-nowrap">
-          {badge}
         </span>
       )}
       <Icon glyph={icon} size={48} className="shrink-0" />
@@ -396,10 +381,6 @@ export default function LookoutRecorder() {
   const [engineError, setEngineError] = useState<string | null>(null);
   // Users banned on Hackatime have to record with the desktop app.
   const screenModeBlocked = hackatimeStatus === "restricted";
-  const [browserWarningVariant, setBrowserWarningVariant] = useState<BrowserWarningVariant | null>(null);
-  const browserWarningRequested = useRef(false);
-  const [browserLabelVariant, setBrowserLabelVariant] = useState<BrowserLabelVariant | null>(null);
-  const [browserLabelSettled, setBrowserLabelSettled] = useState(false);
   const [showBrowserWarning, setShowBrowserWarning] = useState(false);
   const [showScreenBlockedNotice, setShowScreenBlockedNotice] = useState(false);
   // Browser (screen) mode can be put under maintenance by the server.
@@ -498,31 +479,6 @@ export default function LookoutRecorder() {
 
   const pausedNotice = pausedDrafts?.find(d => !dismissedNotices.includes(d.id)) ?? null;
 
-  // Fetched up front so the warning is ready by the time the user presses Start. Nothing visible depends on it until
-  // then, so the picker doesn't wait for it.
-  useEffect(() => {
-    if (!auth.currentUser || browserWarningRequested.current)
-      return;
-
-    browserWarningRequested.current = true;
-    api.timelapse.assignBrowserWarningVariant({})
-      .then(res => {
-        if (res.ok)
-          setBrowserWarningVariant(res.data.variant);
-      })
-      .catch(() => {});
-
-    // The picker waits for the label so the Browser tile never changes under the user, but never for more than this.
-    setTimeout(() => setBrowserLabelSettled(true), 1500);
-    api.timelapse.assignBrowserLabelVariant({})
-      .then(res => {
-        if (res.ok)
-          setBrowserLabelVariant(res.data.variant);
-      })
-      .catch(() => {})
-      .finally(() => setBrowserLabelSettled(true));
-  }, [auth.currentUser]);
-
   useEffect(() => {
     if (phase !== "ready" || !auth.currentUser)
       return;
@@ -617,7 +573,7 @@ export default function LookoutRecorder() {
     setConfirmingBrowser(false);
 
     // Skipped when the user was already warned above, so nobody gets asked twice.
-    if (selectedMode === "screen" && browserWarningVariant === "warning" && !browserRecordingDoubtful && !options?.warningAccepted) {
+    if (selectedMode === "screen" && !browserRecordingDoubtful && !options?.warningAccepted) {
       setShowBrowserWarning(true);
       return;
     }
@@ -670,7 +626,7 @@ export default function LookoutRecorder() {
     }
   }
 
-  if (phase === "checking" || (phase === "ready" && !browserLabelSettled)) {
+  if (phase === "checking") {
     return (
       <RootLayout showHeader={false}>
         <div className="flex items-center justify-center h-app text-muted">Loading...</div>
@@ -898,7 +854,7 @@ export default function LookoutRecorder() {
                   setSelectedMode("screen");
                   setConfirmingBrowser(false);
                 }}
-                {...(browserLabelVariant ? BROWSER_LABELS[browserLabelVariant] : {})}
+                note="Less stable"
               />
               <RecordingModeOption
                 icon="camera"
