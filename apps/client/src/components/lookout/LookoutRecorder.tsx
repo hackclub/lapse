@@ -403,6 +403,7 @@ export default function LookoutRecorder() {
   const screenModeBlocked = hackatimeStatus === "restricted";
   const [showBrowserWarning, setShowBrowserWarning] = useState(false);
   const [showScreenBlockedNotice, setShowScreenBlockedNotice] = useState(false);
+  const [showDesktopUnavailableNotice, setShowDesktopUnavailableNotice] = useState(false);
   // Browser (screen) mode can be put under maintenance by the server.
   const [browserRecordingAvailable, setBrowserRecordingAvailable] = useState(true);
   const [showMaintenanceNotice, setShowMaintenanceNotice] = useState(false);
@@ -638,6 +639,16 @@ export default function LookoutRecorder() {
       setSelectedMode("desktop");
   }, [screenModeBlocked, selectedMode]);
 
+  // Chromebooks and phones can't run the desktop app, so start them on what they can use. Phones can't share their
+  // screen from a browser either. A paused desktop recording still resumes in the app, wherever it was started from.
+  const desktopUnavailable = platform === "chromeos" || platform === "mobile";
+  useEffect(() => {
+    if (!desktopUnavailable || selectedMode !== "desktop" || resumingDraft?.recordedOnDesktop)
+      return;
+
+    setSelectedMode(platform === "mobile" || screenModeBlocked ? "camera" : "screen");
+  }, [desktopUnavailable, platform, selectedMode, resumingDraft, screenModeBlocked]);
+
   function handleStart(options?: { warningAccepted?: boolean }) {
     if (selectedMode === "screen" && screenModeBlocked) {
       setShowScreenBlockedNotice(true);
@@ -660,7 +671,7 @@ export default function LookoutRecorder() {
     setConfirmingBrowser(false);
 
     // Skipped when the user was already warned above, so nobody gets asked twice.
-    if (selectedMode === "screen" && !browserRecordingDoubtful && !options?.warningAccepted) {
+    if (selectedMode === "screen" && !desktopUnavailable && !browserRecordingDoubtful && !options?.warningAccepted) {
       setShowBrowserWarning(true);
       return;
     }
@@ -934,7 +945,7 @@ export default function LookoutRecorder() {
                 <Icon glyph="important" size={20} className="shrink-0 mt-0.5" />
                 <div className="flex flex-col gap-1 leading-relaxed">
                   <span>
-                    Hey! Your browser can&apos;t run Lookout&apos;s in-browser recorder, so Browser and Camera recording probably won&apos;t work here. We recommend using Desktop instead.
+                    Hey! Your browser can&apos;t run Lookout&apos;s in-browser recorder, so Browser and Camera recording probably won&apos;t work here.{desktopUnavailable ? "" : " We recommend using Desktop instead."}
                   </span>
                   <span className="text-red/70 text-xs">Reason: {engineError}</span>
                 </div>
@@ -946,7 +957,7 @@ export default function LookoutRecorder() {
                 <Icon glyph="important" size={20} className="shrink-0 mt-0.5" />
                 <div className="flex flex-col gap-1 leading-relaxed">
                   <span>
-                    Hey! Your browser didn&apos;t properly capture your screen, so recording couldn&apos;t start. We recommend using Desktop instead.
+                    Hey! Your browser didn&apos;t properly capture your screen, so recording couldn&apos;t start.{desktopUnavailable ? "" : " We recommend using Desktop instead."}
                   </span>
                   <span className="text-red/70 text-xs">Reason: {browserError}</span>
                 </div>
@@ -965,8 +976,17 @@ export default function LookoutRecorder() {
                 title="Desktop"
                 description="Open in Lookout app"
                 selected={selectedMode === "desktop"}
-                onClick={() => { setSelectedMode("desktop"); setConfirmingBrowser(false); setShowScreenBlockedNotice(false); }}
-                recommended
+                unavailable={desktopUnavailable}
+                onClick={() => {
+                  if (desktopUnavailable) {
+                    setShowDesktopUnavailableNotice(true);
+                    return;
+                  }
+                  setSelectedMode("desktop");
+                  setConfirmingBrowser(false);
+                  setShowScreenBlockedNotice(false);
+                }}
+                recommended={!desktopUnavailable}
               />
               {showBrowserOption && <RecordingModeOption
                 icon="web"
@@ -982,8 +1002,9 @@ export default function LookoutRecorder() {
                   }
                   setSelectedMode("screen");
                   setConfirmingBrowser(false);
+                  setShowDesktopUnavailableNotice(false);
                 }}
-                note="Less stable"
+                note={desktopUnavailable ? undefined : "Less stable"}
               />}
               <RecordingModeOption
                 icon="camera"
@@ -991,9 +1012,18 @@ export default function LookoutRecorder() {
                 description="Use your webcam"
                 selected={selectedMode === "camera"}
                 dimmed={!!engineError}
-                onClick={() => { setSelectedMode("camera"); setConfirmingBrowser(false); setShowScreenBlockedNotice(false); }}
+                onClick={() => { setSelectedMode("camera"); setConfirmingBrowser(false); setShowScreenBlockedNotice(false); setShowDesktopUnavailableNotice(false); }}
               />
             </div>
+
+            {showDesktopUnavailableNotice && (
+              <div role="alert" className="flex items-start gap-3 text-sm bg-darkless border border-slate rounded-lg p-3">
+                <Icon glyph="info" size={20} className="shrink-0 mt-0.5" />
+                <span className="leading-relaxed">
+                  The Lookout desktop app isn&apos;t available on {platform === "chromeos" ? "Chromebooks" : "phones and tablets"}.
+                </span>
+              </div>
+            )}
 
             {showScreenBlockedNotice && (
               <div role="alert" className="flex items-start gap-3 text-sm bg-red/10 border border-red/30 text-red rounded-lg p-3">
@@ -1012,16 +1042,21 @@ export default function LookoutRecorder() {
                     : "Are you sure? Your browser couldn't load the recorder."}
                 </p>
                 <div className="flex gap-3">
-                  <button
-                    onClick={() => { setSelectedMode("desktop"); setConfirmingBrowser(false); }}
-                    className="flex-1 bg-red hover:bg-red/90 text-white font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer"
-                  >
-                    Use Desktop
-                  </button>
+                  {!desktopUnavailable && (
+                    <button
+                      onClick={() => { setSelectedMode("desktop"); setConfirmingBrowser(false); }}
+                      className="flex-1 bg-red hover:bg-red/90 text-white font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer"
+                    >
+                      Use Desktop
+                    </button>
+                  )}
                   <button
                     onClick={() => handleStart()}
                     disabled={isCreating}
-                    className="flex-1 border border-slate hover:bg-darkless font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className={clsx(
+                      "flex-1 font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
+                      desktopUnavailable ? "bg-red hover:bg-red/90 text-white" : "border border-slate hover:bg-darkless"
+                    )}
                   >
                     {isCreating ? "Setting up..." : selectedMode === "camera" ? "Try Camera anyway" : "Try Browser anyway"}
                   </button>
