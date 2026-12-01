@@ -11,7 +11,8 @@ import type * as safe from "@/secrets.js";
  *
  * - `browser-label`: whether and how the Browser option is labelled (see `BrowserLabelVariant`).
  * - `browser-warning`: whether starting a Browser recording first asks "are you sure?" and recommends the desktop app.
- * - `browser-hidden`: whether, on a computer, the Browser option is tucked behind a "Record in browser instead" link.
+ * - `browser-hidden`: whether, on a computer, the Browser option is tucked behind a "Record in browser (less stable)"
+ *   link, and whether that link sits under the Start button or above the options.
  *   The client only asks for a variant on Windows, macOS and Linux, so only those users are in it.
  *
  * Outcomes are read from `Timelapse.recordedWith` and the `mode` on `created` draft events, for users with an
@@ -30,7 +31,7 @@ const BROWSER_WARNING_VARIANTS: readonly BrowserWarningVariant[] = ["none", "war
 
 export const BROWSER_HIDDEN_EXPERIMENT = "browser-hidden";
 export const BROWSER_HIDDEN_TEST_ACTIVE = true;
-const BROWSER_HIDDEN_VARIANTS: readonly BrowserHiddenVariant[] = ["none", "hidden"];
+const BROWSER_HIDDEN_VARIANTS: readonly BrowserHiddenVariant[] = ["none", "link-below", "link-above"];
 
 /**
  * Returns the user's variant, assigning one at random the first time. Users who can't record in the browser at all

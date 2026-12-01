@@ -385,7 +385,7 @@ export default function LookoutRecorder() {
   const [now, setNow] = useState(() => Date.now());
   const [platform, setPlatform] = useState<ClientPlatform>("unknown");
   const [knownDesktopUser, setKnownDesktopUser] = useState(false);
-  // On a computer, half of users only get Browser through a link under Start (the `browser-hidden` A/B test).
+  // On a computer, two of the three `browser-hidden` A/B test groups only get Browser through a small link.
   const [browserHiddenVariant, setBrowserHiddenVariant] = useState<BrowserHiddenVariant | null>(null);
   const [browserHiddenSettled, setBrowserHiddenSettled] = useState(false);
   const [browserRevealed, setBrowserRevealed] = useState(false);
@@ -574,6 +574,13 @@ export default function LookoutRecorder() {
       .catch(() => {});
   }, desktopLaunched && !desktopStarted ? 3000 : null);
 
+  function revealBrowserOption() {
+    setBrowserRevealed(true);
+    setSelectedMode("screen");
+    setConfirmingBrowser(false);
+    setShowScreenBlockedNotice(false);
+  }
+
   function launchDesktop(cfg: LookoutSessionConfig) {
     window.location.href = desktopSessionLink(cfg.lookoutToken);
     setDesktopStarted(false);
@@ -706,7 +713,8 @@ export default function LookoutRecorder() {
   }
 
   // A paused Browser recording has to be resumable in the Browser, whatever the test says.
-  const showBrowserOption = browserHiddenVariant !== "hidden"
+  const showBrowserOption = browserHiddenVariant === null
+    || browserHiddenVariant === "none"
     || browserRevealed
     || selectedMode === "screen"
     || (resumingDraft !== null && !resumingDraft.recordedOnDesktop);
@@ -945,6 +953,12 @@ export default function LookoutRecorder() {
               </div>
             )}
 
+            {!showBrowserOption && !screenModeBlocked && browserHiddenVariant === "link-above" && (
+              <button onClick={revealBrowserOption} className="self-end -mb-3 text-sm text-muted underline hover:text-white transition-colors cursor-pointer">
+                Record in browser (less stable)
+              </button>
+            )}
+
             <div className="flex flex-col sm:flex-row gap-4 w-full">
               <RecordingModeOption
                 icon="laptop"
@@ -1023,17 +1037,9 @@ export default function LookoutRecorder() {
               </button>
             )}
 
-            {!showBrowserOption && !screenModeBlocked && (
-              <button
-                onClick={() => {
-                  setBrowserRevealed(true);
-                  setSelectedMode("screen");
-                  setConfirmingBrowser(false);
-                  setShowScreenBlockedNotice(false);
-                }}
-                className="self-center text-sm text-muted underline hover:text-white transition-colors cursor-pointer"
-              >
-                Record in browser instead
+            {!showBrowserOption && !screenModeBlocked && browserHiddenVariant === "link-below" && (
+              <button onClick={revealBrowserOption} className="self-center text-sm text-muted underline hover:text-white transition-colors cursor-pointer">
+                Record in browser (less stable)
               </button>
             )}
           </div>

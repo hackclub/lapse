@@ -167,10 +167,11 @@ export const BrowserWarningVariantSchema = z.enum(["none", "warning"]);
 
 /**
  * Whether, on a computer, the recording mode picker leaves out the Browser option and offers it only through a small
- * "Record in browser instead" link, as part of an A/B test.
+ * "Record in browser (less stable)" link - under the Start button, or above the options on the right - as part of an
+ * A/B test.
  */
 export type BrowserHiddenVariant = z.infer<typeof BrowserHiddenVariantSchema>;
-export const BrowserHiddenVariantSchema = z.enum(["none", "hidden"]);
+export const BrowserHiddenVariantSchema = z.enum(["none", "link-below", "link-above"]);
 
 export const timelapseRouterContract = oc.tag(ROUTER_TAGS.timelapse).router({
     query: contract("GET", "/timelapse/query")
