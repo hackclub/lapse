@@ -176,3 +176,122 @@ body {
         linear-gradient(to bottom, var(--color-darkless) 1px, transparent 1px) 0 0 / 40px 40px repeat;
 }
 
+
+/* The admin dashboard: one panel surface, folder tabs cut from the same material, hairline borders as solid colours
+   so where two of them meet (the tab's sides, its feet, the panel's top edge) they join without a darker seam. */
+.admin-root,
+.admin-surface {
+    --admin-panel: #1d1c22;
+    --admin-line: #2f2e35;
+    --admin-control: #26252b;
+    /* Recessed into the panel: inputs and segmented tracks. */
+    --admin-sunken: #17161b;
+    /* Floating above everything: the record sheet, the palette, menus. */
+    --admin-float: #222127;
+    --admin-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/*
+ * Depth on a dark UI comes from light, not shadow: a drop shadow barely registers against near-black, so raised
+ * things get a lit top edge and a lighter fill, recessed things a darker fill with the shadow falling inside.
+ */
+.admin-panel {
+    background: var(--admin-panel);
+    box-shadow:
+        inset 0 0 0 1px var(--admin-line),
+        0 1px 2px rgb(0 0 0 / 0.35),
+        0 16px 40px -20px rgb(0 0 0 / 0.7);
+}
+
+/* Lit along its top lip and fading into the panel by the time it reaches the join, so the tab reads as the panel's
+   material bending up rather than a separate piece laid on it. */
+.admin-folder-tab {
+    background: linear-gradient(to bottom, color-mix(in srgb, white 3.5%, var(--admin-panel)), var(--admin-panel) 80%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 -6px 16px -8px rgb(0 0 0 / 0.5);
+    border: 1px solid var(--admin-line);
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+}
+
+.admin-control {
+    background: var(--admin-control);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.055),
+        inset 0 0 0 1px var(--admin-line),
+        0 1px 2px rgb(0 0 0 / 0.3);
+}
+
+.admin-field {
+    background: var(--admin-sunken);
+    box-shadow:
+        inset 0 1px 2px rgb(0 0 0 / 0.35),
+        inset 0 0 0 1px rgb(255 255 255 / 0.05);
+    transition: box-shadow 150ms var(--admin-ease);
+}
+
+/* A text field shows focus however it got it; a track of buttons only for the keyboard, never on a click. */
+.admin-field:focus-visible,
+.admin-field:has(:focus-visible) {
+    box-shadow:
+        inset 0 1px 2px rgb(0 0 0 / 0.35),
+        inset 0 0 0 1px rgb(255 255 255 / 0.22),
+        0 0 0 3px rgb(255 255 255 / 0.06);
+}
+
+/* The lifted piece inside a sunken track: the selected segment of a segmented control. */
+.admin-thumb {
+    background: #2c2b32;
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.07),
+        0 0 0 1px rgb(0 0 0 / 0.25),
+        0 1px 3px rgb(0 0 0 / 0.35);
+}
+
+.admin-primary {
+    background: var(--color-red);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.2),
+        inset 0 -1px 0 rgb(0 0 0 / 0.12),
+        0 1px 2px rgb(0 0 0 / 0.35),
+        0 4px 12px -4px color-mix(in srgb, var(--color-red) 55%, transparent);
+}
+
+.admin-tabs {
+    scrollbar-width: none;
+    /* When the tabs outrun the row, they fade out under the search button instead of being cut off mid-word. */
+    mask-image: linear-gradient(to left, transparent, black 24px);
+}
+
+.admin-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.admin-root ::selection {
+    background: color-mix(in srgb, var(--color-red) 40%, transparent);
+    color: var(--color-white);
+}
+
+.admin-root table {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Floating layers above the panel: the record sheet, the search palette and menus. The dark outer ring keeps
+   the edge crisp where a shadow alone would melt into the page. */
+.admin-surface {
+    background: var(--admin-float);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.06),
+        inset 0 0 0 1px rgb(255 255 255 / 0.06),
+        0 0 0 1px rgb(0 0 0 / 0.45),
+        0 4px 8px -2px rgb(0 0 0 / 0.3),
+        0 24px 56px -12px rgb(0 0 0 / 0.65);
+}
+
+.admin-table :is(th, td):first-child { padding-left: 1rem; }
+.admin-table :is(th, td):last-child { padding-right: 1rem; }
+
+@media (min-width: 40rem) {
+    .admin-table :is(th, td):first-child { padding-left: 1.75rem; }
+    .admin-table :is(th, td):last-child { padding-right: 1.75rem; }
+}
+

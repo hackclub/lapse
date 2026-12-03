@@ -1,5 +1,5 @@
 import { implement } from "@orpc/server";
-import { adminRouterContract, AdminAuditChangesSchema, AdminEntitySchema, ADMIN_ENTITY_FIELDS, getAllProgramKeyScopes, type AdminEntity, type AdminFilter, type AdminFilterOperator, type AdminSort, type AdminUserRow, type AdminTimelapseRow, type AdminCommentRow, type AdminDraftTimelapseRow, type AdminLookoutDraftRow, type AdminLegacyTimelapseRow, type ProgramKeyMetadata } from "@hackclub/lapse-api";
+import { adminRouterContract, AdminAuditChangesSchema, AdminEntitySchema, ADMIN_ENTITY_FIELDS, getAllProgramKeyScopes, type AdminEntity, type AdminFilter, type AdminFilterOperator, type AdminSort, type AdminUserRow, type AdminTimelapseRow, type AdminCommentRow, type AdminDraftTimelapseRow, type AdminLookoutDraftRow, type AdminLegacyTimelapseRow, type AdminSearchResult, type ProgramKeyMetadata } from "@hackclub/lapse-api";
 import { match } from "@hackclub/lapse-shared";
 
 import { type Context, logMiddleware } from "@/router.js";
@@ -402,68 +402,60 @@ const entityConfigs: Record<AdminEntity, EntityConfig> = {
     }
 };
 
-function levenshteinDistance(a: string, b: string): number {
-    const m = a.length;
-    const n = b.length;
-    if (m === 0)
-        return n;
+type SearchResult = AdminSearchResult & { rank: number };
 
-    if (n === 0)
-        return m;
+/** Lower is better: an exact match on any of the values, then a prefix, then anywhere inside one. */
+function searchRank(query: string, values: (string | null | undefined)[]): number {
+    const needle = query.toLowerCase();
+    const haystack = values.flatMap(value => value ? [value.toLowerCase()] : []);
 
-    const dp: number[][] = Array(m + 1).fill(null).map(() => Array(n + 1).fill(0));
+    if (haystack.some(value => value === needle))
+        return 0;
 
-    for (let i = 0; i <= m; i++) {
-        dp[i][0] = i;
-    }
+    if (haystack.some(value => value.startsWith(needle)))
+        return 1;
 
-    for (let j = 0; j <= n; j++) {
-        dp[0][j] = j;
-    }
-
-    for (let i = 1; i <= m; i++) {
-        for (let j = 1; j <= n; j++) {
-            if (a[i - 1] === b[j - 1]) {
-                dp[i][j] = dp[i - 1][j - 1];
-            }
-            else {
-                dp[i][j] = 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
-            }
-        }
-    }
-
-    return dp[m][n];
+    return 2;
 }
 
-function fuzzyMatch(query: string, text: string): boolean {
-    const normalizedQuery = query.toLowerCase();
-    const normalizedText = text.toLowerCase();
-    if (normalizedText.includes(normalizedQuery))
-        return true;
-
-    const distance = levenshteinDistance(normalizedQuery, normalizedText);
-    return distance <= Math.ceil(normalizedQuery.length / 2);
+/**
+ * A Slack member ID wherever it was copied from: the bare ID, a `<@U…>` mention, or a profile link
+ * (`…slack.com/team/U…`). Slack IDs are upper case, but a pasted one isn't always.
+ */
+function slackIdIn(query: string): string | null {
+    const found = query.match(/(?:^|[@/<\s])([UW][A-Z0-9]{6,})(?=$|[>\s/?])/i);
+    return found ? found[1].toUpperCase() : null;
 }
 
-function identifierMatch(query: string, value: string): boolean {
-    return value.toLowerCase().includes(query.toLowerCase());
-}
+const SEARCH_PER_ENTITY = 6;
+const SEARCH_LIMIT = 24;
+const INSENSITIVE = "insensitive" as const;
 
-type SearchResultRow = { entity: AdminEntity; id: string; displayText: string };
+/**
+ * What each audited entity is called now, keyed by `entity:id`, so the log can say "@orpheus" rather than an ID.
+ * One query per kind of entity on the page, however many entries there are.
+ */
+async function auditTargetLabels(rows: { entity: string; entityId: string }[]): Promise<Map<string, string>> {
+    const idsOf = (entity: AdminEntity) => [...new Set(rows.filter(row => row.entity === entity).map(row => row.entityId))];
+    const preview = (text: string) => text.length > 60 ? `${text.substring(0, 60)}…` : text;
 
-type SearchDescriptor = SearchResultRow & {
-    exactValues?: string[];
-    fuzzyValues?: string[];
-};
+    const [users, timelapses, comments, drafts, lookoutDrafts, legacy] = await Promise.all([
+        database().user.findMany({ where: { id: { in: idsOf("user") } }, select: { id: true, handle: true } }),
+        database().timelapse.findMany({ where: { id: { in: idsOf("timelapse") } }, select: { id: true, name: true } }),
+        database().comment.findMany({ where: { id: { in: idsOf("comment") } }, select: { id: true, content: true } }),
+        database().draftTimelapse.findMany({ where: { id: { in: idsOf("draftTimelapse") } }, select: { id: true, name: true } }),
+        database().draftLookoutTimelapse.findMany({ where: { id: { in: idsOf("lookoutDraft") } }, select: { id: true, pendingName: true } }),
+        database().legacyUnpublishedTimelapse.findMany({ where: { id: { in: idsOf("legacyTimelapse") } }, select: { id: true, name: true } })
+    ]);
 
-
-function pushSearchDescriptor(results: SearchResultRow[], query: string, descriptor: SearchDescriptor) {
-    const { exactValues = [], fuzzyValues = [], ...result } = descriptor;
-    const matches = [descriptor.id, ...exactValues].some(value => identifierMatch(query, value)) || fuzzyValues.some(value => fuzzyMatch(query, value));
-
-    if (matches) {
-        results.push(result);
-    }
+    return new Map<string, string>([
+        ...users.map(x => [`user:${x.id}`, `@${x.handle}`] as const),
+        ...timelapses.map(x => [`timelapse:${x.id}`, x.name] as const),
+        ...comments.map(x => [`comment:${x.id}`, `“${preview(x.content)}”`] as const),
+        ...drafts.map(x => [`draftTimelapse:${x.id}`, x.name || "Untitled draft"] as const),
+        ...lookoutDrafts.map(x => [`lookoutDraft:${x.id}`, x.pendingName || "Unpublished recording"] as const),
+        ...legacy.map(x => [`legacyTimelapse:${x.id}`, x.name] as const)
+    ]);
 }
 
 /**
@@ -517,6 +509,8 @@ export default os.router({
                 database().adminAuditLog.count({ where })
             ]);
 
+            const labels = await auditTargetLabels(rows);
+
             const entries = rows.flatMap(row => {
                 const parsedEntity = AdminEntitySchema.safeParse(row.entity);
                 const parsedChanges = AdminAuditChangesSchema.safeParse(row.changes);
@@ -535,6 +529,7 @@ export default os.router({
                     },
                     entity: parsedEntity.data,
                     entityId: row.entityId,
+                    targetLabel: labels.get(`${row.entity}:${row.entityId}`) ?? null,
                     changes: parsedChanges.data,
                     createdAt: row.createdAt.getTime()
                 }];
@@ -936,126 +931,136 @@ export default os.router({
         .use(authorize("admin.search"))
         .handler(async (req) => {
             const query = req.input.query.trim();
-            if (!query) {
-                return {
-                    ok: true as const,
-                    data: { results: [] }
-                };
-            }
+            if (!query)
+                return apiOk({ results: [] });
 
-            const results: SearchResultRow[] = [];
+            const contains = { contains: query, mode: INSENSITIVE };
+            const owner = { select: { handle: true } };
+            const slackId = slackIdIn(query);
 
             const [users, timelapses, comments, drafts, lookoutDrafts, legacyTimelapses] = await Promise.all([
                 database().user.findMany({
-                    select: { id: true, handle: true, displayName: true, slackId: true }
+                    where: {
+                        OR: [
+                            { id: query },
+                            { slackId: { equals: slackId ?? query, mode: INSENSITIVE } },
+                            ...(query.length >= 4 ? [{ slackId: { startsWith: query, mode: INSENSITIVE } }] : []),
+                            { hackatimeId: query },
+                            { handle: contains },
+                            { displayName: contains },
+                            { email: contains }
+                        ]
+                    },
+                    select: { id: true, handle: true, displayName: true, email: true, slackId: true, profilePictureUrl: true },
+                    orderBy: { lastHeartbeat: "desc" },
+                    take: SEARCH_PER_ENTITY
                 }),
 
                 database().timelapse.findMany({
-                    select: { id: true, name: true, owner: { select: { handle: true } } }
+                    where: { OR: [{ id: query }, { lookoutSessionId: query }, { name: contains }] },
+                    select: { id: true, name: true, thumbnailS3Key: true, lookoutThumbnailUrl: true, owner },
+                    orderBy: { createdAt: "desc" },
+                    take: SEARCH_PER_ENTITY
                 }),
 
                 database().comment.findMany({
-                    select: { id: true, content: true, author: { select: { handle: true } } }
+                    where: { OR: [{ id: query }, { content: contains }] },
+                    select: { id: true, content: true, author: owner },
+                    orderBy: { createdAt: "desc" },
+                    take: SEARCH_PER_ENTITY
                 }),
-                
+
                 database().draftTimelapse.findMany({
-                    select: { id: true, name: true, owner: { select: { handle: true } } }
+                    where: { OR: [{ id: query }, { name: contains }] },
+                    select: { id: true, name: true, owner },
+                    orderBy: { createdAt: "desc" },
+                    take: SEARCH_PER_ENTITY
                 }),
 
                 database().draftLookoutTimelapse.findMany({
-                    select: { id: true, lookoutSessionId: true, pendingName: true, owner: { select: { handle: true } } }
+                    where: { OR: [{ id: query }, { lookoutSessionId: query }, { pendingName: contains }] },
+                    select: { id: true, lookoutSessionId: true, pendingName: true, owner },
+                    orderBy: { createdAt: "desc" },
+                    take: SEARCH_PER_ENTITY
                 }),
 
                 database().legacyUnpublishedTimelapse.findMany({
-                    select: { id: true, name: true, owner: { select: { handle: true } } }
+                    where: { OR: [{ id: query }, { name: contains }] },
+                    select: { id: true, name: true, owner },
+                    take: SEARCH_PER_ENTITY
                 })
             ]);
 
-            for (const user of users) {
-                pushSearchDescriptor(
-                    results,
-                    query,
-                    {
+            const results: SearchResult[] = [
+                ...users.map(user => {
+                    // Say what matched when it isn't on show already, so a hit by e-mail or Slack ID isn't a mystery.
+                    const needle = query.toLowerCase();
+                    const bySlack = user.slackId !== null && (user.slackId === slackId || user.slackId.toLowerCase().startsWith(needle));
+                    const byEmail = !bySlack && user.email.toLowerCase().includes(needle);
+
+                    return {
                         entity: "user" as const,
                         id: user.id,
-                        displayText: `${user.displayName} (@${user.handle})`,
-                        exactValues: user.slackId === null ? [] : [user.slackId],
-                        fuzzyValues: [user.handle, user.displayName]
-                    }
-                );
-            }
+                        displayText: user.displayName,
+                        secondaryText: bySlack ? `@${user.handle} · ${user.slackId}` : byEmail ? `@${user.handle} · ${user.email}` : `@${user.handle}`,
+                        imageUrl: user.profilePictureUrl,
+                        rank: bySlack && user.slackId === slackId ? 0 : searchRank(query, [user.id, user.handle, user.displayName, user.email, user.slackId])
+                    };
+                }),
 
-            for (const timelapse of timelapses) {
-                pushSearchDescriptor(
-                    results,
-                    query,
-                    {
-                        entity: "timelapse" as const,
-                        id: timelapse.id,
-                        displayText: `${timelapse.name} by @${timelapse.owner.handle}`,
-                        fuzzyValues: [timelapse.name, timelapse.owner.handle]
-                    }
-                );
-            }
+                ...timelapses.map(timelapse => ({
+                    entity: "timelapse" as const,
+                    id: timelapse.id,
+                    displayText: timelapse.name,
+                    secondaryText: `@${timelapse.owner.handle}`,
+                    imageUrl: timelapse.lookoutThumbnailUrl ?? (timelapse.thumbnailS3Key ? `${env.S3_PUBLIC_URL_PUBLIC}/${timelapse.thumbnailS3Key}` : null),
+                    rank: searchRank(query, [timelapse.id, timelapse.name])
+                })),
 
-            for (const comment of comments) {
-                const preview = comment.content.substring(0, 50) + (comment.content.length > 50 ? "..." : "");
-                pushSearchDescriptor(
-                    results,
-                    query,
-                    {
-                        entity: "comment" as const,
-                        id: comment.id,
-                        displayText: `"${preview}" by @${comment.author.handle}`,
-                        fuzzyValues: [preview, comment.author.handle]
-                    }
-                );
-            }
+                ...comments.map(comment => ({
+                    entity: "comment" as const,
+                    id: comment.id,
+                    displayText: comment.content.length > 80 ? `${comment.content.substring(0, 80)}…` : comment.content,
+                    secondaryText: `@${comment.author.handle}`,
+                    rank: searchRank(query, [comment.id]) + 1
+                })),
 
-            for (const draft of drafts) {
-                const displayName = draft.name || "(Untitled)";
-                pushSearchDescriptor(
-                    results,
-                    query,
-                    {
-                        entity: "draftTimelapse" as const,
-                        id: draft.id,
-                        displayText: `${displayName} by @${draft.owner.handle}`,
-                        fuzzyValues: [displayName, draft.owner.handle]
-                    }
-                );
-            }
+                ...drafts.map(draft => ({
+                    entity: "draftTimelapse" as const,
+                    id: draft.id,
+                    displayText: draft.name || "Untitled draft",
+                    secondaryText: `@${draft.owner.handle}`,
+                    rank: searchRank(query, [draft.id, draft.name]) + 1
+                })),
 
-            for (const draft of lookoutDrafts) {
-                const displayName = draft.pendingName || "(Unpublished recording)";
-                pushSearchDescriptor(
-                    results,
-                    query,
-                    {
-                        entity: "lookoutDraft" as const,
-                        id: draft.id,
-                        displayText: `${displayName} by @${draft.owner.handle} (Lookout draft)`,
-                        fuzzyValues: [draft.pendingName ?? "", draft.owner.handle, draft.lookoutSessionId]
-                    }
-                );
-            }
+                ...lookoutDrafts.map(draft => ({
+                    entity: "lookoutDraft" as const,
+                    id: draft.id,
+                    displayText: draft.pendingName || "Unpublished recording",
+                    secondaryText: `@${draft.owner.handle}`,
+                    rank: searchRank(query, [draft.id, draft.lookoutSessionId, draft.pendingName]) + 1
+                })),
 
-            for (const legacy of legacyTimelapses) {
-                pushSearchDescriptor(
-                    results,
-                    query,
-                    {
-                        entity: "legacyTimelapse" as const,
-                        id: legacy.id,
-                        displayText: `${legacy.name} by @${legacy.owner.handle} (legacy)`,
-                        fuzzyValues: [legacy.name, legacy.owner.handle]
-                    }
-                );
-            }
+                ...legacyTimelapses.map(legacy => ({
+                    entity: "legacyTimelapse" as const,
+                    id: legacy.id,
+                    displayText: legacy.name,
+                    secondaryText: `@${legacy.owner.handle}`,
+                    rank: searchRank(query, [legacy.id, legacy.name]) + 1
+                }))
+            ];
 
-            return {
-                ok: true as const,
-                data: { results: results.slice(0, 10) }
-            };
+            // A stable sort keeps each entity's own recency order within a rank.
+            results.sort((a, b) => a.rank - b.rank);
+
+            return apiOk({
+                results: results.slice(0, SEARCH_LIMIT).map(result => ({
+                    entity: result.entity,
+                    id: result.id,
+                    displayText: result.displayText,
+                    secondaryText: result.secondaryText,
+                    imageUrl: result.imageUrl
+                }))
+            });
         })
 });

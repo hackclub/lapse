@@ -1,4 +1,4 @@
-import type { AdminAuditLogEntry, AdminUserRow, GlobalStats, HackatimeProject, PublicUser, Timelapse } from "@hackclub/lapse-api";
+import { ADMIN_ENTITY_FIELDS, type AdminAuditLogEntry, type AdminEntity, type AdminUserRow, type GlobalStats, type HackatimeProject, type PublicUser, type Timelapse } from "@hackclub/lapse-api";
 
 /*
   Stand-ins for data that hasn't loaded yet. Skullet renders these unseen and traces the result into a skeleton, so
@@ -112,6 +112,7 @@ export const SAMPLE_AUDIT_LOG: AdminAuditLogEntry[] = ([
   actor: { id: "sampleuser00", handle: "orpheus", displayName: "Orpheus Dino" },
   entity: "user",
   entityId: "sampleuser00",
+  targetLabel: "@orpheus",
   changes,
   createdAt: SAMPLE_DATE
 }));
@@ -137,3 +138,28 @@ export const SAMPLE_ARCHIVED_DRAFTS: ArchivedLookoutDraft[] = [0, 1].map(i => ({
   thumbnailUrl: null,
   trackedSeconds: 78 * 60
 }));
+
+/** A page of the admin table for `entity`, with every column filled. */
+export function sampleAdminList(entity: AdminEntity) {
+  const fields: Record<string, { kind: string; enumValues?: readonly string[] }> = ADMIN_ENTITY_FIELDS[entity];
+
+  const rows = Array.from({ length: 8 }, (_, i) => Object.fromEntries(
+    Object.entries(fields).map(([key, def]): [string, unknown] => {
+      if (key === "id")
+        return [key, `samplerecord${i}`];
+
+      if (def.kind === "number")
+        return [key, 1234];
+
+      if (def.kind === "date")
+        return [key, SAMPLE_DATE];
+
+      if (def.kind === "boolean")
+        return [key, false];
+
+      return [key, def.enumValues?.[0] ?? "Sample value text"];
+    })
+  ));
+
+  return { rows, total: rows.length, page: 1, pageSize: rows.length };
+}

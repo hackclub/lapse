@@ -1,10 +1,10 @@
-import { useEffect, useState, useCallback, useRef, type ReactNode } from "react";
+import { memo, useEffect, useState, useCallback, useDeferredValue, useRef, startTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import clsx from "clsx";
 import Icon from "@hackclub/icons";
+import { AnimatePresence, motion } from "motion/react";
 import { Skeleton } from "skullet/react";
-import { formatDuration, match } from "@hackclub/lapse-shared";
 import { ADMIN_ENTITY_FIELDS, OAUTH_SCOPE_GROUPS, PROGRAM_KEY_SCOPE_GROUPS, type AdminEntity, type AdminFilter, type AdminSort, type AdminSearchResult, type OAuthApp, type OAuthTrustLevel, type ProgramKeyMetadata } from "@hackclub/lapse-api";
 
 import RootLayout from "@/components/layout/RootLayout";
@@ -13,17 +13,18 @@ import { Button } from "@/components/ui/Button";
 import { TextInput } from "@/components/ui/TextInput";
 import { ExternalIdLink, StatusBadge, statusFromVisibility } from "@/components/ui/AdminOnly";
 import { AuditLog } from "@/components/admin/AuditLog";
+import { FilterBar } from "@/components/admin/FilterBar";
+import { RecordSheet } from "@/components/admin/RecordSheet";
+import { ADMIN_EASE, type AdminFieldDef, type AdminRecord } from "@/components/admin/types";
+import { AdminTabs, type AdminTab } from "@/components/admin/AdminTabs";
+import { CommandPalette, useIsMac } from "@/components/admin/CommandPalette";
+import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
+import { sampleAdminList } from "@/samples";
 import { api } from "@/api";
 import type { IconGlyph } from "@/common";
 
 import LapseLogo from "@/assets/icon.svg";
-
-type Stats = {
-  totalLoggedSeconds: number;
-  totalProjects: number;
-  totalUsers: number;
-};
 
 type QueryState = {
   filters: AdminFilter[];
@@ -49,17 +50,6 @@ type AdminAppFormState = {
   trustLevel: OAuthTrustLevel;
 };
 
-type AdminFieldKind = "string" | "number" | "date" | "enum" | "boolean";
-
-type AdminFieldDef = {
-  label: string;
-  kind: AdminFieldKind;
-  sortable?: boolean;
-  editable?: boolean;
-  enumValues?: readonly string[];
-};
-
-type AdminRecord = Record<string, unknown>;
 
 const ENTITIES = ["user", "timelapse", "comment", "draftTimelapse", "lookoutDraft", "legacyTimelapse", "app", "programKey", "auditLog"] as const;
 
@@ -87,38 +77,6 @@ const ENTITY_ICONS: Record<AdminPanelEntity, IconGlyph> = {
   app: "code",
   programKey: "private-outline",
   auditLog: "event-check"
-};
-
-const ADMIN_FIELD_OPERATORS: Record<AdminFieldKind, Array<{ value: AdminFilter["operator"]; label: string }>> = {
-  string: [
-    { value: "eq", label: "equals" },
-    { value: "neq", label: "not equals" },
-    { value: "contains", label: "contains" }
-  ],
-  number: [
-    { value: "eq", label: "equals" },
-    { value: "neq", label: "not equals" },
-    { value: "gt", label: "greater than" },
-    { value: "lt", label: "less than" },
-    { value: "gte", label: "≥" },
-    { value: "lte", label: "≤" }
-  ],
-  date: [
-    { value: "eq", label: "equals" },
-    { value: "neq", label: "not equals" },
-    { value: "gt", label: "greater than" },
-    { value: "lt", label: "less than" },
-    { value: "gte", label: "≥" },
-    { value: "lte", label: "≤" }
-  ],
-  enum: [
-    { value: "eq", label: "equals" },
-    { value: "neq", label: "not equals" }
-  ],
-  boolean: [
-    { value: "eq", label: "equals" },
-    { value: "neq", label: "not equals" }
-  ]
 };
 
 const FALLBACK_IMAGE_DATA_URL = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect fill='%23333' width='48' height='48'/%3E%3C/svg%3E";
@@ -209,234 +167,122 @@ function PreviewImage({ src, alt, className }: { src: unknown; alt: string; clas
   );
 }
 
-function StatCard({ label, value, icon }: { label: string; value: string | null; icon: IconGlyph }) {
-  return (
-    <div className="flex flex-col gap-2 p-6 rounded-2xl border border-slate bg-dark">
-      <div className="flex items-center gap-2 text-muted text-base">
-        <Icon glyph={icon} size={20} />
-        <span>{label}</span>
-      </div>
-
-      <Skeleton data={value} sample="1,234">
-        {x => <span className="text-4xl font-bold">{x}</span>}
-      </Skeleton>
-    </div>
-  );
-}
-
-function FilterRow({ filter, fields, onUpdate, onRemove }: {
-  filter: AdminFilter;
-  fields: Record<string, AdminFieldDef>;
-  onUpdate: (f: AdminFilter) => void;
-  onRemove: () => void;
+function ToolbarButton({ icon, children, onClick, disabled, title, kind = "regular", spinning = false }: {
+  icon?: IconGlyph;
+  children?: ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+  title?: string;
+  kind?: "regular" | "primary";
+  spinning?: boolean;
 }) {
-  const fieldOptions = Object.entries(fields);
-  const currentField = fields[filter.field];
-  const operatorOptions = ADMIN_FIELD_OPERATORS[currentField?.kind ?? "string"];
-
   return (
-    <div className="flex items-center gap-2 flex-wrap">
-      <select
-        value={filter.field}
-        onChange={(e) => onUpdate({ ...filter, field: e.target.value })}
-        className="bg-darkless border border-slate rounded-lg px-3 py-1.5 text-sm text-white outline-none"
-      >
-        {fieldOptions.map(([key, def]) => (
-          <option key={key} value={key}>{def.label}</option>
-        ))}
-      </select>
-
-      <select
-        value={filter.operator}
-        onChange={(e) => onUpdate({ ...filter, operator: e.target.value as AdminFilter["operator"] })}
-        className="bg-darkless border border-slate rounded-lg px-3 py-1.5 text-sm text-white outline-none"
-      >
-        {operatorOptions.map((option) => (
-          <option key={option.value} value={option.value}>{option.label}</option>
-        ))}
-      </select>
-
-      <input
-        type="text"
-        value={filter.value}
-        onChange={(e) => onUpdate({ ...filter, value: e.target.value })}
-        placeholder="Value..."
-        className="bg-darkless border border-slate rounded-lg px-3 py-1.5 text-sm text-white outline-none flex-1 min-w-32"
-      />
-
-      <button
-        onClick={onRemove}
-        className="text-muted hover:text-red transition-colors cursor-pointer"
-      >
-        <Icon glyph="view-close" size={20} />
-      </button>
-    </div>
-  );
-}
-
-function TableCell({ value, field, entity, fieldDef, onEditClick }: {
-  value: unknown;
-  field: string;
-  entity: AdminEntity;
-  fieldDef: AdminFieldDef;
-  onEditClick: () => void;
-}) {
-  const cellContentClass = "block w-full overflow-hidden text-ellipsis whitespace-nowrap";
-  const usesSoftHover = (entity === "timelapse" && field === "name" && typeof value === "string")
-    || (entity === "user" && field === "displayName");
-
-  return (
-    <span
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      title={title}
+      aria-label={children ? undefined : title}
       className={clsx(
-        cellContentClass,
-        "cursor-pointer transition-colors",
-        usesSoftHover ? "hover:opacity-80" : "hover:text-red"
+        "flex h-10 cursor-pointer items-center gap-2 rounded-[12px] text-sm font-bold outline-none",
+        "transition-[transform,color,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]",
+        "focus-visible:ring-2 focus-visible:ring-red/50 disabled:pointer-events-none disabled:opacity-40",
+        children ? "pl-3 pr-4" : "w-10 justify-center",
+        kind === "primary"
+          ? "admin-primary text-white hover:brightness-110"
+          : "admin-control text-smoke hover:brightness-125 hover:text-white"
       )}
-      onClick={onEditClick}
-      title={usesSoftHover ? "Click to edit" : "Click to edit record"}
     >
-      {formatCellValue(value, fieldDef.kind)}
-    </span>
+      {icon && <Icon glyph={icon} size={18} aria-hidden className={clsx(spinning && "animate-spin")} />}
+      {children}
+    </button>
   );
 }
 
-function RecordEditModal({ isOpen, entity, record, fields, onClose, onSave, isSaving }: {
-  isOpen: boolean;
-  entity: AdminEntity;
-  record: AdminRecord | null;
-  fields: Record<string, AdminFieldDef>;
-  onClose: () => void;
-  onSave: (changes: AdminRecord) => Promise<void>;
-  isSaving: boolean;
+/**
+ * A quiet strip along the bottom of the panel: where you are on the left, previous and next joined into one control on
+ * the right. Paging from the bottom of a long list brings the new page's first row back into view.
+ */
+function Pager({ page, pageSize, total, disabled, placement, onPage }: {
+  page: number;
+  pageSize: number;
+  total: number;
+  disabled: boolean;
+  /** At the top it sits at the end of the toolbar; at the bottom it's a strip along the panel's lower edge. */
+  placement: "top" | "bottom";
+  onPage: (page: number) => void;
 }) {
-  const [changes, setChanges] = useState<AdminRecord>({});
-  const [error, setError] = useState<string | null>(null);
-  const [isExporting, setIsExporting] = useState(false);
+  const pages = Math.ceil(total / pageSize);
+  const first = (page - 1) * pageSize + 1;
+  const last = Math.min(page * pageSize, total);
 
-  useEffect(() => {
-    setChanges({});
-    setError(null);
-  }, [isOpen]);
+  function go(to: number) {
+    onPage(to);
 
-  if (!record)
-    return null;
-
-  const fieldEntries = Object.entries(fields);
-  const recordName = record["name"] ?? record["displayName"] ?? record["id"];
-  const entityName = entity === "user" ? "User" : entity === "timelapse" ? "Timelapse" : entity === "draftTimelapse" ? "Draft Timelapse" : entity === "lookoutDraft" ? "Lookout Draft" : entity === "legacyTimelapse" ? "Legacy Timelapse" : "Comment";
-
-  function setChange(key: string, value: unknown) {
-    setChanges(prev => ({ ...prev, [key]: value }));
-  }
-
-  async function handleSave() {
-    try {
-      setError(null);
-      await onSave(changes);
-      onClose();
-    }
-    catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save changes");
-    }
-  }
-
-  async function handleExport() {
-    setIsExporting(true);
-    try {
-      const res = await api.admin.export({ entity, id: String(record!["id"]) });
-      if (!res.ok) {
-        setError(res.message ?? "Failed to export record.");
-        return;
-      }
-
-      const blob = new Blob([JSON.stringify(res.data.data, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      window.open(url, "_blank");
-    }
-    catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to export record.");
-    }
-    finally {
-      setIsExporting(false);
+    const panel = document.getElementById("admin-panel");
+    if (panel && panel.getBoundingClientRect().top < 0) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      panel.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
     }
   }
 
   return (
-    <Modal isOpen={isOpen} size="REGULAR" onClose={onClose}>
-      <ModalHeader
-        title={`Edit ${entityName}`}
-        description={`Applying edits to ${recordName}`}
-        showCloseButton
-        onClose={onClose}
-        icon={match(entity, {
-          user: "profile-fill",
-          comment: "message",
-          draftTimelapse: "docs",
-          lookoutDraft: "clock-fill",
-          timelapse: "controls",
-          legacyTimelapse: "profile-fill",
-        })}
-      />
+    <nav
+      aria-label={placement === "top" ? "Pages" : "Pages (bottom)"}
+      className={clsx(
+        "flex items-center gap-3",
+        placement === "top"
+          ? "ml-auto"
+          : "-mx-4 -mt-4 -mb-4 justify-between rounded-b-[12px] border-t border-(--admin-line) px-4 py-3 sm:-mx-7 sm:-mb-7 sm:px-7"
+      )}
+    >
+      <p className="text-sm text-muted tabular-nums">
+        <span className="text-smoke">{first.toLocaleString()}–{last.toLocaleString()}</span>
+        {" of "}
+        {total.toLocaleString()}
+      </p>
 
-      <ModalContent className="gap-4 text-base">
-        {fieldEntries.map(([key, fieldDef]) => {
-          const currentValue = Object.prototype.hasOwnProperty.call(changes, key) ? changes[key] : record[key];
-          const displayValue = String(currentValue ?? "");
+      {/* Sized to whatever sits beside it: the toolbar's buttons at the top, the quieter strip at the bottom. */}
+      <div className={clsx("admin-control flex items-center p-0.5", placement === "top" ? "h-10 rounded-[12px]" : "h-8 rounded-[10px]")}>
+        <PagerButton icon="view-back" label="Previous page" large={placement === "top"} disabled={disabled || page <= 1} onClick={() => go(page - 1)} />
+        <span aria-hidden className="h-4 w-px bg-white/8" />
+        <PagerButton icon="view-forward" label="Next page" large={placement === "top"} disabled={disabled || page >= pages} onClick={() => go(page + 1)} />
+      </div>
+    </nav>
+  );
+}
 
-          if (fieldDef.kind === "enum" && fieldDef.enumValues) {
-            return (
-              <AdminFieldRow key={key} label={fieldDef.label}>
-                <select
-                  value={displayValue}
-                  onChange={(e) => setChange(key, e.target.value)}
-                  className="bg-darkless border border-slate rounded-lg px-3 py-2 text-white outline-none flex-1"
-                >
-                  {fieldDef.enumValues.map(v => (
-                    <option key={v} value={v}>{v}</option>
-                  ))}
-                </select>
-              </AdminFieldRow>
-            );
-          }
+function PagerButton({ icon, label, large, disabled, onClick }: {
+  icon: IconGlyph;
+  label: string;
+  large: boolean;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+      className={clsx(
+        "flex cursor-pointer items-center justify-center text-smoke outline-none",
+        large ? "h-9 w-9 rounded-[10px]" : "h-7 w-8 rounded-[8px]",
+        "transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/6 hover:text-white active:scale-[0.94]",
+        "focus-visible:ring-2 focus-visible:ring-white/20 disabled:pointer-events-none disabled:text-muted/40"
+      )}
+    >
+      <Icon glyph={icon} size={18} aria-hidden />
+    </button>
+  );
+}
 
-          if (fieldDef.kind === "date") {
-            return (
-              <AdminFieldRow key={key} label={fieldDef.label}>
-                <input
-                  type="text"
-                  value={typeof currentValue === "number" ? new Date(currentValue).toISOString() : displayValue}
-                  readOnly
-                  className="border border-slate outline-red focus:outline-2 rounded-xl p-2 px-4 bg-dark text-muted flex-1"
-                />
-              </AdminFieldRow>
-            );
-          }
-
-          return (
-            <AdminFieldRow key={key} label={fieldDef.label}>
-              <TextInput
-                type="text"
-                value={displayValue}
-                onChange={(value) => setChange(key, fieldDef.kind === "number" ? (value ? Number(value) : null) : value)}
-              />
-            </AdminFieldRow>
-          );
-        })}
-
-        <ModalError error={error} />
-        <div className="flex gap-3 justify-between pt-4">
-          <Button kind="regular" onClick={handleExport} disabled={isExporting}>
-            {isExporting ? "Exporting..." : "Export JSON"}
-          </Button>
-          <div className="flex gap-3">
-            <Button kind="regular" onClick={onClose} disabled={isSaving}>Cancel</Button>
-            <Button kind="primary" onClick={handleSave} disabled={isSaving || Object.keys(changes).length === 0}>
-              {isSaving ? "Saving..." : "Save Changes"}
-            </Button>
-          </div>
-        </div>
-      </ModalContent>
-    </Modal>
+function RecordCount({ count, noun }: { count: number; noun: string }) {
+  return (
+    <span className="ml-auto text-sm text-muted tabular-nums">
+      {count.toLocaleString()} {noun}
+    </span>
   );
 }
 
@@ -749,15 +595,11 @@ function AdminProgramKeysTable() {
 
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-3 flex-wrap">
-          <Button kind="primary" onClick={() => setCreateOpen(true)} icon="plus">
-            Create Program Key
-          </Button>
-          <Button kind="regular" onClick={fetchKeys} icon="view-reload" disabled={isLoading}>
-            Refresh
-          </Button>
-          <span className="text-base text-muted ml-auto">
-            {keys.length} total keys
-          </span>
+          <ToolbarButton kind="primary" onClick={() => setCreateOpen(true)} icon="plus">
+            New key
+          </ToolbarButton>
+          <ToolbarButton onClick={fetchKeys} icon="view-reload" title="Refresh" disabled={isLoading} spinning={isLoading} />
+          <RecordCount count={keys.length} noun={keys.length === 1 ? "key" : "keys"} />
         </div>
 
         {rawKeyResult && (
@@ -774,14 +616,14 @@ function AdminProgramKeysTable() {
 
         <ModalError error={error} size="sm" />
 
-        <div className="w-full overflow-x-auto rounded-xl border border-slate">
+        <div className="admin-table -mx-4 overflow-x-auto border-t border-(--admin-line) sm:-mx-7">
           <table className="min-w-275 w-full table-fixed text-base">
             <thead>
-              <tr className="border-b border-slate bg-darkless">
+              <tr className="border-b border-white/6">
                 {PROGRAM_KEY_TABLE_COLUMNS.map(column => (
-                  <th key={column} className="px-3 py-2 text-left text-sm font-medium text-muted">{column}</th>
+                  <th key={column} className="px-3 py-3 text-left text-xs font-bold text-muted">{column}</th>
                 ))}
-                <th className="px-3 py-2 text-left text-sm font-medium text-muted">Actions</th>
+                <th className="px-3 py-3 text-left text-xs font-bold text-muted">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -792,7 +634,7 @@ function AdminProgramKeysTable() {
               {keys.map(key => {
                 const status = getKeyStatus(key);
                 return (
-                  <tr key={key.id} className="border-b border-slate/50 hover:bg-darkless/50 transition-colors">
+                  <tr key={key.id} className="border-b border-white/4 last:border-b-0 hover:bg-white/3 transition-colors">
                     <td className="px-3 py-2 align-top font-semibold text-white">{key.name}</td>
                     <td className="px-3 py-2 align-top">
                       <span className="font-mono text-sm text-muted">pk_lapse_{key.keyPrefix}...</span>
@@ -1109,23 +951,18 @@ function AdminAppsTable() {
 
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-3 flex-wrap">
-          <Button kind="regular" onClick={fetchApps} icon="view-reload" disabled={isLoading}>
-            Refresh
-          </Button>
-
-          <span className="text-base text-muted ml-auto">
-            {apps.length} total apps
-          </span>
+          <ToolbarButton onClick={fetchApps} icon="view-reload" title="Refresh" disabled={isLoading} spinning={isLoading} />
+          <RecordCount count={apps.length} noun={apps.length === 1 ? "app" : "apps"} />
         </div>
 
         <ModalError error={error} size="sm" />
 
-        <div className="w-full overflow-x-auto rounded-xl border border-slate">
+        <div className="admin-table -mx-4 overflow-x-auto border-t border-(--admin-line) sm:-mx-7">
           <table className="min-w-275 w-full table-fixed text-base">
             <thead>
-              <tr className="border-b border-slate bg-darkless">
+              <tr className="border-b border-white/6">
                 {APP_TABLE_COLUMNS.map((column) => (
-                  <th key={column} className="px-3 py-2 text-left text-sm font-medium text-muted">{column}</th>
+                  <th key={column} className="px-3 py-3 text-left text-xs font-bold text-muted">{column}</th>
                 ))}
               </tr>
             </thead>
@@ -1135,7 +972,7 @@ function AdminAppsTable() {
               )}
 
               {apps.map((app) => (
-                <tr key={app.id} className="border-b border-slate/50 hover:bg-darkless/50 transition-colors cursor-pointer" onClick={() => setEditingApp(app)}>
+                <tr key={app.id} className="border-b border-white/4 last:border-b-0 hover:bg-white/3 transition-colors cursor-pointer" onClick={() => setEditingApp(app)}>
                   <td className="px-3 py-2 align-top">
                     <div className="flex flex-col gap-1">
                       <span className="font-semibold text-white">{app.name}</span>
@@ -1200,19 +1037,25 @@ const PUSH_PAGE_SIZE = 5;
 const RATE_LIMIT_PAUSE_SECONDS = 20;
 const MAX_RATE_LIMIT_PAUSES = 20;
 
-function AdminEntityTable({ entity, query, onQueryChange, highlightedId }: {
+const AdminEntityTable = memo(function AdminEntityTable({ entity, active, viewerIsRoot, query, onEntityQueryChange, focusId, onFocusHandled }: {
   entity: AdminEntity;
+  viewerIsRoot: boolean;
+  /** Whether this table's tab is the one showing. Tables stay mounted once visited, so switching back is instant. */
+  active: boolean;
   query: QueryState;
-  onQueryChange: (q: QueryState) => void;
-  highlightedId?: string | null;
+  onEntityQueryChange: (entity: AdminEntity, q: QueryState) => void;
+  /** A record to open as soon as it shows up in the results, e.g. one picked from search. */
+  focusId: string | null;
+  onFocusHandled: () => void;
 }) {
+  const onQueryChange = (q: QueryState) => onEntityQueryChange(entity, q);
   const [result, setResult] = useState<ListResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [editingRecord, setEditingRecord] = useState<AdminRecord | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [actionsOpen, setActionsOpen] = useState(false);
-  const [actionStatus, setActionStatus] = useState<{ message: string; kind: "success" | "error" } | null>(null);
+  // Recalculating rewrites durations across every timelapse at once, so the menu item asks for a second click.
+  const [confirmRecalculate, setConfirmRecalculate] = useState(false);
   const actionsRef = useRef<HTMLDivElement>(null);
   const [resyncOpen, setResyncOpen] = useState(false);
   const [resyncId, setResyncId] = useState("");
@@ -1238,7 +1081,7 @@ function AdminEntityTable({ entity, query, onQueryChange, highlightedId }: {
     try {
       const res = await api.admin.list({
         entity,
-        filters: query.filters,
+        filters: query.filters.filter(filter => filter.value !== ""),
         sort: query.sort,
         page: query.page,
         pageSize: query.pageSize
@@ -1262,6 +1105,16 @@ function AdminEntityTable({ entity, query, onQueryChange, highlightedId }: {
   useEffect(() => { fetchData(); }, [fetchData]);
 
   useEffect(() => {
+    if (!focusId || !result)
+      return;
+
+    if (result.rows.some(row => String(row["id"]) === focusId))
+      setSelectedId(focusId);
+
+    onFocusHandled();
+  }, [focusId, result, onFocusHandled]);
+
+  useEffect(() => {
     if (!actionsOpen)
       return;
 
@@ -1275,19 +1128,24 @@ function AdminEntityTable({ entity, query, onQueryChange, highlightedId }: {
   }, [actionsOpen]);
 
   async function handleRecalculateDurations() {
+    if (!confirmRecalculate) {
+      setConfirmRecalculate(true);
+      return;
+    }
+
+    setConfirmRecalculate(false);
     setActionsOpen(false);
-    setActionStatus(null);
 
     try {
       const res = await api.admin.recalculateDurations({});
       if (!res.ok)
         throw new Error(res.message);
 
-      setActionStatus({ message: `Recalculated durations for ${res.data.updated} timelapses.`, kind: "success" });
+      toast.success(`Recalculated ${res.data.updated} timelapse durations.`);
       fetchData();
     }
     catch {
-      setActionStatus({ message: "Failed to recalculate durations.", kind: "error" });
+      toast.error("Couldn't recalculate durations.");
     }
   }
 
@@ -1412,69 +1270,53 @@ function AdminEntityTable({ entity, query, onQueryChange, highlightedId }: {
     });
   }
 
-  function handleAddFilter() {
-    const firstField = fieldKeys[0];
-    onQueryChange({
-      ...query,
-      filters: [...query.filters, { field: firstField, operator: "contains", value: "" }],
-      page: 1
-    });
+  function handleFiltersChange(filters: AdminFilter[]) {
+    onQueryChange({ ...query, filters, page: 1 });
   }
 
-  function handleUpdateFilter(index: number, filter: AdminFilter) {
-    const newFilters = [...query.filters];
-    newFilters[index] = filter;
-    onQueryChange({ ...query, filters: newFilters, page: 1 });
-  }
+  const selectedIndex = result && selectedId !== null
+    ? result.rows.findIndex(row => String(row["id"]) === selectedId)
+    : -1;
 
-  function handleRemoveFilter(index: number) {
-    const newFilters = query.filters.filter((_, i) => i !== index);
-    onQueryChange({ ...query, filters: newFilters, page: 1 });
+  const selectedRecord = selectedIndex >= 0 && result ? result.rows[selectedIndex] : null;
+
+  function stepSelection(offset: -1 | 1) {
+    if (!result || selectedIndex < 0)
+      return;
+
+    const next = result.rows[selectedIndex + offset];
+    if (next)
+      setSelectedId(String(next["id"]));
   }
 
   async function handleSaveRecord(changes: AdminRecord) {
-    if (!editingRecord)
+    if (!selectedRecord)
       return;
 
-    setIsSaving(true);
+    const id = selectedRecord["id"];
+    const res = await api.admin.update({ entity, id: String(id), changes });
+    if (!res.ok)
+      throw new Error(res.message);
 
-    try {
-      const res = await api.admin.update({
-        entity,
-        id: String(editingRecord["id"]),
-        changes
-      });
-
-      if (!res.ok)
-        throw new Error(res.message);
-
-      setResult(prev => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          rows: prev.rows.map(row =>
-            row["id"] === editingRecord["id"] ? res.data.row : row
-          )
-        };
-      });
-    }
-    finally {
-      setIsSaving(false);
-    }
+    setResult(prev => prev && {
+      ...prev,
+      rows: prev.rows.map(row => row["id"] === id ? res.data.row : row)
+    });
   }
 
   const totalPages = result ? Math.ceil(result.total / result.pageSize) : 0;
 
   return (
     <>
-      <RecordEditModal
-        isOpen={editingRecord !== null}
+      <RecordSheet
         entity={entity}
-        record={editingRecord}
+        record={active ? selectedRecord : null}
         fields={fields}
-        onClose={() => setEditingRecord(null)}
+        position={result && selectedIndex >= 0 ? { index: selectedIndex, count: result.rows.length } : null}
+        viewerIsRoot={viewerIsRoot}
+        onClose={() => setSelectedId(null)}
+        onStep={stepSelection}
         onSave={handleSaveRecord}
-        isSaving={isSaving}
       />
 
       <Modal isOpen={resyncOpen} size="REGULAR" onClose={() => setResyncOpen(false)}>
@@ -1540,342 +1382,242 @@ function AdminEntityTable({ entity, query, onQueryChange, highlightedId }: {
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-3 flex-wrap">
-            <Button kind="regular" onClick={handleAddFilter} icon="plus">
-              Add Filter
-            </Button>
+            <FilterBar fields={fields} filters={query.filters} onChange={handleFiltersChange} />
 
-            <Button kind="regular" onClick={fetchData} icon="view-reload">
-              Refresh
-            </Button>
+            <ToolbarButton onClick={fetchData} icon="view-reload" title="Refresh" disabled={isLoading} spinning={isLoading} />
 
             {entity === "timelapse" && (
               <div className="relative" ref={actionsRef}>
-                <Button kind="regular" onClick={() => setActionsOpen(!actionsOpen)} icon="down-caret">
+                <ToolbarButton onClick={() => { setActionsOpen(!actionsOpen); setConfirmRecalculate(false); }} icon="down-caret">
                   Actions
-                </Button>
+                </ToolbarButton>
 
-                {actionsOpen && (
-                  <div className="absolute top-full left-0 mt-2 z-50 min-w-56 rounded-lg border border-slate bg-dark shadow-xl">
-                    <button
-                      onClick={handleRecalculateDurations}
-                      className="flex w-full items-center gap-2 px-4 py-2 text-sm text-white transition-colors hover:bg-darkless rounded-lg cursor-pointer"
+                <AnimatePresence>
+                  {actionsOpen && (
+                    <motion.div
+                      role="menu"
+                      initial={{ opacity: 0, scale: 0.96, y: -4 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.1 } }}
+                      transition={{ duration: 0.16, ease: ADMIN_EASE }}
+                      className="admin-surface absolute top-full left-0 z-50 mt-2 min-w-56 origin-top-left rounded-[14px] p-1"
                     >
-                      <Icon glyph="clock" size={18} />
-                      Recalculate durations
-                    </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={handleRecalculateDurations}
+                        onMouseLeave={() => setConfirmRecalculate(false)}
+                        className={clsx(
+                          "flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
+                          confirmRecalculate ? "bg-red/15 text-red" : "text-white hover:bg-white/6"
+                        )}
+                      >
+                        <Icon glyph={confirmRecalculate ? "important" : "clock"} size={18} aria-hidden className={confirmRecalculate ? "text-red" : "text-muted"} />
+                        {confirmRecalculate ? "Rewrite every duration? Click again" : "Recalculate durations"}
+                      </button>
 
-                    <button
-                      onClick={openResync}
-                      className="flex w-full items-center gap-2 px-4 py-2 text-sm text-white transition-colors hover:bg-darkless rounded-lg cursor-pointer"
-                    >
-                      <Icon glyph="view-reload" size={18} />
-                      Resync Hackatime
-                    </button>
-                  </div>
-                )}
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={openResync}
+                        className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-white transition-colors hover:bg-white/6"
+                      >
+                        <Icon glyph="view-reload" size={18} className="text-muted" />
+                        Resync Hackatime
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             )}
 
-            {result && (
-              <span className="text-base text-muted ml-auto">
-                {result.total} total records
-              </span>
-            )}
+            {result && (totalPages > 1
+              ? (
+                <Pager
+                  placement="top"
+                  page={query.page}
+                  pageSize={result.pageSize}
+                  total={result.total}
+                  disabled={isLoading}
+                  onPage={page => onQueryChange({ ...query, page })}
+                />
+              )
+              : <RecordCount count={result.total} noun={result.total === 1 ? "record" : "records"} />)}
           </div>
 
-          {actionStatus && (
-            <div className={clsx(
-              "rounded-lg border p-3 text-sm",
-              actionStatus.kind === "success" && "border-green-500/20 bg-green-500/10 text-green-400",
-              actionStatus.kind === "error" && "border-red/20 bg-red/10 text-red"
-            )}>
-              {actionStatus.message}
-            </div>
-          )}
-
-          {query.filters.map((filter, i) => (
-            <FilterRow
-              key={i}
-              filter={filter}
-              fields={fields}
-              onUpdate={(f) => handleUpdateFilter(i, f)}
-              onRemove={() => handleRemoveFilter(i)}
-            />
-          ))}
         </div>
 
         {error && (
           <ModalError error={error} size="sm" />
         )}
 
-      <div className="w-full overflow-x-auto rounded-xl border border-slate">
-        <table className="min-w-275 w-full table-fixed text-base">
-          <thead>
-            <tr className="border-b border-slate bg-darkless">
-              {tableColumnKeys.map(key => {
-                const def = fields[key];
-                const isSorted = query.sort?.field === key;
-                const isPreviewColumn = key.startsWith("__");
+      <Skeleton id={`admin-table-${entity}`} data={result} sample={sampleAdminList(entity)} label="Loading records">
+        {data => (
+          <div className="admin-table -mx-4 overflow-x-auto border-t border-(--admin-line) sm:-mx-7">
+            <table className={clsx("min-w-275 w-full table-fixed text-base transition-opacity duration-200", isLoading && result !== null && "opacity-60")}>
+              <thead>
+                <tr className="border-b border-white/6">
+                  {tableColumnKeys.map(key => {
+                    const def = fields[key];
+                    const isSorted = query.sort?.field === key;
+                    const isPreviewColumn = key.startsWith("__");
 
-                return (
-                  <th
-                    key={key}
+                    return (
+                      <th
+                        key={key}
+                        className={clsx(
+                          "px-3 py-3 text-left text-xs font-bold text-muted",
+                          def?.sortable && "cursor-pointer hover:text-white transition-colors"
+                        )}
+                        onClick={() => !isPreviewColumn && handleSort(key)}
+                      >
+                        <div className="flex items-center gap-1 overflow-hidden text-ellipsis whitespace-nowrap">
+                          {key === "__thumbnail"
+                            ? "Thumbnail"
+                            : key === "__profilePicture"
+                              ? "Profile Picture"
+                              : def.label}
+                          {isSorted && (
+                            <Icon
+                              glyph={query.sort?.direction === "asc" ? "up-caret" : "down-caret"}
+                              size={14}
+                            />
+                          )}
+                        </div>
+                      </th>
+                    );
+                  })}
+                </tr>
+              </thead>
+              <tbody>
+                {data.rows.map((row, i) => (
+                  <tr
+                    key={String(row["id"] ?? i)}
                     className={clsx(
-                      "px-3 py-2 text-left text-sm font-medium text-muted",
-                      def?.sortable && "cursor-pointer hover:text-white transition-colors"
+                      "border-b border-white/4 last:border-b-0 hover:bg-white/3 transition-colors cursor-pointer",
+                      selectedId === String(row["id"]) && "bg-white/7"
                     )}
-                    onClick={() => !isPreviewColumn && handleSort(key)}
+                    data-admin-row
+                    onClick={() => setSelectedId(String(row["id"]))}
                   >
-                    <div className="flex items-center gap-1 overflow-hidden text-ellipsis whitespace-nowrap">
-                      {key === "__thumbnail"
-                        ? "Thumbnail"
-                        : key === "__profilePicture"
-                          ? "Profile Picture"
-                          : def.label}
-                      {isSorted && (
-                        <Icon
-                          glyph={query.sort?.direction === "asc" ? "up-caret" : "down-caret"}
-                          size={14}
-                        />
-                      )}
-                    </div>
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody>
-            {isLoading && !result && (
-              <TableStatusRow colSpan={tableColumnKeys.length}>Loading...</TableStatusRow>
-            )}
+                    {tableColumnKeys.map(key => {
+                      const def = fields[key];
 
-            {result?.rows.map((row, i) => (
-              <tr
-                key={String(row["id"] ?? i)}
-                id={`admin-row-${String(row["id"])}`}
-                className={clsx(
-                  "border-b border-slate/50 hover:bg-darkless/50 transition-colors cursor-pointer",
-                  highlightedId === String(row["id"]) && "bg-slate/20"
+                      if (key === "__thumbnail") {
+                        return (
+                          <td key={key} className="px-3 py-2 align-top">
+                            <PreviewImage src={row["thumbnailUrl"]} alt="Thumbnail" className="h-12 w-auto max-w-none rounded object-cover" />
+                          </td>
+                        );
+                      }
+
+                      if (key === "__profilePicture") {
+                        return (
+                          <td key={key} className="w-20 px-3 py-2 align-top">
+                            <Link
+                              href={`/admin/user/${String(row["id"])}`}
+                              onClick={e => e.stopPropagation()}
+                              title="Open admin user page"
+                              className="block w-12 h-12 rounded-full transition-opacity hover:opacity-70"
+                            >
+                              <PreviewImage src={row["profilePictureUrl"]} alt="Profile" className="w-12 h-12 rounded-full object-cover" />
+                            </Link>
+                          </td>
+                        );
+                      }
+
+                      const cellValue = row[key];
+                      if (entity === "user" && (key === "hackatimeId" || key === "slackId") && typeof cellValue === "string") {
+                        return (
+                          <td key={key} className="max-w-0 px-3 py-2 align-top">
+                            <ExternalIdLink
+                              kind={key === "hackatimeId" ? "hackatime" : "slack"}
+                              id={cellValue}
+                              className="block truncate"
+                            />
+                          </td>
+                        );
+                      }
+
+                      if (entity === "comment" && key === "timelapseId" && typeof cellValue === "string") {
+                        return (
+                          <td key={key} className="max-w-0 px-3 py-2 align-top">
+                            <Link
+                              href={`/timelapse/${cellValue}`}
+                              onClick={e => e.stopPropagation()}
+                              title="Open timelapse"
+                              className="flex items-center gap-1 text-cyan hover:underline"
+                            >
+                              <span className="truncate font-mono">{cellValue}</span>
+                              <Icon glyph="external" size={16} className="shrink-0" />
+                            </Link>
+                          </td>
+                        );
+                      }
+
+                      if (entity === "timelapse" && key === "visibility") {
+                        return (
+                          <td key={key} className="max-w-0 px-3 py-2 align-top">
+                            <StatusBadge status={statusFromVisibility(String(row[key]), row["associatedJobId"] != null)} />
+                          </td>
+                        );
+                      }
+
+                      return (
+                        <td
+                          key={key}
+                          className="max-w-0 px-3 py-2 align-top"
+                        >
+                          <span className="block truncate">{formatCellValue(row[key], def.kind)}</span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+
+                {data.rows.length === 0 && (
+                  <TableStatusRow colSpan={tableColumnKeys.length}>No records found.</TableStatusRow>
                 )}
-                onClick={() => setEditingRecord(row)}
-              >
-                {tableColumnKeys.map(key => {
-                  const def = fields[key];
-
-                  if (key === "__thumbnail") {
-                    return (
-                      <td key={key} className="px-3 py-2 align-top">
-                        <PreviewImage src={row["thumbnailUrl"]} alt="Thumbnail" className="h-12 w-auto max-w-none rounded object-cover" />
-                      </td>
-                    );
-                  }
-
-                  if (key === "__profilePicture") {
-                    return (
-                      <td key={key} className="w-20 px-3 py-2 align-top">
-                        <Link
-                          href={`/admin/user/${String(row["id"])}`}
-                          onClick={e => e.stopPropagation()}
-                          title="Open admin user page"
-                          className="block w-12 h-12 rounded-full transition-opacity hover:opacity-70"
-                        >
-                          <PreviewImage src={row["profilePictureUrl"]} alt="Profile" className="w-12 h-12 rounded-full object-cover" />
-                        </Link>
-                      </td>
-                    );
-                  }
-
-                  const cellValue = row[key];
-                  if (entity === "user" && (key === "hackatimeId" || key === "slackId") && typeof cellValue === "string") {
-                    return (
-                      <td key={key} className="max-w-0 px-3 py-2 align-top">
-                        <ExternalIdLink
-                          kind={key === "hackatimeId" ? "hackatime" : "slack"}
-                          id={cellValue}
-                          className="block truncate"
-                        />
-                      </td>
-                    );
-                  }
-
-                  if (entity === "comment" && key === "timelapseId" && typeof cellValue === "string") {
-                    return (
-                      <td key={key} className="max-w-0 px-3 py-2 align-top">
-                        <Link
-                          href={`/timelapse/${cellValue}`}
-                          onClick={e => e.stopPropagation()}
-                          title="Open timelapse"
-                          className="flex items-center gap-1 text-cyan hover:underline"
-                        >
-                          <span className="truncate font-mono">{cellValue}</span>
-                          <Icon glyph="external" size={16} className="shrink-0" />
-                        </Link>
-                      </td>
-                    );
-                  }
-
-                  if (entity === "timelapse" && key === "visibility") {
-                    return (
-                      <td key={key} className="max-w-0 px-3 py-2 align-top">
-                        <StatusBadge status={statusFromVisibility(String(row[key]), row["associatedJobId"] != null)} />
-                      </td>
-                    );
-                  }
-
-                  return (
-                    <td
-                      key={key}
-                      className="max-w-0 px-3 py-2 align-top"
-                    >
-                      <TableCell
-                        value={row[key]}
-                        field={key}
-                        entity={entity}
-                        fieldDef={def}
-                        onEditClick={() => setEditingRecord(row)}
-                      />
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-
-            {result && result.rows.length === 0 && (
-              <TableStatusRow colSpan={tableColumnKeys.length}>No records found.</TableStatusRow>
-            )}
-          </tbody>
-        </table>
-      </div>
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Skeleton>
 
       {result && totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <Button
-            kind="regular"
-            disabled={query.page <= 1}
-            onClick={() => onQueryChange({ ...query, page: query.page - 1 })}
-          >
-            Previous
-          </Button>
-
-          <span className="text-base text-muted">
-            Page {query.page} of {totalPages}
-          </span>
-
-          <Button
-            kind="regular"
-            disabled={query.page >= totalPages}
-            onClick={() => onQueryChange({ ...query, page: query.page + 1 })}
-          >
-            Next
-          </Button>
-        </div>
+        <Pager
+          placement="bottom"
+          page={query.page}
+          pageSize={result.pageSize}
+          total={result.total}
+          disabled={isLoading}
+          onPage={page => onQueryChange({ ...query, page })}
+        />
       )}
       </div>
     </>
   );
-}
+});
 
-function SearchBar({ onSelectResult }: {
-  onSelectResult: (result: AdminSearchResult) => void;
-}) {
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState<AdminSearchResult[]>([]);
-  const [isOpen, setIsOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const searchRef = useRef<HTMLDivElement>(null);
-
-  const handleSearch = useCallback(async (q: string) => {
-    setQuery(q);
-    if (!q.trim()) {
-      setResults([]);
-      setIsOpen(false);
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      const res = await api.admin.search({ query: q });
-      if (res.ok) {
-        setResults(res.data.results);
-        setIsOpen(true);
-      }
-    }
-    catch (err) {
-      console.error("(admin) search failed", err);
-    }
-    finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  const handleSelectResult = (result: AdminSearchResult) => {
-    setQuery("");
-    setResults([]);
-    setIsOpen(false);
-    onSelectResult(result);
-  };
-
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  return (
-    <div ref={searchRef} className="relative w-full max-w-2xl">
-      <div className="relative">
-        <Icon glyph="search" size={20} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => handleSearch(e.target.value)}
-          placeholder="Search entities..."
-          className="w-full rounded-xl border border-slate py-3 pl-12 pr-12 text-white placeholder-muted focus:outline-red! focus:outline-2!"
-        />
-
-        {isLoading && (
-          <Icon glyph="view-reload" size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-muted opacity-60" />
-        )}
-      </div>
-
-      {isOpen && results.length > 0 && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-dark border border-slate rounded-lg shadow-lg z-50 max-h-80 overflow-y-auto">
-          {results.map((result, i) => (
-            <button
-              key={`${result.entity}-${result.id}-${i}`}
-              onClick={() => handleSelectResult(result)}
-              className="w-full px-4 py-2 text-left hover:bg-darkless transition-colors border-b border-slate/50 last:border-0 flex items-center gap-3"
-            >
-              <Icon glyph={ENTITY_ICONS[result.entity]} size={24} className="text-muted shrink-0" />
-              <div className="flex-1 min-w-0 cursor-pointer">
-                <div className="text-base font-bold text-white truncate">{result.displayText}</div>
-                <div className="text-sm text-muted">{ENTITY_LABELS[result.entity]}</div>
-              </div>
-            </button>
-          ))}
-        </div>
-      )}
-
-      {isOpen && query.trim() && results.length === 0 && !isLoading && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-dark border border-slate rounded-lg p-3 text-muted text-sm">
-          No results found
-        </div>
-      )}
-    </div>
-  );
-}
+const MemoAppsTable = memo(AdminAppsTable);
+const MemoProgramKeysTable = memo(AdminProgramKeysTable);
+const MemoAuditLog = memo(AuditLog);
 
 export default function AdminDashboard() {
   const router = useRouter();
   const auth = useAuth(true);
-  const [stats, setStats] = useState<Stats | null>(null);
+  const isMac = useIsMac();
   const [activeEntity, setActiveEntity] = useState<AdminPanelEntity>("user");
-  const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
+  // The tab moves the instant it's clicked; the panel follows as an interruptible render, so building a table never
+  // holds up the tab's motion.
+  const shownEntity = useDeferredValue(activeEntity);
+  const [visited, setVisited] = useState<Set<AdminPanelEntity>>(() => new Set([activeEntity]));
+
+  if (!visited.has(shownEntity))
+    setVisited(new Set([...visited, shownEntity]));
+  const [focusId, setFocusId] = useState<string | null>(null);
   const [queries, setQueries] = useState<Record<AdminEntity, QueryState>>({
     user: defaultQuery(),
     timelapse: defaultQuery(),
@@ -1885,27 +1627,12 @@ export default function AdminDashboard() {
     legacyTimelapse: defaultQuery()
   });
 
-  const tableRef = useRef<HTMLDivElement>(null);
+  const permissionLevel = auth.currentUser?.private.permissionLevel;
+  const isAdmin = permissionLevel === "ADMIN" || permissionLevel === "ROOT";
 
-  const isAdmin = auth.currentUser?.private.permissionLevel === "ADMIN" ||
-    auth.currentUser?.private.permissionLevel === "ROOT";
-
-  useEffect(() => {
-    if (!isAdmin)
-      return;
-
-    (async () => {
-      try {
-        const res = await api.admin.stats({});
-        if (res.ok) {
-          setStats(res.data);
-        }
-      }
-      catch (err) {
-        console.error("(admin) failed to fetch stats", err);
-      }
-    })();
-  }, [isAdmin]);
+  const tabs: AdminTab<AdminPanelEntity>[] = ENTITIES
+    .filter(entity => entity !== "programKey" || permissionLevel === "ROOT")
+    .map(entity => ({ id: entity, label: ENTITY_LABELS[entity], icon: ENTITY_ICONS[entity] }));
 
   useEffect(() => {
     if (!router.isReady)
@@ -1918,43 +1645,52 @@ export default function AdminDashboard() {
     setActiveEntity(requestedSection);
   }, [router.isReady, router.query.section]);
 
+  useEffect(() => {
+    if (!isAdmin)
+      return;
+
+    function handleKeyDown(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      const isTyping = target?.closest("input, textarea, select, [contenteditable]") != null;
+
+      if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setPaletteOpen(open => !open);
+      }
+      else if (e.key === "/" && !isTyping && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        setPaletteOpen(true);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isAdmin]);
+
+  const handleFocusHandled = useCallback(() => setFocusId(null), []);
+  const handleEntityQueryChange = useCallback((entity: AdminEntity, q: QueryState) => setQueries(prev => ({ ...prev, [entity]: q })), []);
+
   function handleEntityChange(entity: AdminPanelEntity) {
+    if (entity === activeEntity)
+      return;
+
     setActiveEntity(entity);
 
-    const nextQuery = entity === "user"
-      ? {}
-      : { ...router.query, section: entity };
-
-    void router.replace({
+    startTransition(() => void router.replace({
       pathname: router.pathname,
-      query: nextQuery
-    }, undefined, { shallow: true });
+      query: entity === "user" ? {} : { ...router.query, section: entity }
+    }, undefined, { shallow: true }));
   }
 
-  const handleSearchSelect = (result: AdminSearchResult) => {
-    handleEntityChange(result.entity);
-    setHighlightedId(result.id);
-
+  function handleSearchSelect(result: AdminSearchResult) {
     setQueries(prev => ({
       ...prev,
-      [result.entity]: { ...prev[result.entity], page: 1 }
+      [result.entity]: { ...defaultQuery(), filters: [{ field: "id", operator: "eq", value: result.id }] }
     }));
 
-    setTimeout(() => {
-      tableRef.current?.scrollIntoView({ behavior: "smooth" });
-      setTimeout(() => {
-        const row = document.getElementById(`admin-row-${result.id}`);
-        if (row) {
-          row.scrollIntoView({ behavior: "smooth", block: "center" });
-          row.classList.add("bg-slate/20");
-          setTimeout(() => {
-            row.classList.remove("bg-slate/20");
-            setHighlightedId(null);
-          }, 3000);
-        }
-      }, 500);
-    }, 0);
-  };
+    setFocusId(result.id);
+    handleEntityChange(result.entity);
+  }
 
   if (auth.isLoading)
     return <RootLayout showHeader={false} title="Admin Dashboard"><div /></RootLayout>;
@@ -1974,72 +1710,81 @@ export default function AdminDashboard() {
 
   return (
     <RootLayout showHeader={false} title="Admin Dashboard">
-      <div className="flex flex-col gap-6 p-8 sm:p-12">
-        <div className="flex justify-center">
-          <div className="flex w-full max-w-4xl flex-wrap items-center justify-center gap-4 sm:gap-6">
-            <Link href="/" aria-label="Go to homepage" className="transition-opacity hover:opacity-80">
-              <LapseLogo className="h-12" />
-            </Link>
+      <div className="admin-root flex w-full min-w-0 flex-col px-4 pb-10 sm:px-8 lg:px-10">
+        {/* One row: the brand and search sit level with the tab pills, and the row overlaps the panel by its 1px
+            edge so the selected tab joins it. */}
+        <header className="relative z-10 -mb-px flex items-end gap-3 pt-6 sm:pt-8">
+          <Link
+            href="/"
+            aria-label="Lapse admin - go to homepage"
+            className="-mr-4 mb-1.5 flex h-7 shrink-0 items-center gap-2.5 rounded-[9px] pr-1 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96]"
+          >
+            <LapseLogo className="h-6 w-auto" />
+            <h1 className="hidden text-base font-bold text-white sm:block">Admin</h1>
+          </Link>
 
-            <SearchBar onSelectResult={handleSearchSelect} />
-          </div>
-        </div>
+          <AdminTabs tabs={tabs} active={activeEntity} onChange={handleEntityChange} />
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <StatCard
-            label="Total Logged Time"
-            value={stats ? formatDuration(stats.totalLoggedSeconds) : null}
-            icon="clock"
-          />
-          <StatCard
-            label="Total Timelapses"
-            value={stats ? stats.totalProjects.toLocaleString() : null}
-            icon="controls"
-          />
-          <StatCard
-            label="Total Users"
-            value={stats ? stats.totalUsers.toLocaleString() : null}
-            icon="person"
-          />
-        </div>
+          <button
+            ref={searchButtonRef}
+            type="button"
+            onClick={() => setPaletteOpen(true)}
+            title={`Search (${isMac ? "⌘K" : "Ctrl K"})`}
+            aria-label="Search"
+            className={clsx(
+              "admin-control mb-1.5 ml-auto flex h-7 shrink-0 cursor-pointer items-center gap-2 rounded-[9px] px-2 text-sm text-muted outline-none",
+              "transition-[transform,color,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-smoke hover:brightness-125 active:scale-[0.97]",
+              "focus-visible:ring-2 focus-visible:ring-red/50 2xl:w-60 2xl:pr-1.5"
+            )}
+          >
+            <Icon glyph="search" size={18} aria-hidden />
+            <span className="hidden flex-1 text-left 2xl:inline">Search</span>
+            <kbd className="hidden rounded-md bg-white/6 px-1.5 py-0.5 font-sans text-xs 2xl:inline">
+              {isMac ? "⌘K" : "Ctrl K"}
+            </kbd>
+          </button>
+        </header>
 
-        <div className="flex gap-2 flex-wrap border-b border-slate pb-0">
-          {ENTITIES
-            .filter(entity => entity !== "programKey" || auth.currentUser?.private.permissionLevel === "ROOT")
-            .map(entity => (
-            <button
-              key={entity}
-              onClick={() => handleEntityChange(entity)}
-              className={clsx(
-                "relative -mb-px flex items-center gap-2 cursor-pointer rounded-t-lg border px-4 py-2 text-sm font-medium transition-colors outline-none appearance-none focus:outline-none focus-visible:outline-none active:outline-none",
-                activeEntity === entity
-                  ? "z-10 border-slate border-b-darkless bg-darkless text-white"
-                  : "border-transparent text-muted hover:text-white"
-              )}
-            >
-              <Icon glyph={ENTITY_ICONS[entity]} size={18} />
-              {ENTITY_LABELS[entity]}
-            </button>
+        <main
+          id="admin-panel"
+          role="tabpanel"
+          aria-label={ENTITY_LABELS[shownEntity]}
+          className="admin-panel min-w-0 flex-1 rounded-[12px] p-4 sm:p-7"
+        >
+          {[...visited].map(entity => (
+            <div key={entity} className={clsx("min-w-0", entity !== shownEntity && "hidden")}>
+              {entity === "app"
+                ? <MemoAppsTable />
+                : entity === "programKey"
+                  ? <MemoProgramKeysTable />
+                  : entity === "auditLog"
+                    ? <MemoAuditLog />
+                    : (
+                      <AdminEntityTable
+                        entity={entity}
+                        active={entity === shownEntity}
+                        viewerIsRoot={permissionLevel === "ROOT"}
+                        query={queries[entity]}
+                        onEntityQueryChange={handleEntityQueryChange}
+                        focusId={entity === activeEntity ? focusId : null}
+                        onFocusHandled={handleFocusHandled}
+                      />
+                    )}
+            </div>
           ))}
-        </div>
-
-        <div ref={tableRef}>
-          {activeEntity === "app"
-            ? <AdminAppsTable />
-            : activeEntity === "programKey"
-            ? <AdminProgramKeysTable />
-            : activeEntity === "auditLog"
-            ? <AuditLog />
-            : (
-                <AdminEntityTable
-                  entity={activeEntity}
-                  query={queries[activeEntity]}
-                  onQueryChange={(q) => setQueries(prev => ({ ...prev, [activeEntity]: q }))}
-                  highlightedId={highlightedId}
-                />
-              )}
-        </div>
+        </main>
       </div>
+
+      <CommandPalette
+        isOpen={paletteOpen}
+        originRef={searchButtonRef}
+        onClose={() => setPaletteOpen(false)}
+        destinations={tabs}
+        entityLabels={ENTITY_LABELS}
+        entityIcons={ENTITY_ICONS}
+        onNavigate={handleEntityChange}
+        onSelectResult={handleSearchSelect}
+      />
     </RootLayout>
   );
 }

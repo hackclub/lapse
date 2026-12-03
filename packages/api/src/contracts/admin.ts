@@ -224,11 +224,15 @@ export type AdminSearchResult = z.infer<typeof AdminSearchResultSchema>;
 export const AdminSearchResultSchema = z.object({
     entity: AdminEntitySchema,
     id: LapseId,
-    displayText: z.string()
+    displayText: z.string(),
+    secondaryText: z.string().optional()
+        .describe("What tells this result apart from others with the same name, usually the owner's handle."),
+    imageUrl: z.string().nullable().optional()
+        .describe("A profile picture or thumbnail for the result, when it has one.")
 });
 
 export const AdminSearchInputSchema = z.object({
-    query: z.string().min(1)
+    query: z.string().min(1).max(200)
 });
 
 export const AdminSearchOutputSchema = z.object({
@@ -255,6 +259,8 @@ export const AdminAuditLogEntrySchema = z.object({
         .describe("The administrator that made the change. `null` for changes made from the server console, or by a since-deleted user."),
     entity: AdminEntitySchema,
     entityId: z.string(),
+    targetLabel: z.string().nullable().optional()
+        .describe("What the changed entity is called now - a user's handle, a timelapse's name - or `null` if it no longer exists."),
     changes: AdminAuditChangesSchema
         .describe("Every changed field, mapped to its previous and new value."),
     createdAt: LapseDate
@@ -304,7 +310,7 @@ export const adminRouterContract = oc.tag(ROUTER_TAGS.admin).router({
         .output(createResultSchema(AdminUpdateResultSchema)),
 
     search: contract("POST", "/admin/search")
-        .route({ description: "Fuzzy search across all entities. Requires administrator permissions and an `elevated` grant." })
+        .route({ description: "Searches every entity by ID, name, handle, email or Slack ID, best matches first. Requires administrator permissions and an `elevated` grant." })
         .input(AdminSearchInputSchema)
         .output(createResultSchema(AdminSearchOutputSchema)),
 
