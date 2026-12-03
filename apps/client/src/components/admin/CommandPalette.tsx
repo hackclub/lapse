@@ -129,6 +129,8 @@ function PaletteBody<T extends string>({ originRef, onClose, destinations, entit
   }, [isPresent]);
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState<SearchState>({ status: "idle" });
+  // Separate from `search`, which keeps showing the last answer while the next one is on its way.
+  const [pending, setPending] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -145,8 +147,11 @@ function PaletteBody<T extends string>({ originRef, onClose, destinations, entit
 
     if (!trimmed) {
       setSearch({ status: "idle" });
+      setPending(false);
       return;
     }
+
+    setPending(true);
 
     setSearch(prev => prev.status === "done" ? prev : { status: "loading", query: trimmed });
 
@@ -161,10 +166,13 @@ function PaletteBody<T extends string>({ originRef, onClose, destinations, entit
         setSearch(res.ok
           ? { status: "done", query: trimmed, results: res.data.results }
           : { status: "error", query: trimmed });
+        setPending(false);
       }
       catch {
-        if (request === requestRef.current)
+        if (request === requestRef.current) {
           setSearch({ status: "error", query: trimmed });
+          setPending(false);
+        }
       }
     }, SEARCH_DEBOUNCE_MS);
 
@@ -230,7 +238,7 @@ function PaletteBody<T extends string>({ originRef, onClose, destinations, entit
   }
 
   const trimmed = query.trim();
-  const isSearching = search.status === "loading";
+  const isSearching = pending;
   const resultCount = items.filter(item => item.kind === "result").length;
   const firstDestinationIndex = items.findIndex(item => item.kind === "destination");
 
@@ -309,7 +317,7 @@ function PaletteBody<T extends string>({ originRef, onClose, destinations, entit
             </div>
           ))}
 
-          {trimmed && resultCount === 0 && search.status === "done" && (
+          {trimmed && resultCount === 0 && search.status === "done" && !pending && (
             <p className="px-3 py-6 text-center text-sm text-muted">
               Nothing matches “{trimmed}”.
             </p>

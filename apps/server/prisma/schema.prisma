@@ -410,6 +410,8 @@ model Timelapse {
   @@index([ownerId, createdAt(sort: Desc)])
   @@index([recordedWith])
   @@index([updatedAt, id])
+  /// Trigrams of the name, so the admin search can find a timelapse by any part of its name without reading every row.
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Timelapse_name_trgm_idx")
 }
 
 /// A timelapse that has been deleted, written in the same transaction as the deletion. Deleting a timelapse leaves no

@@ -938,7 +938,9 @@ export default os.router({
             const owner = { select: { handle: true } };
             const slackId = slackIdIn(query);
 
-            const [users, timelapses, comments, drafts, lookoutDrafts, legacyTimelapses] = await Promise.all([
+            // One connection, not six: the queries take a few milliseconds each, but the pool only keeps a few
+            // connections open and a new one takes over a second, so running them side by side was what made search slow.
+            const [users, timelapses, comments, drafts, lookoutDrafts, legacyTimelapses] = await database().$transaction([
                 database().user.findMany({
                     where: {
                         OR: [
