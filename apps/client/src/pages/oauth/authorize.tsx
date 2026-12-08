@@ -163,7 +163,7 @@ export default function OAuthAuthorize() {
               ) : (appInfo || isLoading) && (
                 <div className="flex flex-col gap-6">
                   <div className="flex flex-col text-center">
-                    <h1 className="text-3xl font-semibold">{info.name}</h1>
+                    <h1 className="text-2xl font-bold">{info.name}</h1>
                     <p className="text-lg text-muted">
                       wants access to your Lapse account
                     </p>

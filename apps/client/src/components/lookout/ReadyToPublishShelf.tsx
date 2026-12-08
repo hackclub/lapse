@@ -11,7 +11,7 @@ import { TimeAgo } from "@/components/TimeAgo";
 import { navigateTo } from "@/navigation";
 import { isOptimizableImage } from "@/remoteImages";
 
-import PauseIcon from "@/assets/icons/pause.svg";
+import { PauseGlyph } from "@/components/ui/MediaGlyphs";
 
 /** Laid out like `TimelapseCard`, so it sits naturally above the feed - with a Publish badge where the duration would be. */
 function ReadyCard({ draft, index }: {
@@ -116,7 +116,7 @@ function PausedCard({ draft, index }: {
       className="flex flex-col h-full overflow-hidden rounded-xl border border-line bg-surface"
     >
       <div className="relative w-full aspect-video overflow-hidden bg-sunken flex items-center justify-center">
-        <PauseIcon width={40} height={40} className="opacity-40" />
+        <PauseGlyph size={36} className="text-faint" />
 
         <div className="absolute top-2 left-2 flex items-center gap-1.5 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-full font-semibold">
           <span className="w-1.5 h-1.5 rounded-full bg-yellow" />

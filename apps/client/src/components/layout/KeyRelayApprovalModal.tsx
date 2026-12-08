@@ -70,8 +70,8 @@ export function KeyRelayApprovalModal({ isOpen, setIsOpen, exchangeId, requestin
       setIsOpen={setIsOpen}
     >
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2 p-4 bg-surface rounded-md">
-          <p className="text-sm text-muted">Requesting device</p>
+        <div className="flex flex-col gap-1 p-4 bg-surface border border-line rounded-xl">
+          <p className="text-[11px] text-faint">Requesting device</p>
           <p className="font-semibold">{deviceName}</p>
           <p className="text-xs text-muted font-mono">{requestingDevice}</p>
         </div>

@@ -26,7 +26,7 @@ export function EditorModal({ token, apiBaseUrl, onDone }: {
         showCloseButton
         onClose={onDone}
       />
-      <ModalContent className="p-0 flex-1 min-h-0">
+      <ModalContent className="p-0! pt-2! flex-1 min-h-0">
         <div className="h-[70vh] min-h-125">
           <TimelapseEditor
             token={token}

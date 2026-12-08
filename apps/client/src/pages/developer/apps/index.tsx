@@ -261,7 +261,7 @@ export default function DeveloperApps() {
             <Icon glyph="code" width={48} height={48} className="shrink-0" />
 
             <div>
-              <h1 className="text-3xl font-semibold">Developer Apps</h1>
+              <h1 className="text-2xl font-bold">Developer Apps</h1>
               <p className="text-muted">
                 Register an OAuth app for Lapse. Untrusted apps show a warning
                 during consent.

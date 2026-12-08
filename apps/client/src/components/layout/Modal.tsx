@@ -43,8 +43,8 @@ export function Modal({ children, isOpen, className, size, onClose }: PropsWithC
         isOpen && "animate-overlay-in",
         size !== "FULL" && "overflow-hidden",
         size === "FULL" && "overflow-y-auto",
-        size == "SMALL"   && "sm:w-1/3 sm:min-w-25",
-        size == "REGULAR" && "sm:w-1/2 sm:min-w-150",
+        size == "SMALL"   && "w-full sm:max-w-[26rem]",
+        size == "REGULAR" && "w-full sm:max-w-[36rem]",
         size == "FULL"    && "w-full"
       )}>
         {children}

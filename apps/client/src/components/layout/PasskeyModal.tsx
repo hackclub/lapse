@@ -117,8 +117,8 @@ export function PasskeyModal({ isOpen, setIsOpen, description, targetDeviceId, c
 
         <div className="flex flex-col gap-3">
           <div className="flex flex-col">
-            <label className="font-semibold">Transfer via Server</label>
-            <p className="text-muted text-sm">Request the key from the other device. The owner of that device will be asked to approve the transfer.</p>
+            <label className="text-[13px] font-semibold">Transfer via Server</label>
+            <p className="text-muted text-xs">Request the key from the other device. The owner of that device will be asked to approve the transfer.</p>
           </div>
 
           { relay.stage === "idle" && (
@@ -128,13 +128,13 @@ export function PasskeyModal({ isOpen, setIsOpen, description, targetDeviceId, c
           ) }
 
           { relay.stage === "requesting" && (
-            <div className="flex items-center justify-center gap-2 p-3 bg-surface rounded-md text-muted">
+            <div className="flex items-center justify-center gap-2 p-3 bg-surface border border-line rounded-lg text-sm text-muted">
               <span className="animate-pulse">Requesting...</span>
             </div>
           ) }
 
           { relay.stage === "polling" && (
-            <div className="flex items-center justify-center gap-2 p-3 bg-surface rounded-md text-muted">
+            <div className="flex items-center justify-center gap-2 p-3 bg-surface border border-line rounded-lg text-sm text-muted">
               <span className="animate-pulse">Waiting for approval from the other device...</span>
             </div>
           ) }
@@ -149,7 +149,7 @@ export function PasskeyModal({ isOpen, setIsOpen, description, targetDeviceId, c
           ) }
 
           { relay.stage === "success" && (
-            <div className="flex items-center justify-center gap-2 p-3 bg-surface rounded-md text-green-400">
+            <div className="flex items-center justify-center gap-2 p-3 bg-surface border border-line rounded-lg text-sm text-green">
               Key received!
             </div>
           ) }
@@ -157,20 +157,20 @@ export function PasskeyModal({ isOpen, setIsOpen, description, targetDeviceId, c
 
         <div className="flex items-center gap-4">
           <div className="flex-1 border-t border-line" />
-          <span className="text-muted text-sm font-semibold">OR</span>
+          <span className="text-faint text-xs font-semibold">OR</span>
           <div className="flex-1 border-t border-line" />
         </div>
 
         <div className="flex flex-col gap-2">
           <div className="flex flex-col">
-            <label className="font-semibold">Enter Recovery Words</label>
-            <p className="text-muted text-sm">Type the 12 words shown on the other device, separated by spaces.</p>
+            <label className="text-[13px] font-semibold">Enter Recovery Words</label>
+            <p className="text-muted text-xs">Type the 12 words shown on the other device, separated by spaces.</p>
           </div>
 
           <textarea
             value={wordInput}
             onChange={(e) => setWordInput(e.target.value.toLowerCase())}
-            className="bg-surface outline-accent focus:outline-2 transition-all rounded-md p-3 px-4 w-full font-mono text-sm resize-none h-24"
+            className="bg-surface border border-line hover:border-line-strong focus:border-line-strong outline-accent focus:outline-2 outline-offset-1 transition-[border-color,outline-color] rounded-lg p-3 w-full font-mono text-sm resize-none h-24 placeholder:text-faint"
             placeholder="word1 word2 word3 ..."
           />
 

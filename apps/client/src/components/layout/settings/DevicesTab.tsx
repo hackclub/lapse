@@ -127,34 +127,34 @@ export function DevicesTab({ isVisible }: { isVisible: boolean }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-xl border border-line bg-surface px-4 py-3 text-muted">
+      <div className="rounded-xl border border-line bg-surface px-4 py-3 text-sm text-muted">
         With Lookout, device keys are no longer needed. These settings only apply to older timelapses recorded with the legacy encrypted pipeline.
       </div>
 
       <div className="flex flex-col gap-4">
         <div className="flex flex-col">
-          <h3 className="text-lg font-semibold">Linked apps</h3>
-          <p className="text-muted">
+          <h3 className="text-[15px] font-semibold">Linked apps</h3>
+          <p className="text-sm text-muted">
             The Lookout desktop app installs you have approved. Revoke to stop an install from starting timelapses on your account - it will have to be approved again from the app.
           </p>
         </div>
 
         <Skeleton id="lookout-devices" loading={lookoutDevicesLoading} label="Loading linked apps">
           {lookoutDevices.length === 0 ? (
-            <p className="text-muted text-center">No linked apps.</p>
+            <p className="text-sm text-muted text-center py-4">No linked apps.</p>
           ) : (
             <div className="flex flex-col gap-4">
               {lookoutDevices.map(device => (
-                <div key={device.id} className="flex items-center justify-between p-3 border-l-8 border-accent rounded-md">
+                <div key={device.id} className="flex items-center justify-between gap-3 p-3 pl-4 rounded-xl border border-line bg-surface">
                   <div className="flex flex-col min-w-0">
-                    <span className="font-medium truncate">{device.label}</span>
+                    <span className="text-[13px] font-semibold truncate">{device.label}</span>
                     <span className="text-sm text-muted">
                       Linked {new Date(device.createdAt).toLocaleDateString()}
                       {device.lastUsedAt && ` · last used ${new Date(device.lastUsedAt).toLocaleDateString()}`}
                     </span>
                   </div>
                   <div className="flex gap-2 shrink-0">
-                    <Button kind="regular" onClick={() => revokeLookoutDevice(device.id)} className="px-5!" title="Revoke">
+                    <Button kind="regular" onClick={() => revokeLookoutDevice(device.id)} size="md" title="Revoke">
                       <Icon glyph="delete" size={20} />
                     </Button>
                   </div>
@@ -167,14 +167,14 @@ export function DevicesTab({ isVisible }: { isVisible: boolean }) {
 
       <div className="flex flex-col gap-2">
         <div className="flex flex-col">
-          <h3 className="font-semibold">Device Key</h3>
-          <p className="text-muted">Click to show! You&apos;ll need these words to access unpublished timelapses on other devices.</p>
+          <h3 className="text-[15px] font-semibold">Device Key</h3>
+          <p className="text-sm text-muted">Click to show! You&apos;ll need these words to access unpublished timelapses on other devices.</p>
         </div>
 
         <div className="w-full flex justify-center">
           <button
             type="button"
-            className="border border-line w-full flex justify-center rounded-md p-3 px-8 cursor-pointer hover:bg-sunken transition-colors shadow"
+            className="border border-line bg-sunken w-full flex justify-center rounded-xl p-4 px-8 cursor-pointer hover:border-line-strong transition-colors"
             onClick={() => setWordsVisible(!wordsVisible)}
           >
             <span className={`font-mono text-sm leading-relaxed select-none transition-all text-center ${wordsVisible ? "" : "blur-xs"}`}>
@@ -186,19 +186,19 @@ export function DevicesTab({ isVisible }: { isVisible: boolean }) {
 
       <div className="flex flex-col gap-4">
         <div className="flex flex-col">
-          <h3 className="text-lg font-semibold">Known Devices</h3>
-          <p className="text-muted">In order to access unpublished timelapses from another device, you&apos;ll need its key.</p>
+          <h3 className="text-[15px] font-semibold">Known Devices</h3>
+          <p className="text-sm text-muted">In order to access unpublished timelapses from another device, you&apos;ll need its key.</p>
         </div>
 
         {devices.length === 0 ? (
-          <p className="text-muted text-center">No devices found</p>
+          <p className="text-sm text-muted text-center py-4">No devices found</p>
         ) : (
           <div className="flex flex-col gap-4">
             {devices.map(device => (
-              <div key={device.id} className="flex items-center justify-between p-3 border-l-8 border-accent rounded-md">
+              <div key={device.id} className="flex items-center justify-between gap-3 p-3 pl-4 rounded-xl border border-line bg-surface">
                 <div className="flex flex-col">
-                  <span className="font-medium">{device.name}</span>
-                  <span className="text-sm text-muted">{device.id}</span>
+                  <span className="text-[13px] font-semibold">{device.name}</span>
+                  <span className="text-xs text-faint font-mono truncate">{device.id}</span>
                 </div>
                 <div className="flex gap-2">
                   {localDevices.some(d => d.id === device.id && d.thisDevice) ? (
@@ -206,18 +206,18 @@ export function DevicesTab({ isVisible }: { isVisible: boolean }) {
                   ) : (
                     <>
                       {localDevices.some(x => x.id === device.id) ? (
-                        <Button kind="regular" onClick={() => handleRemovePasskey(device.id)} className="p-2">
+                        <Button kind="regular" size="md" onClick={() => handleRemovePasskey(device.id)}>
                           <Icon glyph="private" size={16} />
                           <span>Remove key</span>
                         </Button>
                       ) : (
-                        <Button kind="regular" onClick={() => handleAddPasskey(device.id)} className="p-2">
+                        <Button kind="regular" size="md" onClick={() => handleAddPasskey(device.id)}>
                           <Icon glyph="private" size={16} />
                           <span>Add key</span>
                         </Button>
                       )}
 
-                      <Button kind="regular" onClick={() => handleRemoveDevice(device.id)} className="px-5!">
+                      <Button kind="regular" size="md" onClick={() => handleRemoveDevice(device.id)}>
                         <Icon glyph="delete" size={20} />
                       </Button>
                     </>
@@ -229,7 +229,7 @@ export function DevicesTab({ isVisible }: { isVisible: boolean }) {
         )}
       </div>
 
-      {error && <p className="text-red">{error}</p>}
+      {error && <p className="text-red text-sm">{error}</p>}
 
       {currentDeviceForPin && callingDeviceId && (
         <PasskeyModal
@@ -254,7 +254,7 @@ export function DevicesTab({ isVisible }: { isVisible: boolean }) {
             This device has {timelapsesToRemove.length} unpublished timelapse{timelapsesToRemove.length !== 1 ? "s" : ""} that will be permanently deleted:
           </p>
 
-          <div className="bg-surface rounded-md p-3 px-4 max-h-32 overflow-y-auto">
+          <div className="bg-sunken border border-line rounded-xl p-3 px-4 max-h-32 overflow-y-auto">
             {timelapsesToRemove.map(timelapse => (
               <div key={timelapse.id} className="flex justify-between items-center py-1">
                 <div className="flex flex-col">

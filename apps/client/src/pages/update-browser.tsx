@@ -38,7 +38,7 @@ export default function BrowserUpdatePage() {
     <RootLayout showHeader={false} title="Update your browser">
       <div className="flex flex-col items-center justify-center gap-2 p-16 h-full">
         <Icon glyph="download" size={128} className="text-muted" />
-        <h1 className="text-3xl font-semibold">Update your browser</h1>
+        <h1 className="text-2xl font-bold">Update your browser</h1>
         
         <p className="text-muted text-xl w-1/2 text-center">
           {

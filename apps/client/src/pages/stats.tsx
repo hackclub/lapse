@@ -35,7 +35,7 @@ function StatCard({ label, value, detail }: {
   return (
     <div className="rounded-xl border border-line bg-canvas px-6 py-5 flex flex-col gap-1">
       <span className="text-muted">{label}</span>
-      <span className="text-4xl font-semibold tracking-tight">{value}</span>
+      <span className="text-[32px] leading-tight font-bold tabular-nums">{value}</span>
       { detail && <span className="text-muted text-sm">{detail}</span> }
     </div>
   );
@@ -159,7 +159,7 @@ export default function Stats({ initialStats }: Props) {
         />
 
         <div className="flex flex-col gap-2">
-          <h1 className="text-4xl font-semibold tracking-tight">Lapse in numbers</h1>
+          <h1 className="text-2xl font-bold">Lapse in numbers</h1>
           <Skeleton id="stats-summary" data={stats} sample={SAMPLE_STATS} label="Counting up every timelapse recorded with Lapse">
             {x => (
               <p className="text-xl text-pretty">

@@ -79,7 +79,7 @@ export function StatusPage({ status, title, message }: PageStatus) {
           </span>
 
           <div className="flex flex-col gap-3">
-            <h1 className="m-0 text-2xl sm:text-3xl font-semibold wrap-break-word">{title}</h1>
+            <h1 className="m-0 text-xl sm:text-2xl font-bold wrap-break-word">{title}</h1>
             <p className="text-muted wrap-break-word">{message}</p>
           </div>
 
