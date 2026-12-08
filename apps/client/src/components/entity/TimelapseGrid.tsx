@@ -17,7 +17,7 @@ export function TimelapseGrid({ timelapses, className }: {
     : timelapses.filter(x => x.isDraft || !adminView.isHiddenFromOthers(x));
 
   return (
-    <div className={clsx("grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,22rem)] justify-between w-full gap-4 sm:gap-y-12", className)}>
+    <div className={clsx("grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(240px,1fr))] w-full gap-3", className)}>
       {shown.map(x => <TimelapseCard timelapse={x} key={x.id} />)}
     </div>
   );

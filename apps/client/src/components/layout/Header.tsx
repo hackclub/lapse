@@ -6,6 +6,7 @@ import clsx from "clsx";
 import { Skeleton } from "skullet/react";
 
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { ProfilePicture } from "@/components/entity/ProfilePicture";
 import { SettingsView } from "@/components/layout/SettingsView";
 import { useCachedState } from "@/hooks/useCachedState";
@@ -50,21 +51,22 @@ export function Header() {
   return (
     <>
       <header className={clsx(
-        "fixed bottom-0 z-10 bg-canvas border-t border-line shadow", // mobile
+        "fixed bottom-0 z-10 bg-panel border-t border-line", // mobile
         "sm:static sm:bg-transparent sm:border-none sm:shadow-none", // desktop
         "w-full"
       )}>
-        {/* desktop */}
-        <div className="titlebar-header hidden sm:flex px-12 py-5 pt-6 w-full justify-between">
-          <div className="flex gap-6 items-center">
-            <NextLink href="/">
-              <LapseLogo className="w-12 h-12 transition-transform hover:scale-105 active:scale-95" />
+        {/* desktop: Lookout's title bar - the app's icon and name, then its actions as ghost icon buttons */}
+        <div className="titlebar-header hidden sm:flex px-6 py-3 w-full justify-between items-center">
+          <div className="flex gap-4 items-center min-w-0">
+            <NextLink href="/" className="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2">
+              <LapseLogo className="w-7 h-7 shrink-0" />
+              <span className="text-base font-semibold">Lapse</span>
             </NextLink>
 
-            <div className="flex gap-1.5 px-6 py-2 h-min justify-center items-center rounded-xl bg-canvas border border-line shadow text-nowrap">
-              <div aria-hidden className="w-2 h-2 rounded-full bg-green" />
+            <div className="flex gap-1.5 px-2.5 py-1 items-center rounded-full bg-surface border border-line text-xs text-muted text-nowrap">
+              <div aria-hidden className="w-1.5 h-1.5 rounded-full bg-green" />
               <Skeleton id="header-users-active" data={usersActive} sample={12} label="Loading who's recording">
-                {count => <div>{count === 1 ? "1 person" : `${count} people`} recording right now</div>}
+                {count => <div>{count === 1 ? "1 person" : `${count} people`} recording now</div>}
               </Skeleton>
             </div>
           </div>
@@ -72,64 +74,58 @@ export function Header() {
           <Skeleton id="header-account" loading={isAuthUnknown} label="Loading your account">
             {
               auth.currentUser ? (
-                <div className="flex gap-6 items-center">
-                  <Button href="/timelapse/create" kind="primary" icon="plus-fill">Create</Button>
-
-                  <Icon
-                    width={32} height={32}
-                    className="cursor-pointer transition-transform hover:scale-110 active:scale-90"
-                    glyph="settings"
-                    onClick={() => setAreSettingsOpen(true)}
-                  />
-
-                  <ProfilePicture user={auth.currentUser} size="md" />
+                <div className="flex gap-1 items-center">
+                  <IconButton glyph="settings" title="Settings" size={30} onClick={() => setAreSettingsOpen(true)} />
+                  <IconButton glyph="plus" title="New timelapse" size={32} href="/timelapse/create" />
+                  <div aria-hidden className="w-px h-5 bg-line mx-2" />
+                  <ProfilePicture user={auth.currentUser} size="sm" />
                 </div>
               ) : (
-                <Button href="/auth" kind="primary" icon="welcome">Sign in</Button>
+                <Button href="/auth" kind="primary" icon="welcome" className="h-9! px-4! text-sm!">Sign in</Button>
               )
             }
           </Skeleton>
         </div>
 
         {/* mobile */}
-        <div className="sm:hidden flex px-12 py-6 justify-between items-center w-full">
+        <div className="sm:hidden flex px-10 py-3 justify-between items-center w-full">
           <button
-            className="flex flex-col items-center gap-2 cursor-pointer transition-transform active:scale-90"
+            className="flex flex-col items-center gap-1 cursor-pointer transition-transform active:scale-90"
             onClick={() => router.push("/")}
           >
-            <Icon glyph="home" width={32} height={32} />
-            <span className="text-lg">Home</span>
+            <Icon glyph="home" width={28} height={28} />
+            <span className="text-xs font-medium">Home</span>
           </button>
 
           <button
             className={clsx(
-              "p-4 rounded-full transition-transform",
+              "p-3 rounded-full transition-transform",
               auth.currentUser ? "bg-accent text-white active:scale-90" : "bg-faint cursor-not-allowed"
             )}
             onClick={() => auth.currentUser && router.push("/timelapse/create")}
             disabled={!auth.currentUser}
             aria-label="Create new timelapse"
           >
-            <Icon glyph="plus-fill" width={36} height={36} />
+            <Icon glyph="plus" width={32} height={32} />
           </button>
 
           <Skeleton id="header-account-mobile" loading={isAuthUnknown} label="Loading your account">
             {
               auth.currentUser ? (
                 <button
-                  className="flex flex-col items-center gap-2 cursor-pointer transition-transform active:scale-90"
+                  className="flex flex-col items-center gap-1 cursor-pointer transition-transform active:scale-90"
                   onClick={() => setAreSettingsOpen(true)}
                 >
-                  <ProfilePicture user={auth.currentUser} size="lg" />
-                  <span className="text-lg">You</span>
+                  <ProfilePicture user={auth.currentUser} size="sm" />
+                  <span className="text-xs font-medium">You</span>
                 </button>
               ) : (
                 <button
-                  className="flex flex-col items-center gap-2 cursor-pointer transition-transform active:scale-90"
+                  className="flex flex-col items-center gap-1 cursor-pointer transition-transform active:scale-90"
                   onClick={() => router.push("/auth")}
                 >
-                  <Icon glyph="welcome" width={32} height={32} />
-                  <span className="text-lg">Sign up</span>
+                  <Icon glyph="welcome" width={28} height={28} />
+                  <span className="text-xs font-medium">Sign up</span>
                 </button>
               )
             }

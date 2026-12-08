@@ -6,34 +6,29 @@ import type { IconGlyph } from "@/common";
 
 export type AlertVariant = "warning" | "error" | "info";
 
+/**
+ * A notice, drawn the way Lookout draws its own: errors as its red banner, everything else as a card with the icon in
+ * a tinted tile beside the text.
+ */
 export function Alert({ children, variant, icon }: PropsWithChildren<{
   variant: AlertVariant,
   icon: IconGlyph
 }>) {
   return (
     <div className={clsx(
-      "flex items-center gap-3 p-4 rounded-lg border",
-      variant === "warning" && "bg-yellow/10 border-yellow/20",
-      variant === "error" && "bg-red/10 border-red/20",
-      variant === "info" && "bg-blue/10 border-blue/20"
+      "flex items-center gap-3 p-4 rounded-xl border text-sm",
+      variant === "error" ? "bg-red/15 border-red text-red" : "bg-surface border-line text-fg"
     )}>
-
-      <Icon
-        glyph={icon}
-        size={32}
-        className={clsx(
-          "shrink-0",
-          variant === "warning" && "text-yellow",
-          variant === "error" && "text-red",
-          variant === "info" && "text-blue"
-        )}
-      />
-
       <div className={clsx(
-        variant === "warning" && "text-yellow",
-        variant === "error" && "text-red",
-        variant === "info" && "text-blue"
+        "shrink-0 flex items-center justify-center size-8 rounded-lg",
+        variant === "warning" && "bg-yellow/15 text-yellow",
+        variant === "error" && "bg-red/15 text-red",
+        variant === "info" && "bg-tint/10 text-muted"
       )}>
+        <Icon glyph={icon} size={22} />
+      </div>
+
+      <div className="min-w-0">
         {children}
       </div>
     </div>

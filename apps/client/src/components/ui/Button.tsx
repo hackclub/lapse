@@ -59,7 +59,7 @@ export function Button({ children, kind, disabled, onClick, href, className, ico
       title={title}
       aria-label={!children ? title : undefined}
       className={clsx(
-        "flex items-center gap-2 justify-center rounded-lg h-11 border font-semibold text-nowrap flex-nowrap",
+        "flex items-center gap-2 justify-center rounded-lg h-11 border text-[15px] font-semibold text-nowrap flex-nowrap",
         children ? "px-6" : "w-11",
         "transition-[background-color,border-color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
         (kind == "primary") && "bg-accent border-transparent text-white",
@@ -70,7 +70,7 @@ export function Button({ children, kind, disabled, onClick, href, className, ico
         disabled
           ? "cursor-not-allowed opacity-60"
           : clsx(
-            "cursor-pointer active:scale-[0.97]",
+            "cursor-pointer active:scale-[0.96]",
             (kind == "primary") && "hover:bg-accent-hover",
             (kind == "regular") && "hover:bg-surface-hover hover:border-line-strong",
             (kind == "destructive" || kind == "error") && "hover:bg-red/10"

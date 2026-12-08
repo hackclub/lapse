@@ -139,7 +139,7 @@ function languagePillColor(language: string): PillColor {
   return FALLBACK_PILL_COLORS[Math.abs(hash) % FALLBACK_PILL_COLORS.length];
 }
 
-const TEXT_INPUT_CLASS = "border border-line outline-accent focus:outline-2 transition-all rounded-xl p-2 px-4 w-full placeholder:text-faint";
+const TEXT_INPUT_CLASS = "bg-surface border border-line hover:border-line-strong focus:border-line-strong outline-accent focus:outline-2 outline-offset-1 transition-[border-color,outline-color] rounded-lg px-3 py-2 w-full placeholder:text-faint";
 
 type SyncMode = "existing" | "new";
 
