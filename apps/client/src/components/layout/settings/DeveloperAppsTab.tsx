@@ -47,7 +47,7 @@ function AppCard({ app, onEdit, onRotate, onDelete }: {
   const testUrl = buildAuthorizeTestUrl(app);
 
   return (
-    <div className="rounded-xl border border-line bg-sunken p-5 flex flex-col gap-4">
+    <div className="rounded-xl border border-line bg-surface p-4 flex flex-col gap-4">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           {app.iconUrl ? (
@@ -59,7 +59,7 @@ function AppCard({ app, onEdit, onRotate, onDelete }: {
           )}
 
           <div className="min-w-0">
-            <h3 className="font-semibold text-lg truncate">{app.name}</h3>
+            <h3 className="font-semibold text-[15px] truncate">{app.name}</h3>
             {app.description && (
               <p className="text-muted text-sm truncate">{app.description}</p>
             )}
@@ -87,7 +87,7 @@ function AppCard({ app, onEdit, onRotate, onDelete }: {
       </div>
 
       <div className="flex flex-wrap gap-2 pt-3 border-t border-line">
-        <Button kind="regular" onClick={onEdit} icon="edit" className="py-3!">
+        <Button kind="regular" onClick={onEdit} icon="edit" size="md">
           Edit
         </Button>
 
@@ -96,12 +96,12 @@ function AppCard({ app, onEdit, onRotate, onDelete }: {
           href={testUrl ?? "#"}
           disabled={testUrl == null}
           icon="flag"
-          className="py-3!"
+          size="md"
         >
           Test Auth
         </Button>
 
-        <Button kind="regular" onClick={onRotate} icon="view-reload" className="py-3!">
+        <Button kind="regular" onClick={onRotate} icon="view-reload" size="md">
           Rotate Secret
         </Button>
 
@@ -332,10 +332,10 @@ export function DeveloperAppsTab({ isVisible }: { isVisible: boolean }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex justify-between items-center">
-        <p className="text-muted">
+      <div className="flex justify-between items-center gap-4">
+        <p className="text-muted text-sm">
           If you need a program key instead, message us at{" "}
-          <a href="https://hackclub.enterprise.slack.com/archives/C0AH74J112T" target="_blank" rel="noopener noreferrer" className="text-red hover:underline">#lapse-dev</a>!
+          <a href="https://hackclub.enterprise.slack.com/archives/C0AH74J112T" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">#lapse-dev</a>!
         </p>
 
         <Button kind="primary" onClick={openCreateModal}>
@@ -343,20 +343,20 @@ export function DeveloperAppsTab({ isVisible }: { isVisible: boolean }) {
         </Button>
       </div>
 
-      {error && <div className="text-red">{error}</div>}
-      {saveNotice && <div className="text-emerald-300">{saveNotice}</div>}
+      {error && <div className="text-red text-sm">{error}</div>}
+      {saveNotice && <div className="text-green text-sm">{saveNotice}</div>}
 
       {secretResult && (
-        <div className="rounded-xl border border-red bg-sunken p-4 flex flex-col gap-2">
+        <div className="rounded-xl border border-red/60 bg-red/10 p-4 flex flex-col gap-2">
           <p className="font-semibold text-red">Client secret &mdash; copy it now, it won&apos;t be shown again!</p>
           <div className="flex flex-col gap-1 text-sm">
             <div className="flex items-center gap-2">
               <span className="text-muted shrink-0">Client ID</span>
-              <code className="font-mono bg-surface rounded px-2 py-0.5">{secretResult.clientId}</code>
+              <code className="font-mono bg-sunken rounded-md px-2 py-0.5">{secretResult.clientId}</code>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-muted shrink-0">Secret</span>
-              <code className="font-mono bg-surface rounded px-2 py-0.5 break-all">{secretResult.clientSecret}</code>
+              <code className="font-mono bg-sunken rounded-md px-2 py-0.5 break-all">{secretResult.clientSecret}</code>
             </div>
           </div>
         </div>
@@ -364,7 +364,7 @@ export function DeveloperAppsTab({ isVisible }: { isVisible: boolean }) {
 
       <Skeleton id="developer-apps" loading={isLoading} label="Loading apps">
         {apps.length === 0 ? (
-          <p className="text-muted text-center">No apps yet.</p>
+          <p className="text-muted text-sm text-center py-8">No apps yet.</p>
         ) : (
           <div className="flex flex-col gap-3">
             {apps.map((app) => (
@@ -431,14 +431,13 @@ export function DeveloperAppsTab({ isVisible }: { isVisible: boolean }) {
           />
 
           <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              <Icon glyph="private" size={24} className="text-muted shrink-0" />
-              <label className="font-semibold">Scopes</label>
+            <div className="flex items-center gap-1.5">
+              <Icon glyph="private" size={18} className="text-muted shrink-0" />
+              <label className="text-[13px] font-semibold">Scopes</label>
             </div>
-            <div className="flex items-start gap-2">
-              <div className="w-6 shrink-0" />
+            <div className="flex items-start">
               <div className="flex flex-col w-full">
-                <p className="text-muted mb-3">Permissions your app can request during authorization.</p>
+                <p className="text-xs text-muted mb-1.5 mt-0.5">Permissions your app can request during authorization.</p>
 
                 <div className="flex flex-col gap-2">
               {scopeEntries.map((scope) => (
@@ -490,7 +489,7 @@ export function DeveloperAppsTab({ isVisible }: { isVisible: boolean }) {
         setIsOpen={(open) => !open && setDeleteConfirmId(null)}
       >
         <div className="flex flex-col gap-4">
-          <p className="text-muted">
+          <p className="text-muted text-sm">
             Deleting this app will revoke all grants and disable OAuth flows.
           </p>
 
@@ -509,7 +508,7 @@ export function DeveloperAppsTab({ isVisible }: { isVisible: boolean }) {
         setIsOpen={(open) => !open && setRotateSecretId(null)}
       >
         <div className="flex flex-col gap-4">
-          <p className="text-muted">
+          <p className="text-muted text-sm">
             Rotating the secret will invalidate the existing secret immediately.
           </p>
 

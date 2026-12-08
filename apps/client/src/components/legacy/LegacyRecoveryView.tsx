@@ -151,7 +151,7 @@ export function LegacyRecoveryView() {
             </div>
 
             <div className="flex flex-col">
-              <h1 className="font-semibold text-2xl sm:text-3xl">Recover old recordings</h1>
+              <h1 className="font-bold text-xl">Recover old recordings</h1>
               <p className="text-muted sm:text-lg">
                 These were recorded with an older version of Lapse. Pick the ones you want to keep - we'll publish
                 them as unlisted - or discard the rest. You can come back to the others later.

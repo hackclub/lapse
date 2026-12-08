@@ -19,7 +19,7 @@ export function PublishModal({ isOpen, setIsOpen, onSelect }: {
       />
       
       <ModalContent>
-        <p className="text-muted mb-4">This will decrypt your timelapse - making it undeletable. You can change the visibility later, though!</p>
+        <p className="text-sm text-muted mb-4">This will decrypt your timelapse - making it undeletable. You can change the visibility later, though!</p>
         <VisibilityPicker
           value={null}
           onChange={onSelect}

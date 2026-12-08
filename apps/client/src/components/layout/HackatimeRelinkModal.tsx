@@ -42,7 +42,7 @@ export function HackatimeRelinkModal() {
         onClose={dismiss}
       />
 
-      <ModalContent className="gap-4 text-base">
+      <ModalContent className="gap-4 text-sm">
         <p>
           Your timelapses still sync! The picker shows up empty, as if you had no projects.
         </p>

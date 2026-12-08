@@ -113,7 +113,7 @@ export function OAuthGrantsView({ isOpen, setIsOpen }: {
         <Skeleton id="oauth-grants" loading={isLoading} label="Loading connected services">
           {
             error ? (
-              <p className="text-red-400">{error}</p>
+              <p className="text-red text-sm">{error}</p>
             ) : grants.length === 0 ? (
               <p className="text-muted text-sm">No connected services yet.</p>
             ) : (
@@ -122,11 +122,11 @@ export function OAuthGrantsView({ isOpen, setIsOpen }: {
                   const grouped = groupScopes(grant.scopes);
                   return (
                     <div key={grant.id} className={clsx(
-                      "border border-line rounded-xl bg-canvas p-4",
+                      "border border-line rounded-xl bg-surface p-4",
                       "flex flex-col gap-3"
                     )}>
                       <div className="flex flex-col">
-                        <span className="font-semibold text-lg">{grant.serviceName}</span>
+                        <span className="font-semibold text-[15px]">{grant.serviceName}</span>
                         <span className="text-xs text-muted">Connected {new Date(grant.createdAt).toLocaleDateString()}</span>
                         {grant.lastUsedAt && (
                           <span className="text-xs text-muted">Last used {new Date(grant.lastUsedAt).toLocaleDateString()}</span>
@@ -150,7 +150,7 @@ export function OAuthGrantsView({ isOpen, setIsOpen }: {
                       </div>
 
                       <div className="flex justify-end">
-                        <Button kind="destructive" onClick={() => revokeGrant(grant.id)} className="px-6!">
+                        <Button kind="destructive" size="md" onClick={() => revokeGrant(grant.id)}>
                           Revoke
                         </Button>
                       </div>

@@ -102,20 +102,20 @@ export function ConnectedServicesTab({ isVisible }: { isVisible: boolean }) {
       <Skeleton id="connected-services" loading={isLoading} label="Loading connected services">
         {
           error ? (
-            <p className="text-red">{error}</p>
+            <p className="text-red text-sm">{error}</p>
           ) : grants.length === 0 ? (
-            <p className="text-muted text-center">No connected services yet.</p>
+            <p className="text-muted text-sm text-center py-8">No connected services yet.</p>
           ) : (
             <div className="flex flex-col gap-4">
               {grants.map(grant => {
                 const grouped = groupScopes(grant.scopes);
                 return (
                   <div key={grant.id} className={clsx(
-                    "border border-line rounded-xl bg-sunken p-4",
+                    "border border-line rounded-xl bg-surface p-4",
                     "flex flex-col gap-3"
                   )}>
                     <div className="flex flex-col">
-                      <span className="font-semibold text-lg">{grant.serviceName}</span>
+                      <span className="font-semibold text-[15px]">{grant.serviceName}</span>
                       <span className="text-xs text-muted">Connected {new Date(grant.createdAt).toLocaleDateString()}</span>
                       {grant.lastUsedAt && (
                         <span className="text-xs text-muted">Last used {new Date(grant.lastUsedAt).toLocaleDateString()}</span>
@@ -139,7 +139,7 @@ export function ConnectedServicesTab({ isVisible }: { isVisible: boolean }) {
                     </div>
 
                     <div className="flex justify-end">
-                      <Button kind="destructive" onClick={() => revokeGrant(grant.id)} className="px-6!">
+                      <Button kind="destructive" size="md" onClick={() => revokeGrant(grant.id)}>
                         Revoke
                       </Button>
                     </div>

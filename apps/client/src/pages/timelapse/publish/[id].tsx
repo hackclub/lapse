@@ -42,12 +42,12 @@ function StepMarker({ index, label, state }: {
         "flex items-center justify-center w-6 h-6 rounded-full text-xs font-semibold shrink-0",
         state === "current" && "bg-accent text-white",
         state === "done" && "bg-green text-white",
-        state === "upcoming" && "bg-surface text-muted"
+        state === "upcoming" && "bg-tint/10 text-muted"
       )}>
         {state === "done" ? <Icon glyph="checkmark" size={16} /> : index}
       </span>
 
-      <span className="font-semibold text-sm">{label}</span>
+      <span className="font-semibold text-[13px]">{label}</span>
     </div>
   );
 }
@@ -249,10 +249,10 @@ export default function Page() {
       */}
       <div className="min-h-app flex flex-col items-center justify-center px-4 py-6 sm:py-12 overflow-x-clip">
         {compilationStatus === "waiting" && (
-          <div className="flex flex-col items-center justify-center gap-4">
-            <div className="w-8 h-8 border-3 border-accent border-t-transparent rounded-full animate-spin" />
+          <div className="flex flex-col items-center justify-center gap-4 p-10 rounded-[14px] border border-line bg-surface text-center">
+            <div aria-hidden className="size-8 rounded-full border-[3px] border-tint/15 border-t-accent animate-spin" />
             <div className="flex flex-col items-center gap-1">
-              <p className="text-fg text-xl font-semibold">Compiling your timelapse video...</p>
+              <p className="text-fg text-base font-semibold">Compiling your timelapse video...</p>
               <p className="text-muted text-sm">This usually takes a minute or two.</p>
             </div>
           </div>
@@ -260,31 +260,37 @@ export default function Page() {
 
         {compilationStatus === "ready" && (
           <div className={clsx(
-            "flex flex-col items-start gap-6 sm:gap-8 w-full max-w-2xl",
-            videoUrl && "md:max-w-5xl lg:max-w-7xl"
+            "flex flex-col items-start gap-5 w-full max-w-2xl",
+            videoUrl && "md:max-w-5xl"
           )}>
-            <h1 className="flex items-center gap-3 m-0 text-xl sm:text-3xl font-semibold wrap-break-word">
-              <Icon glyph="party" size={40} className="text-fg shrink-0 w-8 h-8 sm:w-10 sm:h-10" />
-              Your timelapse is complete!
-            </h1>
+            {/* Lookout's info card: an icon tile, a bold title and a line of secondary text. */}
+            <div className="flex items-center gap-3.5">
+              <div className="flex shrink-0 items-center justify-center size-11 rounded-xl bg-green/15 text-green">
+                <Icon glyph="party" size={28} />
+              </div>
+              <div className="flex flex-col min-w-0">
+                <h1 className="m-0 text-xl font-bold wrap-break-word">Your timelapse is complete!</h1>
+                <p className="text-sm text-muted">Name it, choose who can see it, and publish.</p>
+              </div>
+            </div>
 
             <div className={clsx(
-              "flex flex-col gap-6 w-full",
-              videoUrl && "md:flex-row md:items-start md:gap-8"
+              "flex flex-col gap-5 w-full",
+              videoUrl && "md:flex-row md:items-start md:gap-6"
             )}>
               {videoUrl && (
                 <video
                   src={videoUrl}
                   controls
-                  className="w-full max-h-[50vh] object-contain md:w-5/12 md:shrink-0 md:sticky md:top-8 rounded-xl border border-line"
+                  className="w-full max-h-[50vh] object-contain md:w-5/12 md:shrink-0 md:sticky md:top-8 rounded-xl border border-line bg-[#000]"
                 />
               )}
 
-              <div className="flex flex-col gap-6 flex-1 min-w-0">
+              <div className="flex flex-col gap-5 flex-1 min-w-0 p-5 sm:p-6 rounded-[14px] border border-line bg-surface">
                 {!skipHackatime && (
                   <div className="flex items-center gap-3">
                     <StepMarker index={1} label="Details" state={step === "details" ? "current" : "done"} />
-                    <div className="flex-1 h-px bg-surface-hover" />
+                    <div className="flex-1 h-px bg-line" />
                     <StepMarker index={2} label="Hackatime" state={step === "hackatime" ? "current" : "upcoming"} />
                   </div>
                 )}
@@ -298,7 +304,7 @@ export default function Page() {
                   <div
                     inert={step !== "details"}
                     className={clsx(
-                      "col-start-1 row-start-1 min-w-0 flex flex-col gap-6 transition-[translate,opacity] duration-300 ease-out",
+                      "col-start-1 row-start-1 min-w-0 flex flex-col gap-5 transition-[translate,opacity] duration-300 ease-out",
                       step === "details" ? "translate-x-0 opacity-100" : "-translate-x-8 opacity-0"
                     )}
                   >
@@ -319,8 +325,8 @@ export default function Page() {
                     />
 
                     <div className="flex flex-col w-full">
-                      <label className="font-semibold">Visibility</label>
-                      <p className="text-muted mb-2">Choose who can see your timelapse.</p>
+                      <label className="text-[13px] font-semibold">Visibility</label>
+                      <p className="text-xs text-muted mb-1.5 mt-0.5">Choose who can see your timelapse.</p>
                       <VisibilityPicker value={visibility} onChange={setVisibility} />
                     </div>
 
@@ -353,13 +359,13 @@ export default function Page() {
                   <div
                     inert={step !== "hackatime"}
                     className={clsx(
-                      "col-start-1 row-start-1 min-w-0 flex flex-col gap-6 transition-[translate,opacity] duration-300 ease-out",
+                      "col-start-1 row-start-1 min-w-0 flex flex-col gap-5 transition-[translate,opacity] duration-300 ease-out",
                       step === "hackatime" ? "translate-x-0 opacity-100" : "translate-x-8 opacity-0"
                     )}
                   >
                     <div className="flex flex-col w-full">
-                      <label className="font-semibold">Sync with Hackatime</label>
-                      <p className="text-muted">
+                      <label className="text-[15px] font-semibold">Sync with Hackatime</label>
+                      <p className="text-sm text-muted">
                         Pick the project your timelapsed time should be added to, or leave it unpicked to publish
                         without syncing.
                       </p>

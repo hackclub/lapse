@@ -32,7 +32,7 @@ export default function MaintenancePage() {
         />
 
         <div className="flex flex-col gap-3 max-w-xl">
-          <h1 className="text-3xl font-semibold tracking-tight">Lapse is down for scheduled maintenance</h1>
+          <h1 className="text-2xl font-bold">Lapse is down for scheduled maintenance</h1>
           <p className="text-fg text-lg text-pretty">
             {start && end && (
               <>
