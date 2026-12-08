@@ -104,7 +104,7 @@ export function Header() {
           <button
             className={clsx(
               "p-4 rounded-full transition-transform",
-              auth.currentUser ? "bg-red active:scale-90" : "bg-faint cursor-not-allowed"
+              auth.currentUser ? "bg-accent text-white active:scale-90" : "bg-faint cursor-not-allowed"
             )}
             onClick={() => auth.currentUser && router.push("/timelapse/create")}
             disabled={!auth.currentUser}

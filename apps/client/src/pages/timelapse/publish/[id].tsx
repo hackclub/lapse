@@ -40,7 +40,7 @@ function StepMarker({ index, label, state }: {
     <div className={clsx("flex items-center gap-2 shrink-0", state === "upcoming" && "text-muted")}>
       <span className={clsx(
         "flex items-center justify-center w-6 h-6 rounded-full text-xs font-semibold shrink-0",
-        state === "current" && "bg-red text-white",
+        state === "current" && "bg-accent text-white",
         state === "done" && "bg-green text-white",
         state === "upcoming" && "bg-surface text-muted"
       )}>
@@ -250,7 +250,7 @@ export default function Page() {
       <div className="min-h-app flex flex-col items-center justify-center px-4 py-6 sm:py-12 overflow-x-clip">
         {compilationStatus === "waiting" && (
           <div className="flex flex-col items-center justify-center gap-4">
-            <div className="w-8 h-8 border-3 border-red border-t-transparent rounded-full animate-spin" />
+            <div className="w-8 h-8 border-3 border-accent border-t-transparent rounded-full animate-spin" />
             <div className="flex flex-col items-center gap-1">
               <p className="text-fg text-xl font-semibold">Compiling your timelapse video...</p>
               <p className="text-muted text-sm">This usually takes a minute or two.</p>

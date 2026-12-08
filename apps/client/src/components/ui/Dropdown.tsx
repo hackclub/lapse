@@ -327,7 +327,7 @@ export function Dropdown<TKey extends string>({ value, onChange, options, disabl
                       <div
                         role="option"
                         onClick={handleCreateCustom}
-                        className="transition-colors px-4 py-1 rounded flex items-center gap-2 cursor-pointer hover:bg-surface text-primary"
+                        className="transition-colors px-4 py-1 rounded flex items-center gap-2 cursor-pointer hover:bg-surface text-accent"
                       >
                         <Icon glyph="plus" size={18} />
                         <span>Create &ldquo;{inputValue.trim()}&rdquo;</span>

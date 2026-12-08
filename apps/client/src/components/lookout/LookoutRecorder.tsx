@@ -77,13 +77,13 @@ function RecordingModeOption({ icon, title, description, selected, onClick, reco
       className={clsx(
         "relative flex flex-col items-center gap-3 p-6 w-full transition-colors rounded-lg border",
         unavailable ? "border-line opacity-40 grayscale cursor-not-allowed"
-          : selected ? "bg-red text-white border-red cursor-pointer"
+          : selected ? "bg-accent text-white border-accent cursor-pointer"
           : "border-line hover:bg-surface cursor-pointer",
         dimmed && !selected && !unavailable && "opacity-40"
       )}
     >
       {recommended && (
-        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-red text-white text-xs font-semibold px-3 py-0.5 rounded-full uppercase tracking-wide">
+        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-accent text-white text-xs font-semibold px-3 py-0.5 rounded-full uppercase tracking-wide">
           Recommended
         </span>
       )}
@@ -291,7 +291,7 @@ function CameraPickerModal({ onSelect, onClose }: {
                   className={clsx(
                     "flex items-center gap-4 p-4 w-full cursor-pointer transition-colors rounded-lg border text-left",
                     selectedId === device.deviceId
-                      ? "bg-red text-white border-red"
+                      ? "bg-accent text-white border-accent"
                       : "border-line hover:bg-surface"
                   )}
                 >
@@ -305,7 +305,7 @@ function CameraPickerModal({ onSelect, onClose }: {
 
             <button
               onClick={() => selectedId && onSelect(selectedId)}
-              className="w-full bg-red hover:bg-red/90 text-white font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer"
+              className="w-full bg-accent hover:bg-accent-hover text-white font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer"
             >
               Continue
             </button>
@@ -778,7 +778,7 @@ export default function LookoutRecorder() {
                       href={download.url}
                       target={download.url === LOOKOUT_SITE ? "_blank" : undefined}
                       rel="noopener noreferrer"
-                      className="w-full flex items-center justify-center gap-2 bg-red hover:bg-red/90 text-white font-semibold py-3 px-6 rounded-lg transition-colors"
+                      className="w-full flex items-center justify-center gap-2 bg-accent hover:bg-accent-hover text-white font-semibold py-3 px-6 rounded-lg transition-colors"
                     >
                       <Icon glyph="download" size={24} />
                       {download.label}
@@ -810,7 +810,7 @@ export default function LookoutRecorder() {
                     }}
                     className={clsx(
                       "flex-1 font-semibold py-3 px-6 rounded-lg transition-colors text-center",
-                      probablyNotInstalled ? "border border-line hover:bg-surface" : "bg-red hover:bg-red/90 text-white"
+                      probablyNotInstalled ? "border border-line hover:bg-surface" : "bg-accent hover:bg-accent-hover text-white"
                     )}
                   >
                     Open Lookout{probablyNotInstalled ? "" : " again"}
@@ -923,7 +923,7 @@ export default function LookoutRecorder() {
                   <button
                     onClick={() => finishPaused(pausedNotice)}
                     disabled={finishingPaused}
-                    className="flex-1 bg-red hover:bg-red/90 text-white font-semibold py-2 px-3 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex-1 bg-accent hover:bg-accent-hover text-white font-semibold py-2 px-3 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {finishingPaused ? "Finishing..." : "Finish & publish"}
                   </button>
@@ -1045,7 +1045,7 @@ export default function LookoutRecorder() {
                   {!desktopUnavailable && (
                     <button
                       onClick={() => { setSelectedMode("desktop"); setConfirmingBrowser(false); }}
-                      className="flex-1 bg-red hover:bg-red/90 text-white font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer"
+                      className="flex-1 bg-accent hover:bg-accent-hover text-white font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer"
                     >
                       Use Desktop
                     </button>
@@ -1055,7 +1055,7 @@ export default function LookoutRecorder() {
                     disabled={isCreating}
                     className={clsx(
                       "flex-1 font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
-                      desktopUnavailable ? "bg-red hover:bg-red/90 text-white" : "border border-line hover:bg-surface"
+                      desktopUnavailable ? "bg-accent hover:bg-accent-hover text-white" : "border border-line hover:bg-surface"
                     )}
                   >
                     {isCreating ? "Setting up..." : selectedMode === "camera" ? "Try Camera anyway" : "Try Browser anyway"}
@@ -1066,7 +1066,7 @@ export default function LookoutRecorder() {
               <button
                 onClick={() => handleStart()}
                 disabled={isCreating}
-                className="w-full bg-red hover:bg-red/90 text-white font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full bg-accent hover:bg-accent-hover text-white font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isCreating ? "Setting up..." : selectedMode === "desktop" ? "Open Lookout" : resumingDraft ? "Resume Recording" : "Start Recording"}
               </button>
@@ -1099,7 +1099,7 @@ export default function LookoutRecorder() {
                   setSelectedMode("desktop");
                   setShowBrowserWarning(false);
                 }}
-                className="flex-1 bg-red hover:bg-red/90 text-white font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer"
+                className="flex-1 bg-accent hover:bg-accent-hover text-white font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer"
               >
                 Use Desktop
               </button>
@@ -1138,7 +1138,7 @@ export default function LookoutRecorder() {
                 setConfirmingBrowser(false);
                 setShowMaintenanceNotice(false);
               }}
-              className="w-full bg-red hover:bg-red/90 text-white font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer"
+              className="w-full bg-accent hover:bg-accent-hover text-white font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer"
             >
               Use Desktop
             </button>
@@ -1458,7 +1458,7 @@ function LapseRecorder({ draftId, lookoutToken, apiBaseUrl, fullCaptureUrl, onSh
                 </button>
                 <button
                   onClick={handleStartSharing}
-                  className="flex-1 bg-red hover:bg-red/90 text-white font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer"
+                  className="flex-1 bg-accent hover:bg-accent-hover text-white font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer"
                 >
                   Share screen &amp; resume
                 </button>

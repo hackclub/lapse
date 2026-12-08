@@ -118,7 +118,7 @@ export function FilterBar({ fields, filters, onChange }: {
           className={clsx(
             "admin-control flex h-10 cursor-pointer items-center gap-2 rounded-xl pl-3 pr-4 text-sm font-semibold text-fg outline-none",
             "transition-[transform,color,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-fg hover:brightness-125 active:scale-[0.97]",
-            "focus-visible:ring-2 focus-visible:ring-red/50"
+            "focus-visible:ring-2 focus-visible:ring-accent/50"
           )}
         >
           <Icon glyph="filter" size={18} aria-hidden />

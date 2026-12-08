@@ -139,7 +139,7 @@ function languagePillColor(language: string): PillColor {
   return FALLBACK_PILL_COLORS[Math.abs(hash) % FALLBACK_PILL_COLORS.length];
 }
 
-const TEXT_INPUT_CLASS = "border border-line outline-red focus:outline-2 transition-all rounded-xl p-2 px-4 w-full placeholder:text-faint";
+const TEXT_INPUT_CLASS = "border border-line outline-accent focus:outline-2 transition-all rounded-xl p-2 px-4 w-full placeholder:text-faint";
 
 type SyncMode = "existing" | "new";
 
@@ -189,7 +189,7 @@ function PickerRow({ icon, selected, compact, onClick, className, children }: {
       className={clsx(
         "flex items-center gap-2 w-full text-left cursor-pointer transition-colors",
         compact ? "px-3 py-1.5" : "px-4 py-2",
-        selected ? "bg-red text-white" : "hover:bg-surface",
+        selected ? "bg-accent text-white" : "hover:bg-surface",
         className
       )}
     >
@@ -495,7 +495,7 @@ export function HackatimeProjectPicker({ isActive, initialProject, onChange, onL
         {hasProjects ? (
           <>
             {projects.length >= SEARCH_THRESHOLD && !listCollapsed && (
-              <div className="flex items-center px-3 rounded-xl border border-line focus-within:outline-2 focus-within:outline-red">
+              <div className="flex items-center px-3 rounded-xl border border-line focus-within:outline-2 focus-within:outline-accent">
                 <Icon glyph="search" size={20} className="text-muted shrink-0" />
                 <input
                   type="text"

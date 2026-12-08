@@ -149,7 +149,7 @@ export function ArchivedRecordingsView() {
                           onClick={() => handleRestore(draft)}
                           disabled={gone}
                           title={gone ? "Lookout doesn't seem to have this recording anymore" : undefined}
-                          className="w-full bg-red hover:bg-red/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2 px-4 rounded-lg transition-colors cursor-pointer text-sm"
+                          className="w-full bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2 px-4 rounded-lg transition-colors cursor-pointer text-sm"
                         >
                           {busy === draft.id ? "Restoring..." : "Restore"}
                         </button>

@@ -186,7 +186,7 @@ function ToolbarButton({ icon, children, onClick, disabled, title, kind = "regul
       className={clsx(
         "flex h-10 cursor-pointer items-center gap-2 rounded-xl text-sm font-semibold outline-none",
         "transition-[transform,color,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]",
-        "focus-visible:ring-2 focus-visible:ring-red/50 disabled:pointer-events-none disabled:opacity-40",
+        "focus-visible:ring-2 focus-visible:ring-accent/50 disabled:pointer-events-none disabled:opacity-40",
         children ? "pl-3 pr-4" : "w-10 justify-center",
         kind === "primary"
           ? "admin-primary text-white hover:brightness-110"
@@ -603,7 +603,7 @@ function AdminProgramKeysTable() {
         </div>
 
         {rawKeyResult && (
-          <div className="rounded-xl border border-red bg-canvas p-6 text-red-200">
+          <div className="rounded-xl border border-red bg-canvas p-6 text-red">
             <p className="font-semibold text-lg">This is your program key — it won&apos;t be shown again!</p>
             <p className="mt-2 break-all">
               <span className="font-mono text-sm select-all">{rawKeyResult}</span>
@@ -785,7 +785,7 @@ function AdminAppEditModal({ app, isSaving, onClose, onSave }: {
             value={formState.description}
             onChange={(e) => setFormValue("description", e.target.value)}
             rows={4}
-            className="flex-1 rounded-xl border border-line bg-canvas px-4 py-2 text-fg outline-red focus:outline-2 resize-y"
+            className="flex-1 rounded-xl border border-line bg-canvas px-4 py-2 text-fg outline-accent focus:outline-2 resize-y"
           />
         </AdminFieldRow>
 
@@ -813,7 +813,7 @@ function AdminAppEditModal({ app, isSaving, onClose, onSave }: {
             value={formState.redirectUris}
             onChange={(e) => setFormValue("redirectUris", e.target.value)}
             rows={4}
-            className="flex-1 rounded-xl border border-line bg-canvas px-4 py-2 text-fg outline-red focus:outline-2 resize-y"
+            className="flex-1 rounded-xl border border-line bg-canvas px-4 py-2 text-fg outline-accent focus:outline-2 resize-y"
           />
         </AdminFieldRow>
 
@@ -1353,7 +1353,7 @@ const AdminEntityTable = memo(function AdminEntityTable({ entity, active, viewer
             <div className="flex flex-col gap-1">
               <div className="h-2 w-full overflow-hidden rounded-full bg-surface">
                 <div
-                  className="h-full bg-red transition-all"
+                  className="h-full bg-accent transition-all"
                   style={{ width: `${resyncProgress.total > 0 ? Math.round((resyncProgress.processed / resyncProgress.total) * 100) : 0}%` }}
                 />
               </div>
@@ -1409,7 +1409,7 @@ const AdminEntityTable = memo(function AdminEntityTable({ entity, active, viewer
                         onMouseLeave={() => setConfirmRecalculate(false)}
                         className={clsx(
                           "flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
-                          confirmRecalculate ? "bg-red/15 text-red" : "text-white hover:bg-white/6"
+                          confirmRecalculate ? "bg-red/15 text-red" : "text-fg hover:bg-tint/6"
                         )}
                       >
                         <Icon glyph={confirmRecalculate ? "important" : "clock"} size={18} aria-hidden className={confirmRecalculate ? "text-red" : "text-muted"} />
@@ -1734,7 +1734,7 @@ export default function AdminDashboard() {
             className={clsx(
               "admin-control mb-1.5 ml-auto flex h-7 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm text-muted outline-none",
               "transition-[transform,color,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-fg hover:brightness-125 active:scale-[0.97]",
-              "focus-visible:ring-2 focus-visible:ring-red/50 2xl:w-60 2xl:pr-1.5"
+              "focus-visible:ring-2 focus-visible:ring-accent/50 2xl:w-60 2xl:pr-1.5"
             )}
           >
             <Icon glyph="search" size={18} aria-hidden />

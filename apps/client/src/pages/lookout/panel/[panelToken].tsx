@@ -95,7 +95,7 @@ function StepMarker({ index, label, state }: {
         <div className={clsx("flex items-center gap-2 shrink-0", state === "upcoming" && "text-muted")}>
             <span className={clsx(
                 "flex items-center justify-center w-6 h-6 rounded-full text-xs font-semibold shrink-0",
-                state === "current" && "bg-red text-white",
+                state === "current" && "bg-accent text-white",
                 state === "done" && "bg-green text-white",
                 state === "upcoming" && "bg-surface text-muted"
             )}>

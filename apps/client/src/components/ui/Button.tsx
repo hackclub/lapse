@@ -62,7 +62,7 @@ export function Button({ children, kind, disabled, onClick, href, className, ico
         "flex items-center gap-2 justify-center rounded-lg h-11 border font-semibold text-nowrap flex-nowrap",
         children ? "px-6" : "w-11",
         "transition-[background-color,border-color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
-        (kind == "primary") && "bg-red border-transparent text-white",
+        (kind == "primary") && "bg-accent border-transparent text-white",
         (kind == "regular") && "bg-surface border-line text-fg",
         (kind == "destructive") && "bg-surface border-red text-red",
         (kind == "error") && "border-red text-red",
@@ -71,7 +71,7 @@ export function Button({ children, kind, disabled, onClick, href, className, ico
           ? "cursor-not-allowed opacity-60"
           : clsx(
             "cursor-pointer active:scale-[0.97]",
-            (kind == "primary") && "hover:bg-[color-mix(in_oklab,var(--color-red)_88%,black)]",
+            (kind == "primary") && "hover:bg-accent-hover",
             (kind == "regular") && "hover:bg-surface-hover hover:border-line-strong",
             (kind == "destructive" || kind == "error") && "hover:bg-red/10"
           ),

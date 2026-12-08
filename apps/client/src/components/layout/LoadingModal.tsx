@@ -30,12 +30,12 @@ export function LoadingModal({ isOpen, title = "Processing...", message, progres
             <div className="w-full bg-surface rounded-full h-2 overflow-hidden">
               { progress !== undefined ? (
                 <div
-                  className="bg-red h-2 rounded-full transition-all duration-300"
+                  className="bg-accent h-2 rounded-full transition-all duration-300"
                   style={{ width: `${Math.max(0, Math.min(100, progress))}%` }}
                 />
               ) : (
                 <div
-                  className="bg-red h-2 rounded-full animate-pulse"
+                  className="bg-accent h-2 rounded-full animate-pulse"
                   style={{
                     width: "30%",
                     animation: "indeterminate 2s ease-in-out infinite"

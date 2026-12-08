@@ -45,7 +45,7 @@ const TOAST_CLASSES: ToastClassnames = {
   title: "font-semibold! text-base! leading-tight!",
   description: "text-muted! text-sm!",
   icon: "w-auto! h-auto! m-0!",
-  actionButton: "bg-red! text-white! font-semibold! text-sm! h-8! px-3.5! rounded-lg! transition-[scale,filter]! hover:brightness-110! active:scale-[0.97]!",
+  actionButton: "bg-accent! text-white! font-semibold! text-sm! h-8! px-3.5! rounded-lg! transition-[scale,filter]! hover:brightness-110! active:scale-[0.97]!",
 };
 
 // Speed Insights reports to an endpoint only Vercel serves. Self-hosted builds (`client.Dockerfile`) would just 404 it.
