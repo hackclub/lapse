@@ -19,10 +19,13 @@ function sizeClassOf(size: ProfilePictureSize) {
   });
 }
 
-export function ProfilePicture({ user, size = "md", className = "" }: {
+export function ProfilePicture({ user, size = "md", className = "", link = true }: {
   user: PublicUser | null,
   size?: ProfilePictureSize;
   className?: string;
+
+  /** Whether it links to the user's profile. Off where it sits inside a control that already does something. */
+  link?: boolean;
 }) {
   const sizeClass = sizeClassOf(size);
 
@@ -37,10 +40,10 @@ export function ProfilePicture({ user, size = "md", className = "" }: {
   // user's initial instead of retrying.
   const src = [cachetUrl, user.profilePictureUrl].find(url => url && !failedUrls.has(url));
 
-  const interactiveClass = "cursor-pointer hover:opacity-80 transition-opacity";
+  const interactiveClass = link && "cursor-pointer hover:opacity-80 transition-opacity";
 
-  return (
-    <NextLink href={`/user/@${user.handle}`}>
+  const picture = (
+    <>
       {
         src
           ? (
@@ -58,8 +61,8 @@ export function ProfilePicture({ user, size = "md", className = "" }: {
                 interactiveClass,
                 className
               )}
-              role="button"
-              tabIndex={0}
+              role={link ? "button" : undefined}
+              tabIndex={link ? 0 : undefined}
             />
           )
           : (
@@ -76,8 +79,12 @@ export function ProfilePicture({ user, size = "md", className = "" }: {
             </span>
           )
       }
-    </NextLink>
+    </>
   );
+
+  return link
+    ? <NextLink href={`/user/@${user.handle}`}>{picture}</NextLink>
+    : picture;
 }
 
 // The avatar is sized by its classes, so the box's own default width and height are cleared to let them through.

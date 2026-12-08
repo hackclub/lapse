@@ -22,7 +22,7 @@ export default function RootLayout({ children, title = "Lapse", description = "T
       <Head>
         <title>{title}</title>
         <meta name="description" content={description} />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <link rel="icon" href="/favicon.ico" />
 
         <meta property="og:site_name" content="Lapse" key="og:site_name" />
@@ -47,7 +47,7 @@ export default function RootLayout({ children, title = "Lapse", description = "T
         
         <main className={clsx(
           "w-full h-full",
-          showHeader && "pb-24 sm:pb-0"
+          showHeader && "pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:pb-0"
         )}>
           {children}
         </main>

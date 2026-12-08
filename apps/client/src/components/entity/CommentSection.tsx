@@ -41,8 +41,8 @@ export function CommentSection({ comments, setComments, timelapseId }: {
                 maxLength={280}
                 ref={textareaRef}
                 className={clsx(
-                  "overflow-y-hidden rounded-xl border border-line text-fg placeholder:text-faint px-4 py-2.5 resize-none w-full outline-none",
-                  "transition-colors hover:border-line focus:border-accent"
+                  "overflow-y-hidden rounded-lg border border-line bg-surface text-fg placeholder:text-faint px-3 py-2 resize-none w-full",
+                  "outline-accent focus:outline-2 outline-offset-1 transition-[border-color,outline-color] hover:border-line-strong focus:border-line-strong"
                 )}
                 value={commentComposerText}
                 onChange={ev => setCommentComposerText(ev.target.value)}

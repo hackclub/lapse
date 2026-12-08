@@ -336,7 +336,7 @@ export function TimelapsePlayer({ src, poster, realDuration = 0, keyboardShortcu
       ref={containerRef}
       className={clsx(
         "relative bg-[#000] overflow-hidden select-none",
-        isFullscreen ? "w-screen h-screen" : "aspect-video w-full",
+        isFullscreen ? "w-screen h-dvh" : "aspect-video w-full",
         !controlsShown && "cursor-none",
         !isFullscreen && className
       )}

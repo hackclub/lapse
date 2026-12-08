@@ -200,6 +200,7 @@ body {
 
 #__next {
     min-height: calc(100vh - var(--titlebar-offset));
+    min-height: calc(100dvh - var(--titlebar-offset));
 }
 
 .titlebar {
@@ -207,12 +208,20 @@ body {
 }
 
 /* `h-screen` and `min-h-screen`, less the title bar the body is pushed down by. */
+/* `dvh` where it's supported: on phones `100vh` includes the browser's toolbars, so a screen sized by it runs under them. */
 @utility h-app {
     height: calc(100vh - var(--titlebar-offset));
+    height: calc(100dvh - var(--titlebar-offset));
 }
 
 @utility min-h-app {
     min-height: calc(100vh - var(--titlebar-offset));
+    min-height: calc(100dvh - var(--titlebar-offset));
+}
+
+/* Room for a phone's home indicator and rounded corners, which `viewport-fit=cover` lets the page draw under. */
+@utility pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 @media (display-mode: window-controls-overlay) {

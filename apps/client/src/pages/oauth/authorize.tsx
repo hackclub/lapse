@@ -154,8 +154,8 @@ export default function OAuthAuthorize() {
 
   return (
     <RootLayout showHeader={false} title={`Authorize ${appInfo?.name ?? "Service"} - Lapse`}>
-      <div className="h-full w-full flex justify-center items-center p-8 sm:p-12">
-        <div className="w-full max-w-2xl rounded-xl border border-line shadow-lg p-8 sm:p-10 flex flex-col gap-6">
+      <div className="min-h-app w-full flex justify-center items-center p-4 sm:p-12">
+        <div className="w-full max-w-2xl rounded-[14px] border border-line bg-surface shadow-[0_24px_64px_var(--ui-shadow)] p-5 sm:p-10 flex flex-col gap-6">
           <Skeleton loading={isLoading} label="Preparing authorization">
             {
               error ? (
