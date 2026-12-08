@@ -72,9 +72,9 @@ export function StatusPage({ status, title, message }: PageStatus) {
 
   return (
     <RootLayout title={`${status} - Lapse`} description={title} showHeader>
-      <div className="min-h-full flex flex-col items-center justify-center px-8 py-16 sm:px-16">
+      <div className="min-h-full flex flex-col items-center justify-center px-5 py-12 sm:px-16 sm:py-16">
         <div className="flex flex-col items-center text-center gap-6 max-w-xl">
-          <span className="font-mono font-semibold text-red text-7xl sm:text-8xl tracking-tighter leading-none">
+          <span className="font-mono font-semibold text-red text-6xl sm:text-8xl tracking-tighter leading-none">
             {status}
           </span>
 

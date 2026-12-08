@@ -241,7 +241,7 @@ export default function Home({ initialLeaderboard, initialRecent }: Props) {
                 "flex-wrap py-8", // mobile
                 "sm:flex-nowrap md:py-10", // desktop
                 "flex w-full gap-y-12", // all
-                lb.leaderboard.length <= 2 ? "gap-32" : "justify-between"
+                lb.leaderboard.length <= 2 ? "gap-x-12 sm:gap-32 justify-center sm:justify-start" : "gap-x-6 justify-around sm:justify-between"
               )}>
                 {
                   lb.leaderboard.slice(0, 6).map((x, i) => (

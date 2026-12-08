@@ -210,8 +210,8 @@ export default function Page() {
         {draft && (
           <div className="flex flex-col gap-6 w-full max-w-2xl">
             <div className="flex flex-col gap-2">
-              <h1 className="text-2xl font-semibold">Publish your draft</h1>
-              <p className="text-muted">
+              <h1 className="text-xl font-bold">Publish your draft</h1>
+              <p className="text-sm text-muted">
                 This timelapse was recorded with an older version of Lapse. You can&apos;t keep recording it, but you can
                 still publish what you&apos;ve already captured.
               </p>
@@ -227,8 +227,8 @@ export default function Page() {
 
             {missingKey ? (
               <div className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1 rounded-xl border border-line p-4">
-                  <span className="font-semibold">Recorded on another device</span>
+                <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4">
+                  <span className="text-[13px] font-semibold">Recorded on another device</span>
                   <p className="text-muted text-sm">
                     The key needed to decrypt this draft lives on the device it was recorded on. Open Lapse on that
                     device to publish it. You can still discard it from here.
@@ -263,8 +263,8 @@ export default function Page() {
                 />
 
                 <div className="flex flex-col w-full">
-                  <label className="font-semibold">Visibility</label>
-                  <p className="text-muted mb-2">Choose who can see your timelapse.</p>
+                  <label className="text-[13px] font-semibold">Visibility</label>
+                  <p className="text-xs text-muted mb-1.5 mt-0.5">Choose who can see your timelapse.</p>
                   <VisibilityPicker value={visibility} onChange={setVisibility} />
                 </div>
 

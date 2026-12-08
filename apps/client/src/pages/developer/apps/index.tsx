@@ -255,8 +255,8 @@ export default function DeveloperApps() {
 
   return (
     <RootLayout showHeader={true} title="Developer Apps">
-      <div className="flex flex-col gap-8 px-16 py-4 sm:px-24">
-        <div className="flex justify-between">
+      <div className="flex flex-col gap-6 w-full max-w-5xl mx-auto px-4 sm:px-6 py-4">
+        <div className="flex flex-wrap gap-4 justify-between">
           <div className="flex items-center gap-4">
             <Icon glyph="code" width={48} height={48} className="shrink-0" />
 

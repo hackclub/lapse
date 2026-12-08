@@ -30,7 +30,7 @@ export function SettingsView({ isOpen, setIsOpen }: {
 
   return (
     <>
-      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} className="sm:[&>section]:min-h-[70vh] sm:[&>section]:max-w-[52rem]">
+      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} className="max-sm:[&>section]:h-[88dvh] sm:[&>section]:min-h-[70vh] sm:[&>section]:max-w-[52rem]">
         <ModalHeader
           icon="settings"
           title="Settings"

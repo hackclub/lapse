@@ -43,7 +43,7 @@ export function ErrorModal({ isOpen, setIsOpen, title = "Woops!", message, icon 
   const finalButtons = buttons || defaultButtons;
 
   return (
-    <Modal isOpen={isOpen} size="FULL" className={clsx("p-4! sm:p-12! lg:p-24!", className)}>
+    <Modal isOpen={isOpen} size="FULL" className={clsx("sm:p-12! lg:p-24!", className)}>
       <div className="flex flex-col p-6 gap-5 overflow-visible">
         {/* Lookout's error banner: a red-tinted card that leads with what went wrong. */}
         <div className="flex flex-row items-start gap-3.5 p-4 rounded-xl border border-red/60 bg-red/10">

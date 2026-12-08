@@ -1,7 +1,7 @@
 import NextLink from "next/link";
 import { useRouter } from "next/router";
 import Icon from "@hackclub/icons";
-import { useCallback, useState } from "react";
+import { useCallback, useState, type PropsWithChildren } from "react";
 import clsx from "clsx";
 import { Skeleton } from "skullet/react";
 
@@ -50,8 +50,28 @@ export function Header() {
 
   return (
     <>
+      <div className="sm:hidden flex items-center justify-between gap-3 w-full px-4 pt-3 pb-1">
+        <NextLink href="/" className="flex items-center gap-2 min-w-0">
+          <LapseLogo className="w-6 h-6 shrink-0" />
+          <span className="text-[15px] font-semibold">Lapse</span>
+        </NextLink>
+
+        <div className="flex items-center gap-1 min-w-0">
+          <div className="flex gap-1.5 px-2.5 py-1 items-center rounded-full bg-surface border border-line text-[11px] text-muted text-nowrap">
+            <div aria-hidden className="w-1.5 h-1.5 rounded-full bg-green" />
+            <Skeleton id="header-users-active-mobile" data={usersActive} sample={12} label="Loading who's recording">
+              {count => <div>{count} recording</div>}
+            </Skeleton>
+          </div>
+
+          { auth.currentUser && (
+            <IconButton glyph="settings" title="Settings" size={26} onClick={() => setAreSettingsOpen(true)} />
+          ) }
+        </div>
+      </div>
+
       <header className={clsx(
-        "fixed bottom-0 z-10 bg-panel border-t border-line", // mobile
+        "fixed bottom-0 z-10 bg-panel/90 backdrop-blur-md border-t border-line", // mobile
         "sm:static sm:bg-transparent sm:border-none sm:shadow-none", // desktop
         "w-full"
       )}>
@@ -87,50 +107,49 @@ export function Header() {
           </Skeleton>
         </div>
 
-        {/* mobile */}
-        <div className="sm:hidden flex px-10 py-3 justify-between items-center w-full">
-          <button
-            className="flex flex-col items-center gap-1 cursor-pointer transition-transform active:scale-90"
-            onClick={() => router.push("/")}
-          >
-            <Icon glyph="home" width={28} height={28} />
-            <span className="text-xs font-medium">Home</span>
-          </button>
+        {/*
+          mobile: a tab bar along the bottom edge, padded clear of the home indicator. The current page's tab is lit
+          in the accent; the middle one starts a recording.
+        */}
+        <nav aria-label="Main" className="sm:hidden grid grid-cols-3 items-center w-full px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]">
+          <MobileTab label="Home" active={router.pathname === "/"} onClick={() => router.push("/")}>
+            <Icon glyph="home" width={26} height={26} />
+          </MobileTab>
 
-          <button
-            className={clsx(
-              "p-3 rounded-full transition-transform",
-              auth.currentUser ? "bg-accent text-white active:scale-90" : "bg-faint cursor-not-allowed"
-            )}
-            onClick={() => auth.currentUser && router.push("/timelapse/create")}
-            disabled={!auth.currentUser}
-            aria-label="Create new timelapse"
-          >
-            <Icon glyph="plus" width={32} height={32} />
-          </button>
+          <div className="flex justify-center">
+            <button
+              className={clsx(
+                "flex items-center justify-center size-12 rounded-full transition-[background-color,scale] duration-150",
+                auth.currentUser
+                  ? "bg-accent hover:bg-accent-hover text-white active:scale-[0.92] cursor-pointer shadow-[0_4px_14px_-4px_var(--ui-accent)]"
+                  : "bg-tint/10 text-faint cursor-not-allowed"
+              )}
+              onClick={() => auth.currentUser && router.push("/timelapse/create")}
+              disabled={!auth.currentUser}
+              aria-label="Create new timelapse"
+            >
+              <Icon glyph="plus" width={30} height={30} />
+            </button>
+          </div>
 
-          <Skeleton id="header-account-mobile" loading={isAuthUnknown} label="Loading your account">
+          <Skeleton id="header-account-mobile" loading={isAuthUnknown} label="Loading your account" className="flex w-full justify-center">
             {
               auth.currentUser ? (
-                <button
-                  className="flex flex-col items-center gap-1 cursor-pointer transition-transform active:scale-90"
-                  onClick={() => setAreSettingsOpen(true)}
+                <MobileTab
+                  label="You"
+                  active={router.pathname === "/user/[id]" && router.query.id === `@${auth.currentUser.handle}`}
+                  onClick={() => auth.currentUser && router.push(`/user/@${auth.currentUser.handle}`)}
                 >
-                  <ProfilePicture user={auth.currentUser} size="sm" />
-                  <span className="text-xs font-medium">You</span>
-                </button>
+                  <ProfilePicture user={auth.currentUser} size="xs" link={false} className="size-[26px]!" />
+                </MobileTab>
               ) : (
-                <button
-                  className="flex flex-col items-center gap-1 cursor-pointer transition-transform active:scale-90"
-                  onClick={() => router.push("/auth")}
-                >
-                  <Icon glyph="welcome" width={28} height={28} />
-                  <span className="text-xs font-medium">Sign up</span>
-                </button>
+                <MobileTab label="Sign in" active={false} onClick={() => router.push("/auth")}>
+                  <Icon glyph="welcome" width={26} height={26} />
+                </MobileTab>
               )
             }
           </Skeleton>
-        </div>
+        </nav>
       </header>
 
       <SettingsView
@@ -138,5 +157,25 @@ export function Header() {
         setIsOpen={setAreSettingsOpen}
       />
     </>
+  );
+}
+
+function MobileTab({ label, active, onClick, children }: PropsWithChildren<{
+  label: string;
+  active: boolean;
+  onClick: () => void;
+}>) {
+  return (
+    <button
+      onClick={onClick}
+      aria-current={active ? "page" : undefined}
+      className={clsx(
+        "flex flex-col items-center justify-center gap-0.5 w-full h-12 rounded-lg cursor-pointer transition-[color,scale] duration-150 active:scale-[0.92]",
+        active ? "text-accent" : "text-muted"
+      )}
+    >
+      {children}
+      <span className="text-[11px] font-medium">{label}</span>
+    </button>
   );
 }

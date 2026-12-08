@@ -77,7 +77,9 @@ function RecordingModeOption({ icon, title, description, selected, onClick, reco
       onClick={onClick}
       aria-disabled={unavailable || undefined}
       className={clsx(
-        "relative flex flex-col items-center gap-3 px-4 pt-6 pb-5 w-full rounded-xl border",
+        "relative flex flex-1 items-center w-full rounded-xl border text-left",
+        "flex-row gap-3.5 p-3.5 sm:flex-col sm:gap-4 sm:px-5 sm:pt-8 sm:pb-6 sm:text-center",
+        recommended && "pr-28 sm:pr-5",
         "transition-[background-color,border-color,box-shadow,opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
         "focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1",
         unavailable ? "border-line bg-surface opacity-40 grayscale cursor-not-allowed"
@@ -87,17 +89,17 @@ function RecordingModeOption({ icon, title, description, selected, onClick, reco
       )}
     >
       {recommended && (
-        <span className="absolute top-2 right-2 bg-accent text-white text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-[0_0_0_1px_rgb(0_0_0/0.1)]">
+        <span className="absolute top-1/2 -translate-y-1/2 right-3.5 sm:top-2.5 sm:translate-y-0 sm:right-2.5 bg-accent text-white text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-[0_0_0_1px_rgb(0_0_0/0.1)]">
           Recommended
         </span>
       )}
       <div className={clsx(
-        "flex items-center justify-center size-12 rounded-xl transition-colors",
+        "flex shrink-0 items-center justify-center size-11 sm:size-14 rounded-xl transition-colors",
         selected && !unavailable ? "bg-accent text-white" : "bg-tint/10 text-muted"
       )}>
-        <Icon glyph={icon} size={32} className="shrink-0" />
+        <Icon glyph={icon} size={34} className="shrink-0" />
       </div>
-      <div className="flex flex-col items-center text-center gap-0.5">
+      <div className="flex flex-col min-w-0 gap-0.5 sm:items-center">
         <span className="font-semibold text-[15px]">{title}</span>
         <span className="text-xs text-muted">{description}</span>
         {note && (
@@ -138,7 +140,7 @@ function RecorderStatus({ formattedTime, isRecording, isPaused, displaySeconds }
   return (
     <div
       className={clsx(
-        "flex shrink-0 items-center justify-between gap-4 px-5 py-3 rounded-xl border border-line bg-surface",
+        "flex shrink-0 items-center justify-between gap-4 px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl border border-line bg-surface",
         pulsing && "animate-capture-pulse"
       )}
       onAnimationEnd={() => setPulsing(false)}
@@ -152,7 +154,7 @@ function RecorderStatus({ formattedTime, isRecording, isPaused, displaySeconds }
           <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-faint" />
         )}
 
-        <span className="text-[32px] leading-none font-bold tabular-nums" role="timer" aria-label="Time recorded">
+        <span className="text-[26px] sm:text-[32px] leading-none font-bold tabular-nums" role="timer" aria-label="Time recorded">
           <Morph>{formattedTime}</Morph>
         </span>
 
@@ -928,7 +930,7 @@ export default function LookoutRecorder() {
 
   return (
     <RootLayout showHeader={false}>
-      <Modal isOpen>
+      <Modal isOpen size="LARGE">
         <ModalHeader
           icon="clock-fill"
           showCloseButton={true}
@@ -1009,7 +1011,7 @@ export default function LookoutRecorder() {
               </button>
             )}
 
-            <div role="radiogroup" aria-label="Recording mode" className="flex flex-col sm:flex-row gap-3 w-full">
+            <div role="radiogroup" aria-label="Recording mode" className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 w-full">
               <RecordingModeOption
                 icon="laptop"
                 title="Desktop"
@@ -1488,7 +1490,7 @@ function LapseRecorder({ draftId, lookoutToken, apiBaseUrl, fullCaptureUrl, onSh
     const formattedTime = formatTrackedTime(state.displaySeconds);
     return (
       <RootLayout showHeader={false}>
-        <div className="flex flex-col w-full max-w-5xl mx-auto h-app p-4 sm:p-6 gap-4">
+        <div className="flex flex-col w-full max-w-5xl mx-auto h-app p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:p-6 gap-3 sm:gap-4">
           <RecorderStatus formattedTime={formattedTime} isRecording={false} isPaused={false} displaySeconds={state.displaySeconds} />
 
           <RecorderPreview caption={state.previewStream ? "Preview" : undefined}>
@@ -1518,7 +1520,7 @@ function LapseRecorder({ draftId, lookoutToken, apiBaseUrl, fullCaptureUrl, onSh
 
   return (
     <RootLayout showHeader={false}>
-      <div className="flex flex-col w-full max-w-5xl mx-auto h-app p-4 sm:p-6 gap-4">
+      <div className="flex flex-col w-full max-w-5xl mx-auto h-app p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:p-6 gap-3 sm:gap-4">
         <RecorderStatus formattedTime={formattedTime} isRecording={state.isRecording} isPaused={isPaused} displaySeconds={state.displaySeconds} />
 
         <RecorderPreview caption={isCamera && state.previewStream ? "Preview" : captureUrl ? "Latest capture" : undefined}>

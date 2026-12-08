@@ -143,7 +143,7 @@ export function LegacyRecoveryView() {
 
   return (
     <RootLayout showHeader title="Recover recordings">
-      <div className="flex flex-col items-center px-6 sm:px-16 md:px-24 lg:px-32 py-8">
+      <div className="flex flex-col items-center px-4 sm:px-6 py-6">
         <div className="flex flex-col gap-8 w-full max-w-3xl">
           <header className="flex items-center gap-4 w-full">
             <div className="p-2 border border-line rounded-md w-14 h-14 shrink-0 justify-center items-center flex">
