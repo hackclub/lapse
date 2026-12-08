@@ -33,7 +33,7 @@ export function Footer() {
   const hasValidBuild = commitShort && commitShort !== "dev" && buildDate > 0;
 
   return (
-    <footer className="py-16 text-placeholder text-center space-y-2">
+    <footer className="py-16 text-faint text-center space-y-2">
       <p>
         A Hack Club production.
         {hasValidBuild ? (

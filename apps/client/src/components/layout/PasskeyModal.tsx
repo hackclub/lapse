@@ -117,7 +117,7 @@ export function PasskeyModal({ isOpen, setIsOpen, description, targetDeviceId, c
 
         <div className="flex flex-col gap-3">
           <div className="flex flex-col">
-            <label className="font-bold">Transfer via Server</label>
+            <label className="font-semibold">Transfer via Server</label>
             <p className="text-muted text-sm">Request the key from the other device. The owner of that device will be asked to approve the transfer.</p>
           </div>
 
@@ -128,13 +128,13 @@ export function PasskeyModal({ isOpen, setIsOpen, description, targetDeviceId, c
           ) }
 
           { relay.stage === "requesting" && (
-            <div className="flex items-center justify-center gap-2 p-3 bg-darkless rounded-md text-muted">
+            <div className="flex items-center justify-center gap-2 p-3 bg-surface rounded-md text-muted">
               <span className="animate-pulse">Requesting...</span>
             </div>
           ) }
 
           { relay.stage === "polling" && (
-            <div className="flex items-center justify-center gap-2 p-3 bg-darkless rounded-md text-muted">
+            <div className="flex items-center justify-center gap-2 p-3 bg-surface rounded-md text-muted">
               <span className="animate-pulse">Waiting for approval from the other device...</span>
             </div>
           ) }
@@ -149,28 +149,28 @@ export function PasskeyModal({ isOpen, setIsOpen, description, targetDeviceId, c
           ) }
 
           { relay.stage === "success" && (
-            <div className="flex items-center justify-center gap-2 p-3 bg-darkless rounded-md text-green-400">
+            <div className="flex items-center justify-center gap-2 p-3 bg-surface rounded-md text-green-400">
               Key received!
             </div>
           ) }
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="flex-1 border-t border-slate" />
-          <span className="text-muted text-sm font-bold">OR</span>
-          <div className="flex-1 border-t border-slate" />
+          <div className="flex-1 border-t border-line" />
+          <span className="text-muted text-sm font-semibold">OR</span>
+          <div className="flex-1 border-t border-line" />
         </div>
 
         <div className="flex flex-col gap-2">
           <div className="flex flex-col">
-            <label className="font-bold">Enter Recovery Words</label>
+            <label className="font-semibold">Enter Recovery Words</label>
             <p className="text-muted text-sm">Type the 12 words shown on the other device, separated by spaces.</p>
           </div>
 
           <textarea
             value={wordInput}
             onChange={(e) => setWordInput(e.target.value.toLowerCase())}
-            className="bg-darkless outline-red focus:outline-2 transition-all rounded-md p-3 px-4 w-full font-mono text-sm resize-none h-24"
+            className="bg-surface outline-red focus:outline-2 transition-all rounded-md p-3 px-4 w-full font-mono text-sm resize-none h-24"
             placeholder="word1 word2 word3 ..."
           />
 
@@ -186,7 +186,7 @@ export function PasskeyModal({ isOpen, setIsOpen, description, targetDeviceId, c
         </Button>
 
         { onDelete && (
-          <div className="flex flex-col gap-4 pt-4 border-t border-slate text-center">
+          <div className="flex flex-col gap-4 pt-4 border-t border-line text-center">
             <p className="text-muted text-sm">Lost access to the other device? You can delete this unpublished timelapse instead.</p>
             <Button
               onClick={onDelete}

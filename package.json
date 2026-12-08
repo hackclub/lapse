@@ -9,9 +9,9 @@
 		"vitest": "^5.0.3"
 	},
 	"scripts": {
-		"build": "bash etc/build-lookout-wasm.sh && pnpm --filter @lookout/shared run build && pnpm -r --filter '!@lookout/wasm' run build",
+		"build": "bash etc/build-lookout-wasm.sh && pnpm --filter @lookout/shared run build && pnpm -r --filter \"!@lookout/wasm\" run build",
 		"build:client": "bash etc/build-lookout-wasm.sh && pnpm --filter @lookout/shared run build && pnpm --filter @lookout/react run build && pnpm --filter @hackclub/lapse-shared run build && pnpm --filter @hackclub/lapse-api run build && pnpm --filter @lapse/lapse-client run build",
-		"dev": "bash etc/build-lookout-wasm.sh && pnpm --filter './packages/*' --parallel run build && pnpm --parallel --filter '!@lookout/wasm' run dev",
+		"dev": "bash etc/build-lookout-wasm.sh && pnpm --filter \"./packages/*\" --parallel run build && pnpm --parallel --filter \"!@lookout/wasm\" run dev",
 		"dev:watch-all": "pnpm --parallel run watch",
 		"dev:setup-env": "pnpm run --filter @hackclub/lapse-devscripts dev:setup-env",
 		"dev:start-env": "pnpm run --filter @hackclub/lapse-devscripts dev:start-env",

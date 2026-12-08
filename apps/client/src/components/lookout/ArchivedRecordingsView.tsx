@@ -91,12 +91,12 @@ export function ArchivedRecordingsView() {
       <div className="flex flex-col items-center px-6 sm:px-16 md:px-24 lg:px-32 py-8">
         <div className="flex flex-col gap-8 w-full max-w-3xl">
           <header className="flex items-center gap-4 w-full">
-            <div className="p-2 border border-black rounded-md w-14 h-14 shrink-0 justify-center items-center flex">
+            <div className="p-2 border border-line rounded-md w-14 h-14 shrink-0 justify-center items-center flex">
               <Icon glyph="history" size={36} />
             </div>
 
             <div className="flex flex-col">
-              <h1 className="font-bold text-2xl sm:text-3xl">Archived recordings</h1>
+              <h1 className="font-semibold text-2xl sm:text-3xl">Archived recordings</h1>
               <p className="text-muted sm:text-lg">
                 Recordings you discarded end up here instead of being deleted. Restore one to publish it or keep
                 recording.
@@ -108,7 +108,7 @@ export function ArchivedRecordingsView() {
             <div className="flex flex-col items-center text-center gap-6 py-12">
               <Icon glyph="checkmark" size={64} className="text-green" />
               <div className="flex flex-col gap-1">
-                <h2 className="font-bold text-xl">Nothing in here</h2>
+                <h2 className="font-semibold text-xl">Nothing in here</h2>
                 <p className="text-muted">You haven't discarded any recordings.</p>
               </div>
               <Button href="/" kind="primary" icon="home">Back to home</Button>
@@ -124,20 +124,20 @@ export function ArchivedRecordingsView() {
                       <div
                         key={draft.id}
                         className={clsx(
-                          "flex flex-col items-center gap-3 p-4 w-full rounded-lg border border-slate overflow-hidden",
+                          "flex flex-col items-center gap-3 p-4 w-full rounded-lg border border-line overflow-hidden",
                           busy !== null && "opacity-50 pointer-events-none"
                         )}
                       >
                         {draft.thumbnailUrl ? (
                           <img src={draft.thumbnailUrl} alt="" className="w-full aspect-video rounded-md object-cover" />
                         ) : (
-                          <div className="w-full aspect-video rounded-md bg-darker flex items-center justify-center">
+                          <div className="w-full aspect-video rounded-md bg-sunken flex items-center justify-center">
                             <Icon glyph="clock-fill" size={48} className="text-muted" />
                           </div>
                         )}
 
                         <div className="flex flex-col items-center text-center gap-1">
-                          <span className="font-bold">
+                          <span className="font-semibold">
                             {draft.trackedSeconds !== null ? formatDurationLong(draft.trackedSeconds) : "Unknown length"}
                           </span>
                           <span className="text-sm text-muted">
@@ -149,7 +149,7 @@ export function ArchivedRecordingsView() {
                           onClick={() => handleRestore(draft)}
                           disabled={gone}
                           title={gone ? "Lookout doesn't seem to have this recording anymore" : undefined}
-                          className="w-full bg-red hover:bg-red/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-2 px-4 rounded-lg transition-colors cursor-pointer text-sm"
+                          className="w-full bg-red hover:bg-red/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2 px-4 rounded-lg transition-colors cursor-pointer text-sm"
                         >
                           {busy === draft.id ? "Restoring..." : "Restore"}
                         </button>

@@ -127,7 +127,7 @@ export function DevicesTab({ isVisible }: { isVisible: boolean }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-xl border border-slate bg-darkless px-4 py-3 text-muted">
+      <div className="rounded-xl border border-line bg-surface px-4 py-3 text-muted">
         With Lookout, device keys are no longer needed. These settings only apply to older timelapses recorded with the legacy encrypted pipeline.
       </div>
 
@@ -167,14 +167,14 @@ export function DevicesTab({ isVisible }: { isVisible: boolean }) {
 
       <div className="flex flex-col gap-2">
         <div className="flex flex-col">
-          <h3 className="font-bold">Device Key</h3>
+          <h3 className="font-semibold">Device Key</h3>
           <p className="text-muted">Click to show! You&apos;ll need these words to access unpublished timelapses on other devices.</p>
         </div>
 
         <div className="w-full flex justify-center">
           <button
             type="button"
-            className="border border-slate w-full flex justify-center rounded-md p-3 px-8 cursor-pointer hover:bg-darker transition-colors shadow"
+            className="border border-line w-full flex justify-center rounded-md p-3 px-8 cursor-pointer hover:bg-sunken transition-colors shadow"
             onClick={() => setWordsVisible(!wordsVisible)}
           >
             <span className={`font-mono text-sm leading-relaxed select-none transition-all text-center ${wordsVisible ? "" : "blur-xs"}`}>
@@ -254,11 +254,11 @@ export function DevicesTab({ isVisible }: { isVisible: boolean }) {
             This device has {timelapsesToRemove.length} unpublished timelapse{timelapsesToRemove.length !== 1 ? "s" : ""} that will be permanently deleted:
           </p>
 
-          <div className="bg-darkless rounded-md p-3 px-4 max-h-32 overflow-y-auto">
+          <div className="bg-surface rounded-md p-3 px-4 max-h-32 overflow-y-auto">
             {timelapsesToRemove.map(timelapse => (
               <div key={timelapse.id} className="flex justify-between items-center py-1">
                 <div className="flex flex-col">
-                  <span className="font-bold truncate">{timelapse.name}</span>
+                  <span className="font-semibold truncate">{timelapse.name}</span>
                   <span className="truncate text-muted">{timelapse.description}</span>
                 </div>
 

@@ -22,13 +22,13 @@ function VisibilityOption({ icon, title, description, selected, onClick, positio
         // `sm` breakpoint, so the responsive stacking would always trigger and
         // cost twice the height for the same two choices.
         compact ? "w-1/2 gap-2.5 p-2.5" : "w-full sm:w-1/2 gap-4 p-4",
-        position === "first" && !selected && (compact ? "border-r border-slate" : "border-b sm:border-b-0 sm:border-r border-slate"),
-        selected ? "bg-red text-white" : "hover:bg-darkless"
+        position === "first" && !selected && (compact ? "border-r border-line" : "border-b sm:border-b-0 sm:border-r border-line"),
+        selected ? "bg-red text-white" : "hover:bg-surface"
       )}
     >
       <Icon glyph={icon} size={compact ? 26 : 48} className="shrink-0" />
       <div className={clsx("flex flex-col text-left", compact ? "min-w-0 pr-0" : "pr-2")}>
-        <span className={clsx("font-bold", compact && "text-sm")}>{title}</span>
+        <span className={clsx("font-semibold", compact && "text-sm")}>{title}</span>
         <span className={clsx(compact ? "text-xs" : "text-sm", selected ? "text-white/80" : "text-muted")}>{description}</span>
       </div>
     </button>
@@ -44,7 +44,7 @@ export function VisibilityPicker({ value, onChange, compact }: {
 }) {
   return (
     <div className={clsx(
-      "flex w-full border border-slate rounded-lg overflow-hidden",
+      "flex w-full border border-line rounded-lg overflow-hidden",
       compact ? "flex-row" : "flex-col sm:flex-row"
     )}>
       <VisibilityOption

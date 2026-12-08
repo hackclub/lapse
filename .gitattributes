@@ -1,0 +1,2 @@
+# Shell scripts run under bash, which reads a CRLF ending as part of the command (`set: pipefail`).
+*.sh text eol=lf

@@ -48,7 +48,7 @@ export function TextInput({ field, value, placeholder, maxLength, onBlur, onChan
       onFocus={() => setIsFocused(true)}
       onBlur={handleBlur}
       className={clsx(
-        "border border-slate outline-red focus:outline-2 transition-all rounded-xl p-2 px-4 w-full",
+        "border border-line outline-red focus:outline-2 transition-all rounded-xl p-2 px-4 w-full",
         (isSecret || mono) && "font-mono text-[0.9em]"
       )}
       type={inputType}

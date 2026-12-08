@@ -25,7 +25,7 @@ export function Checkbox({ label, description, checked, onChange, disabled, mono
           className={`shrink-0 w-5 h-5 rounded border transition-colors flex items-center justify-center ${
             checked
               ? "bg-red border-red"
-              : "bg-dark border-slate"
+              : "bg-canvas border-line"
           }`}
         >
           {checked && (
@@ -34,7 +34,7 @@ export function Checkbox({ label, description, checked, onChange, disabled, mono
             </svg>
           )}
         </div>
-        <span className={monoLabel ? "font-mono text-[0.9em]" : "font-bold"}>{label}</span>
+        <span className={monoLabel ? "font-mono text-[0.9em]" : "font-semibold"}>{label}</span>
       </div>
       {inline
         ? <span className="text-muted text-sm">{description}</span>

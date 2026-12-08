@@ -66,7 +66,7 @@ export function ProfilePicture({ user, size = "md", className = "" }: {
             <span
               aria-hidden
               className={clsx(
-                "rounded-full bg-slate text-white font-bold flex items-center justify-center select-none",
+                "rounded-full bg-surface-hover text-fg font-semibold flex items-center justify-center select-none",
                 sizeClass,
                 interactiveClass,
                 className

@@ -17,7 +17,7 @@
     "dev:console": "tsx ./etc/scripts/console.ts",
     "db:migrate": "prisma migrate deploy",
     "db:generate": "prisma generate",
-    "db:push": "prisma db push --accept-data-loss",
+    "db:push": "prisma db execute --file prisma/extensions.sql && prisma db push --accept-data-loss",
     "db:seed": "prisma db seed"
   },
   "dependencies": {

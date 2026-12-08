@@ -210,14 +210,14 @@ export default function Page() {
         {draft && (
           <div className="flex flex-col gap-6 w-full max-w-2xl">
             <div className="flex flex-col gap-2">
-              <h1 className="text-2xl font-bold">Publish your draft</h1>
-              <p className="text-secondary">
+              <h1 className="text-2xl font-semibold">Publish your draft</h1>
+              <p className="text-muted">
                 This timelapse was recorded with an older version of Lapse. You can&apos;t keep recording it, but you can
                 still publish what you&apos;ve already captured.
               </p>
             </div>
 
-            <div className="w-full aspect-video rounded-xl border border-slate overflow-hidden bg-darker flex items-center justify-center">
+            <div className="w-full aspect-video rounded-xl border border-line overflow-hidden bg-sunken flex items-center justify-center">
               {thumbnail ? (
                 <img src={thumbnail} alt="" className="w-full h-full object-cover" />
               ) : (
@@ -227,9 +227,9 @@ export default function Page() {
 
             {missingKey ? (
               <div className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1 rounded-xl border border-slate p-4">
-                  <span className="font-bold">Recorded on another device</span>
-                  <p className="text-secondary text-sm">
+                <div className="flex flex-col gap-1 rounded-xl border border-line p-4">
+                  <span className="font-semibold">Recorded on another device</span>
+                  <p className="text-muted text-sm">
                     The key needed to decrypt this draft lives on the device it was recorded on. Open Lapse on that
                     device to publish it. You can still discard it from here.
                   </p>
@@ -263,7 +263,7 @@ export default function Page() {
                 />
 
                 <div className="flex flex-col w-full">
-                  <label className="font-bold">Visibility</label>
+                  <label className="font-semibold">Visibility</label>
                   <p className="text-muted mb-2">Choose who can see your timelapse.</p>
                   <VisibilityPicker value={visibility} onChange={setVisibility} />
                 </div>

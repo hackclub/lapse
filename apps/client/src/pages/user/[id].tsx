@@ -217,11 +217,11 @@ export default function Page({ initialUser, initialTimelapses }: Props) {
                 />
 
                 <div className="flex flex-col">
-                  <h1 className="text-4xl font-bold wrap-break-word">{u.displayName}</h1>
-                  <p className="text-secondary text-lg m-0">@{u.handle}</p>
+                  <h1 className="text-4xl font-semibold wrap-break-word">{u.displayName}</h1>
+                  <p className="text-muted text-lg m-0">@{u.handle}</p>
 
                   { u.bio.trim().length > 0 && (
-                    <p className="text-smoke text-lg leading-relaxed mb-4 max-w-2xl mt-2">
+                    <p className="text-fg text-lg leading-relaxed mb-4 max-w-2xl mt-2">
                       { markdownToJsx(u.bio) }
                     </p>
                   ) }
@@ -295,7 +295,7 @@ export default function Page({ initialUser, initialTimelapses }: Props) {
         {
           (drafts && drafts.length > 0) && (
             <div className="pb-8 pt-12 px-0 sm:px-16">
-              <div className="border-dashed border-black border rounded-xl p-12 flex flex-col gap-8">
+              <div className="border-dashed border-line border rounded-xl p-12 flex flex-col gap-8">
                 <div className="flex gap-4">
                   <NextImage
                     src="/images/orpheus-time.png" alt=""
@@ -304,7 +304,7 @@ export default function Page({ initialUser, initialTimelapses }: Props) {
                   />
 
                   <div className="flex flex-col gap-1">
-                    <h1 className="font-bold text-3xl">Draft timelapses</h1>
+                    <h1 className="font-semibold text-3xl">Draft timelapses</h1>
                     <p className="text-lg">You have some timelapses that haven't been published yet!</p>
                   </div>
                 </div>
@@ -387,7 +387,7 @@ export default function Page({ initialUser, initialTimelapses }: Props) {
 
           <div className="flex flex-col gap-4">
             <div>
-              <label className="text-smoke font-semibold">Featured URLs</label>
+              <label className="text-fg font-semibold">Featured URLs</label>
               <p className="text-muted">
                 Add links to your website, social media, or other profiles. Maximum of 4 URLs.
               </p>

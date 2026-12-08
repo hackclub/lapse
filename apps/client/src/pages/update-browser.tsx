@@ -38,7 +38,7 @@ export default function BrowserUpdatePage() {
     <RootLayout showHeader={false} title="Update your browser">
       <div className="flex flex-col items-center justify-center gap-2 p-16 h-full">
         <Icon glyph="download" size={128} className="text-muted" />
-        <h1 className="text-3xl font-bold">Update your browser</h1>
+        <h1 className="text-3xl font-semibold">Update your browser</h1>
         
         <p className="text-muted text-xl w-1/2 text-center">
           {
@@ -51,7 +51,7 @@ export default function BrowserUpdatePage() {
         {showWarning && (
           <div className="w-1/2 mt-2">
             <Alert variant="warning" icon="important">
-              <p className="font-bold">Experimental — things may break</p>
+              <p className="font-semibold">Experimental — things may break</p>
               <p className="text-sm mt-1">Lapse relies on browser features your browser doesn't support. Continuing anyway may cause data loss, crashes, or other unexpected behaviour. Click again to proceed.</p>
             </Alert>
           </div>

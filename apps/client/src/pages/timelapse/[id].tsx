@@ -277,30 +277,30 @@ export default function Page({ initialTimelapse }: Props) {
           // The band is sized by its classes, so the box's own default width and height are cleared to let them through.
           <SkeletonBox radius={0} className={clsx(THEATRE_BAND, "block")} style={{ width: undefined, height: undefined }} />
         ) : timelapse.blocker && !viewBlocked ? (
-          <div className={clsx(THEATRE_BAND, "bg-[#000] flex flex-col items-center justify-center gap-5 px-6 text-center")}>
+          <div data-theme="dark" className={clsx(THEATRE_BAND, "bg-[#000] flex flex-col items-center justify-center gap-5 px-6 text-center")}>
             <Icon glyph="forbidden" size={48} className="text-muted" />
-            <p className="text-secondary text-lg sm:text-xl max-w-2xl whitespace-pre-wrap wrap-break-word">{timelapse.blocker}</p>
+            <p className="text-muted text-lg sm:text-xl max-w-2xl whitespace-pre-wrap wrap-break-word">{timelapse.blocker}</p>
 
             { timelapse.playbackUrl && (
               <button
                 onClick={() => setViewBlocked(true)}
-                className="text-muted underline decoration-dashed underline-offset-4 cursor-pointer hover:text-secondary transition-colors"
+                className="text-muted underline decoration-dashed underline-offset-4 cursor-pointer hover:text-fg transition-colors"
               >
                 View it anyway
               </button>
             ) }
           </div>
         ) : !timelapse.playbackUrl ? (
-          <div className={clsx(THEATRE_BAND, "bg-[#000] flex flex-col items-center justify-center gap-5 px-6 text-center")}>
+          <div data-theme="dark" className={clsx(THEATRE_BAND, "bg-[#000] flex flex-col items-center justify-center gap-5 px-6 text-center")}>
             { hasFailed ? (
               <>
                 <Icon glyph="important" size={48} className="text-red" />
-                <p className="text-secondary text-lg sm:text-xl">This timelapse could not be processed.</p>
+                <p className="text-muted text-lg sm:text-xl">This timelapse could not be processed.</p>
               </>
             ) : (
               <>
-                <div className="w-12 h-12 rounded-full border-4 border-white/20 border-t-white animate-spin" />
-                <p className="text-secondary text-lg sm:text-xl">This timelapse is processing - hold on!</p>
+                <div className="w-12 h-12 rounded-full border-4 border-tint/20 border-t-fg animate-spin" />
+                <p className="text-muted text-lg sm:text-xl">This timelapse is processing - hold on!</p>
               </>
             ) }
           </div>
@@ -324,7 +324,7 @@ export default function Page({ initialTimelapse }: Props) {
                   break between the title and the person who made it.
                 */}
                 <div className="flex items-center gap-3 flex-wrap min-w-0">
-                  <h1 className="text-2xl sm:text-3xl font-bold text-smoke leading-tight wrap-break-word min-w-0">
+                  <h1 className="text-2xl sm:text-3xl font-semibold text-fg leading-tight wrap-break-word min-w-0">
                     {t.name}
                   </h1>
 
@@ -343,7 +343,7 @@ export default function Page({ initialTimelapse }: Props) {
                     <div className="flex flex-col min-w-0 leading-tight gap-1">
                       <NextLink
                         href={`/user/@${t.owner.handle}`}
-                        className="font-bold text-white truncate hover:underline"
+                        className="font-semibold text-fg truncate hover:underline"
                       >
                         @{t.owner.displayName}
                       </NextLink>
@@ -353,7 +353,7 @@ export default function Page({ initialTimelapse }: Props) {
                         one of them anybody came here for, so it's the only one carrying any weight - and it's spelled out
                         ("2h 34m") rather than clocked, because it isn't a position in the video.
                       */}
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-secondary min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted min-w-0">
                         <TimeAgo date={t.createdAt} />
 
                         <Bullet />
@@ -361,7 +361,7 @@ export default function Page({ initialTimelapse }: Props) {
                         <span className="flex items-center gap-1.5">
                           <Icon glyph="stopwatch" size={16} className="shrink-0" />
 
-                          <b className="text-white">
+                          <b className="text-fg">
                             <Duration seconds={t.duration} format="long" />
                           </b>
 
@@ -381,7 +381,7 @@ export default function Page({ initialTimelapse }: Props) {
                                   className="truncate"
                                 />
                               ) : (
-                                <code className="font-mono text-smoke truncate">
+                                <code className="font-mono text-fg truncate">
                                   {t.private.hackatimeProject}
                                 </code>
                               ) }
@@ -431,7 +431,7 @@ export default function Page({ initialTimelapse }: Props) {
                 </div>
 
                 { t.description.trim().length > 0 && (
-                  <p className="text-smoke leading-relaxed wrap-break-word">
+                  <p className="text-fg leading-relaxed wrap-break-word">
                     {markdownToJsx(t.description)}
                   </p>
                 ) }
@@ -473,7 +473,7 @@ export default function Page({ initialTimelapse }: Props) {
 
           {/* Comments are the least of what anyone comes here for, so they go last, under a rule and nothing else. */}
           { timelapse && (
-            <div className="border-t border-black pt-5">
+            <div className="border-t border-line pt-5">
               <CommentSection
                 timelapseId={timelapse.id}
                 comments={localComments}
@@ -519,7 +519,7 @@ export default function Page({ initialTimelapse }: Props) {
             {isUpdating ? "Updating..." : "Update"}
           </Button>
 
-          <div className="flex flex-col gap-2 pt-4 border-t border-slate">
+          <div className="flex flex-col gap-2 pt-4 border-t border-line">
             <Button onClick={handleDeleteTimelapse} disabled={isDeleting} kind="destructive">
               <Icon glyph="delete" size={24} />
               {isDeleting ? "Deleting..." : "Delete Timelapse"}

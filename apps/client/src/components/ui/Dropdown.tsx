@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import clsx from "clsx";
 import Icon from "@hackclub/icons";
 
-import { phantomSans } from "@/fonts";
 import type { IconGlyph } from "@/common";
 import { useIsMounted } from "@/hooks/useIsMounted";
 
@@ -226,11 +225,11 @@ export function Dropdown<TKey extends string>({ value, onChange, options, disabl
           onClick={() => handleChange(x.value)}
           className={clsx(
             "transition-colors px-4 py-1 rounded flex items-center gap-2",
-            (x.disabled) && "text-secondary",
-            (!x.disabled) && "cursor-pointer hover:bg-darkless"
+            (x.disabled) && "text-muted",
+            (!x.disabled) && "cursor-pointer hover:bg-surface"
           )}
         >
-          { x.icon && <Icon glyph={x.icon} size={18} className="text-secondary" /> }
+          { x.icon && <Icon glyph={x.icon} size={18} className="text-muted" /> }
           <span className="flex-1">{x.label}</span>
         </div>
       ) : (
@@ -243,11 +242,11 @@ export function Dropdown<TKey extends string>({ value, onChange, options, disabl
           <div
             className="pl-4 py-1 flex items-center gap-2"
           >
-            { x.icon && <Icon glyph={x.icon} size={18} className="text-secondary" /> }
+            { x.icon && <Icon glyph={x.icon} size={18} className="text-muted" /> }
             <span>{x.label}</span>
           </div>
 
-          <div className="border-l border-solid border-placeholder flex flex-col ml-6">
+          <div className="border-l border-solid border-line-strong flex flex-col ml-6">
             { renderBranch(x.group, depth + 1) }
           </div>
         </div>
@@ -261,9 +260,9 @@ export function Dropdown<TKey extends string>({ value, onChange, options, disabl
         (allowUserCustom) ? (
           <div
             className={clsx(
-              "p-2 rounded-md bg-dark border border-transparent outline outline-slate px-4 transition-colors flex items-center justify-between gap-2",
-              (!disabled) && "text-smoke",
-              (disabled) && "bg-darkless text-secondary"
+              "p-2 rounded-md bg-canvas border border-transparent outline outline-line px-4 transition-colors flex items-center justify-between gap-2",
+              (!disabled) && "text-fg",
+              (disabled) && "bg-surface text-muted"
             )}
           >
             <input
@@ -277,13 +276,13 @@ export function Dropdown<TKey extends string>({ value, onChange, options, disabl
               onFocus={() => setIsOpen(true)}
               placeholder={placeholder || (typeof selected.label === "string" ? selected.label : selected.searchLabel) || "Type to search or create..."}
               disabled={disabled}
-              className="flex-1 bg-transparent outline-none placeholder-secondary"
+              className="flex-1 bg-transparent outline-none placeholder-faint"
             />
             
             <Icon
               glyph="down-caret"
               size={18}
-              className={clsx("text-secondary cursor-pointer", disabled && "cursor-not-allowed")}
+              className={clsx("text-muted cursor-pointer", disabled && "cursor-not-allowed")}
               onClick={handleClick}
             />
           </div>
@@ -291,14 +290,14 @@ export function Dropdown<TKey extends string>({ value, onChange, options, disabl
           <div
             role="button"
             className={clsx(
-              "p-2 rounded-md bg-dark border border-transparent outline outline-slate px-4 transition-colors flex items-center justify-between gap-2",
-              (!disabled) && "text-smoke cursor-pointer",
-              (disabled) && "bg-darkless text-secondary"
+              "p-2 rounded-md bg-canvas border border-transparent outline outline-line px-4 transition-colors flex items-center justify-between gap-2",
+              (!disabled) && "text-fg cursor-pointer",
+              (disabled) && "bg-surface text-muted"
             )}
             onClick={handleClick}
           >
             <span>{selected.label || value}</span>
-            <Icon glyph="down-caret" size={18} className="text-secondary" />
+            <Icon glyph="down-caret" size={18} className="text-muted" />
           </div>
         )
       }
@@ -318,8 +317,7 @@ export function Dropdown<TKey extends string>({ value, onChange, options, disabl
                   style={{ top: anchor?.y, left: anchor?.x, width: anchor?.width }}
                   role="listbox"
                   className={clsx(
-                    phantomSans.className,
-                    "transition-[translate,opacity] flex flex-col relative border border-slate bg-dark rounded-lg p-4 shadow-xl z-100 max-h-64 overflow-y-auto overscroll-contain",
+                    "transition-[translate,opacity] flex flex-col relative border border-line bg-panel rounded-xl p-4 shadow-xl z-100 max-h-64 overflow-y-auto overscroll-contain",
                     isEffectivelyOpen && "translate-y-12 opacity-100",
                     !isEffectivelyOpen && "translate-y-10 opacity-0 pointer-events-none"
                   )}
@@ -329,7 +327,7 @@ export function Dropdown<TKey extends string>({ value, onChange, options, disabl
                       <div
                         role="option"
                         onClick={handleCreateCustom}
-                        className="transition-colors px-4 py-1 rounded flex items-center gap-2 cursor-pointer hover:bg-darkless text-primary"
+                        className="transition-colors px-4 py-1 rounded flex items-center gap-2 cursor-pointer hover:bg-surface text-primary"
                       >
                         <Icon glyph="plus" size={18} />
                         <span>Create &ldquo;{inputValue.trim()}&rdquo;</span>

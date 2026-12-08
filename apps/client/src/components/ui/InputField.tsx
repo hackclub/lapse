@@ -12,7 +12,7 @@ export function InputField({ label, description, icon, children }: PropsWithChil
     <div className="flex flex-col w-full">
       <div className="flex items-center gap-2">
         {icon && <Icon glyph={icon} size={24} className="text-muted shrink-0" />}
-        <label className="font-bold wrap-break-word">{label}</label>
+        <label className="font-semibold wrap-break-word">{label}</label>
       </div>
       <div className="flex items-start gap-2">
         {icon && <div className="w-6 shrink-0" />}

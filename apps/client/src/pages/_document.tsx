@@ -15,7 +15,9 @@ export default function Document() {
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="theme-color" content="#17171d" />
+        <meta name="color-scheme" content="dark light" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#242424" />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa" />
 
         {/* Every page talks to the API, and most show Lookout's videos and thumbnails - open those connections early. */}
         <link rel="preconnect" href={API_ORIGIN} crossOrigin="use-credentials" />

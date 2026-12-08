@@ -37,10 +37,10 @@ export function CommentRenderer({ comment, onDelete }: {
     setIsHighlighting(true);
 
     element.scrollIntoView({ behavior: "smooth", block: "start" });
-    element.classList.add("bg-darkless");
+    element.classList.add("bg-surface");
 
     setTimeout(() => {
-      element.classList.remove("bg-darkless");
+      element.classList.remove("bg-surface");
       setIsHighlighting(false);
     }, 1000);
   }, [comment, mainRef]);
@@ -64,13 +64,13 @@ export function CommentRenderer({ comment, onDelete }: {
       <div className="flex gap-3">
         <ProfilePicture user={comment.author} size="xs" />
 
-        <div className="flex gap-2 text-secondary items-center">
+        <div className="flex gap-2 text-muted items-center">
           <NextLink href={`/user/@${comment.author.handle}`}><h2>@{comment.author.displayName}</h2></NextLink>
           <Bullet />
           <TimeAgo date={comment.createdAt} />
 
           <div
-            className="cursor-pointer transition-all opacity-0 group-hover:opacity-100 hover:scale-120 active:scale-95 hover:text-white"
+            className="cursor-pointer transition-all opacity-0 group-hover:opacity-100 hover:scale-120 active:scale-95 hover:text-fg"
             role="button"
             title="Copy a link to this comment"
             onClick={() => {

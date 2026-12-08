@@ -48,7 +48,7 @@ export function ErrorModal({ isOpen, setIsOpen, title = "Woops!", message, icon 
         <div className="flex flex-row items-center gap-3">
           <Icon glyph={icon} size={32} className="text-red shrink-0" />
           <div className="flex flex-col">
-            <h1 className="font-bold text-base">{title}</h1>
+            <h1 className="font-semibold text-base">{title}</h1>
             <p className="text-sm text-muted leading-relaxed">{message}</p>
           </div>
         </div>

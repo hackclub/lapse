@@ -27,7 +27,7 @@ export function LoadingModal({ isOpen, title = "Processing...", message, progres
               <span className="text-xs text-muted">{Math.round(progress)}%</span>
             ) }
 
-            <div className="w-full bg-darkless rounded-full h-2 overflow-hidden">
+            <div className="w-full bg-surface rounded-full h-2 overflow-hidden">
               { progress !== undefined ? (
                 <div
                   className="bg-red h-2 rounded-full transition-all duration-300"

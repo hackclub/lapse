@@ -74,21 +74,21 @@ export function StatusPage({ status, title, message }: PageStatus) {
     <RootLayout title={`${status} - Lapse`} description={title} showHeader>
       <div className="min-h-full flex flex-col items-center justify-center px-8 py-16 sm:px-16">
         <div className="flex flex-col items-center text-center gap-6 max-w-xl">
-          <span className="font-mono font-bold text-red text-7xl sm:text-8xl tracking-tighter leading-none">
+          <span className="font-mono font-semibold text-red text-7xl sm:text-8xl tracking-tighter leading-none">
             {status}
           </span>
 
           <div className="flex flex-col gap-3">
-            <h1 className="m-0 text-2xl sm:text-3xl font-bold wrap-break-word">{title}</h1>
+            <h1 className="m-0 text-2xl sm:text-3xl font-semibold wrap-break-word">{title}</h1>
             <p className="text-muted wrap-break-word">{message}</p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 text-smoke">
+          <div className="flex flex-wrap items-center justify-center gap-3 text-fg">
             <NextLink href="/" className={LINK_CLASS}>Go home</NextLink>
 
             {canGoBack && (
               <>
-                <span className="text-slate"><Bullet /></span>
+                <span className="text-faint"><Bullet /></span>
                 <button type="button" onClick={() => router.back()} className={LINK_CLASS}>
                   Go back
                 </button>

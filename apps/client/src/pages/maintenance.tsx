@@ -32,8 +32,8 @@ export default function MaintenancePage() {
         />
 
         <div className="flex flex-col gap-3 max-w-xl">
-          <h1 className="text-3xl font-bold tracking-tight">Lapse is down for scheduled maintenance</h1>
-          <p className="text-smoke text-lg text-pretty">
+          <h1 className="text-3xl font-semibold tracking-tight">Lapse is down for scheduled maintenance</h1>
+          <p className="text-fg text-lg text-pretty">
             {start && end && (
               <>
                 Lapse will be unavailable from <b>{dateTimeFormat.format(start)}</b> to <b>{(sameDay ? timeFormat : dateTimeZoneFormat).format(end)}</b>.{" "}

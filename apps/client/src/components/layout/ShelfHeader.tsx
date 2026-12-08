@@ -8,7 +8,7 @@ export function ShelfHeader({ title, description, icon }: {
       <img src={icon} alt="" className="block w-14 h-14" />
 
       <div className="flex flex-col">
-        <h1 className="font-bold text-3xl">{title}</h1>
+        <h1 className="font-semibold text-3xl">{title}</h1>
         <p className="text-lg sm:text-xl">{description}</p>
       </div>
     </div>

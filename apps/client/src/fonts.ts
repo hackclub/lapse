@@ -1,25 +1,12 @@
-import localFont from "next/font/local";
-import { JetBrains_Mono } from "next/font/google";
+import { Geist, JetBrains_Mono } from "next/font/google";
 
-export const phantomSans = localFont({
-  variable: "--font-phantom-sans",
-  src: [
-    {
-      path: "../public/fonts/PhantomSans-Regular.woff2",
-      weight: "400",
-      style: "normal"
-    },
-    {
-      path: "../public/fonts/PhantomSans-Italic.woff2",
-      weight: "400",
-      style: "italic"
-    },
-    {
-      path: "../public/fonts/PhantomSans-Bold.woff2",
-      weight: "700",
-      style: "normal"
-    }
-  ]
+/**
+ * Lookout's fallback face. The interface font is the platform's own (`--font-sans` in globals.css), as in Lookout's
+ * clients - Geist only fills in where there's no system UI font to ask for by name.
+ */
+export const geist = Geist({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"]
 });
 
 export const jetBrainsMono = JetBrains_Mono({

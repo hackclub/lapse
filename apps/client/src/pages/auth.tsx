@@ -202,7 +202,7 @@ export default function Auth() {
       <div className="flex w-full h-full items-center justify-center flex-col">
         <div className="text-center">
           {status === "loading" && !error && (
-            <p className="text-smoke">Redirecting to Hackatime for authentication...</p>
+            <p className="text-fg">Redirecting to Hackatime for authentication...</p>
           )}
           {errorMessage && <p className="text-red-500 mt-4">{errorMessage}</p>}
         </div>

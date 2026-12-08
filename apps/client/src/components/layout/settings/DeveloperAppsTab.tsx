@@ -47,19 +47,19 @@ function AppCard({ app, onEdit, onRotate, onDelete }: {
   const testUrl = buildAuthorizeTestUrl(app);
 
   return (
-    <div className="rounded-2xl border border-slate bg-darker p-5 flex flex-col gap-4">
+    <div className="rounded-xl border border-line bg-sunken p-5 flex flex-col gap-4">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           {app.iconUrl ? (
             <img src={app.iconUrl} alt="" className="w-10 h-10 rounded-lg shrink-0 object-cover" />
           ) : (
-            <div className="w-10 h-10 rounded-lg shrink-0 bg-darkless border border-slate flex items-center justify-center">
+            <div className="w-10 h-10 rounded-lg shrink-0 bg-surface border border-line flex items-center justify-center">
               <Icon glyph="code" size={24} className="text-muted" />
             </div>
           )}
 
           <div className="min-w-0">
-            <h3 className="font-bold text-lg truncate">{app.name}</h3>
+            <h3 className="font-semibold text-lg truncate">{app.name}</h3>
             {app.description && (
               <p className="text-muted text-sm truncate">{app.description}</p>
             )}
@@ -86,7 +86,7 @@ function AppCard({ app, onEdit, onRotate, onDelete }: {
         )}
       </div>
 
-      <div className="flex flex-wrap gap-2 pt-3 border-t border-slate">
+      <div className="flex flex-wrap gap-2 pt-3 border-t border-line">
         <Button kind="regular" onClick={onEdit} icon="edit" className="py-3!">
           Edit
         </Button>
@@ -347,16 +347,16 @@ export function DeveloperAppsTab({ isVisible }: { isVisible: boolean }) {
       {saveNotice && <div className="text-emerald-300">{saveNotice}</div>}
 
       {secretResult && (
-        <div className="rounded-2xl border border-red bg-darker p-4 flex flex-col gap-2">
+        <div className="rounded-xl border border-red bg-sunken p-4 flex flex-col gap-2">
           <p className="font-semibold text-red">Client secret &mdash; copy it now, it won&apos;t be shown again!</p>
           <div className="flex flex-col gap-1 text-sm">
             <div className="flex items-center gap-2">
               <span className="text-muted shrink-0">Client ID</span>
-              <code className="font-mono bg-darkless rounded px-2 py-0.5">{secretResult.clientId}</code>
+              <code className="font-mono bg-surface rounded px-2 py-0.5">{secretResult.clientId}</code>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-muted shrink-0">Secret</span>
-              <code className="font-mono bg-darkless rounded px-2 py-0.5 break-all">{secretResult.clientSecret}</code>
+              <code className="font-mono bg-surface rounded px-2 py-0.5 break-all">{secretResult.clientSecret}</code>
             </div>
           </div>
         </div>
@@ -433,7 +433,7 @@ export function DeveloperAppsTab({ isVisible }: { isVisible: boolean }) {
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
               <Icon glyph="private" size={24} className="text-muted shrink-0" />
-              <label className="font-bold">Scopes</label>
+              <label className="font-semibold">Scopes</label>
             </div>
             <div className="flex items-start gap-2">
               <div className="w-6 shrink-0" />

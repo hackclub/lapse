@@ -116,8 +116,8 @@ export function FilterBar({ fields, filters, onChange }: {
           aria-expanded={pickerOpen}
           aria-haspopup="listbox"
           className={clsx(
-            "admin-control flex h-10 cursor-pointer items-center gap-2 rounded-[12px] pl-3 pr-4 text-sm font-bold text-smoke outline-none",
-            "transition-[transform,color,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-white hover:brightness-125 active:scale-[0.97]",
+            "admin-control flex h-10 cursor-pointer items-center gap-2 rounded-xl pl-3 pr-4 text-sm font-semibold text-fg outline-none",
+            "transition-[transform,color,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-fg hover:brightness-125 active:scale-[0.97]",
             "focus-visible:ring-2 focus-visible:ring-red/50"
           )}
         >
@@ -175,7 +175,7 @@ export function FilterBar({ fields, filters, onChange }: {
             <button
               type="button"
               onClick={() => onChange([])}
-              className="h-10 cursor-pointer rounded-[12px] px-2 text-sm whitespace-nowrap text-muted transition-colors hover:text-white"
+              className="h-10 cursor-pointer rounded-xl px-2 text-sm whitespace-nowrap text-muted transition-colors hover:text-fg"
             >
               Clear
             </button>
@@ -259,7 +259,7 @@ function FieldPicker({ fields, reduceMotion, onPick, onClose }: {
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98, transition: { duration: 0.12 } }}
       transition={{ duration: 0.18, ease: ADMIN_EASE }}
-      className="admin-surface absolute top-full left-0 z-40 mt-2 w-64 origin-top-left overflow-hidden rounded-[14px]"
+      className="admin-surface absolute top-full left-0 z-40 mt-2 w-64 origin-top-left overflow-hidden rounded-xl"
     >
       <input
         ref={inputRef}
@@ -268,7 +268,7 @@ function FieldPicker({ fields, reduceMotion, onPick, onClose }: {
         onKeyDown={handleKeyDown}
         placeholder="Filter by…"
         aria-label="Field to filter by"
-        className="h-11 w-full border-b border-(--admin-line) bg-transparent px-3.5 text-sm text-white placeholder-muted outline-none"
+        className="h-11 w-full border-b border-(--admin-line) bg-transparent px-3.5 text-sm text-fg placeholder-faint outline-none"
       />
 
       <div role="listbox" className="max-h-72 overflow-y-auto p-1">
@@ -283,7 +283,7 @@ function FieldPicker({ fields, reduceMotion, onPick, onClose }: {
             onKeyDown={e => e.key === "Enter" && onPick(key)}
             className={clsx(
               "flex h-9 cursor-pointer items-center justify-between rounded-[10px] px-2.5 text-sm",
-              index === active ? "bg-white/7 text-white" : "text-smoke"
+              index === active ? "bg-tint/7 text-fg" : "text-fg"
             )}
           >
             <span className="truncate">{def.label}</span>
@@ -330,11 +330,11 @@ function FilterChip({ def, filter, autoFocus, onChange, onRemove }: {
     return () => clearTimeout(timer);
   }, [isPresent, draft, filter, def.kind, onChange]);
 
-  const selectClass = "h-full cursor-pointer appearance-none bg-transparent px-1.5 text-smoke outline-none transition-colors hover:text-white focus-visible:text-white";
+  const selectClass = "h-full cursor-pointer appearance-none bg-transparent px-1.5 text-fg outline-none transition-colors hover:text-fg focus-visible:text-fg";
 
   return (
-    <div className="admin-control flex h-10 w-max items-center rounded-[12px] pl-3 text-sm whitespace-nowrap">
-      <span className="pr-1 font-bold text-white">{def.label}</span>
+    <div className="admin-control flex h-10 w-max items-center rounded-xl pl-3 text-sm whitespace-nowrap">
+      <span className="pr-1 font-semibold text-fg">{def.label}</span>
 
       {operators.length > 1
         ? (
@@ -355,7 +355,7 @@ function FilterChip({ def, filter, autoFocus, onChange, onRemove }: {
             value={filter.value}
             onChange={e => onChange({ ...filter, value: e.target.value })}
             aria-label={`${def.label} value`}
-            className={clsx(selectClass, "font-bold")}
+            className={clsx(selectClass, "font-semibold")}
           >
             {(def.kind === "boolean" ? ["true", "false"] : def.enumValues ?? []).map(v => (
               <option key={v} value={v}>{def.kind === "boolean" ? (v === "true" ? "yes" : "no") : v}</option>
@@ -370,7 +370,7 @@ function FilterChip({ def, filter, autoFocus, onChange, onRemove }: {
               value={toDateInput(filter.value)}
               onChange={e => onChange({ ...filter, value: e.target.value ? String(Date.parse(e.target.value)) : "" })}
               aria-label={`${def.label} value`}
-              className="h-full bg-transparent px-1.5 font-bold text-white outline-none [color-scheme:dark]"
+              className="h-full bg-transparent px-1.5 font-semibold text-fg outline-none"
             />
           )
           : (
@@ -387,7 +387,7 @@ function FilterChip({ def, filter, autoFocus, onChange, onRemove }: {
               inputMode={def.kind === "number" ? "decimal" : undefined}
               placeholder="anything"
               aria-label={`${def.label} value`}
-              className="h-full min-w-6 max-w-64 bg-transparent px-1.5 font-bold text-white placeholder:font-normal placeholder:text-muted/70 outline-none [field-sizing:content]"
+              className="h-full min-w-6 max-w-64 bg-transparent px-1.5 font-semibold text-fg placeholder:font-normal placeholder:text-faint/70 outline-none [field-sizing:content]"
             />
           )}
 
@@ -396,7 +396,7 @@ function FilterChip({ def, filter, autoFocus, onChange, onRemove }: {
         onClick={onRemove}
         title={`Remove ${def.label} filter`}
         aria-label={`Remove ${def.label} filter`}
-        className="ml-0.5 flex h-full w-8 cursor-pointer items-center justify-center rounded-r-[12px] text-muted transition-colors hover:text-white"
+        className="ml-0.5 flex h-full w-8 cursor-pointer items-center justify-center rounded-r-xl text-muted transition-colors hover:text-fg"
       >
         <Icon glyph="view-close-small" size={20} aria-hidden />
       </button>

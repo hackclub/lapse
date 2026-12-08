@@ -39,15 +39,15 @@ function StepMarker({ index, label, state }: {
   return (
     <div className={clsx("flex items-center gap-2 shrink-0", state === "upcoming" && "text-muted")}>
       <span className={clsx(
-        "flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold shrink-0",
+        "flex items-center justify-center w-6 h-6 rounded-full text-xs font-semibold shrink-0",
         state === "current" && "bg-red text-white",
         state === "done" && "bg-green text-white",
-        state === "upcoming" && "bg-darkless text-muted"
+        state === "upcoming" && "bg-surface text-muted"
       )}>
         {state === "done" ? <Icon glyph="checkmark" size={16} /> : index}
       </span>
 
-      <span className="font-bold text-sm">{label}</span>
+      <span className="font-semibold text-sm">{label}</span>
     </div>
   );
 }
@@ -252,8 +252,8 @@ export default function Page() {
           <div className="flex flex-col items-center justify-center gap-4">
             <div className="w-8 h-8 border-3 border-red border-t-transparent rounded-full animate-spin" />
             <div className="flex flex-col items-center gap-1">
-              <p className="text-white text-xl font-bold">Compiling your timelapse video...</p>
-              <p className="text-secondary text-sm">This usually takes a minute or two.</p>
+              <p className="text-fg text-xl font-semibold">Compiling your timelapse video...</p>
+              <p className="text-muted text-sm">This usually takes a minute or two.</p>
             </div>
           </div>
         )}
@@ -263,8 +263,8 @@ export default function Page() {
             "flex flex-col items-start gap-6 sm:gap-8 w-full max-w-2xl",
             videoUrl && "md:max-w-5xl lg:max-w-7xl"
           )}>
-            <h1 className="flex items-center gap-3 m-0 text-xl sm:text-3xl font-bold wrap-break-word">
-              <Icon glyph="party" size={40} className="text-white shrink-0 w-8 h-8 sm:w-10 sm:h-10" />
+            <h1 className="flex items-center gap-3 m-0 text-xl sm:text-3xl font-semibold wrap-break-word">
+              <Icon glyph="party" size={40} className="text-fg shrink-0 w-8 h-8 sm:w-10 sm:h-10" />
               Your timelapse is complete!
             </h1>
 
@@ -276,7 +276,7 @@ export default function Page() {
                 <video
                   src={videoUrl}
                   controls
-                  className="w-full max-h-[50vh] object-contain md:w-5/12 md:shrink-0 md:sticky md:top-8 rounded-xl border border-slate"
+                  className="w-full max-h-[50vh] object-contain md:w-5/12 md:shrink-0 md:sticky md:top-8 rounded-xl border border-line"
                 />
               )}
 
@@ -284,7 +284,7 @@ export default function Page() {
                 {!skipHackatime && (
                   <div className="flex items-center gap-3">
                     <StepMarker index={1} label="Details" state={step === "details" ? "current" : "done"} />
-                    <div className="flex-1 h-px bg-slate" />
+                    <div className="flex-1 h-px bg-surface-hover" />
                     <StepMarker index={2} label="Hackatime" state={step === "hackatime" ? "current" : "upcoming"} />
                   </div>
                 )}
@@ -319,7 +319,7 @@ export default function Page() {
                     />
 
                     <div className="flex flex-col w-full">
-                      <label className="font-bold">Visibility</label>
+                      <label className="font-semibold">Visibility</label>
                       <p className="text-muted mb-2">Choose who can see your timelapse.</p>
                       <VisibilityPicker value={visibility} onChange={setVisibility} />
                     </div>
@@ -358,7 +358,7 @@ export default function Page() {
                     )}
                   >
                     <div className="flex flex-col w-full">
-                      <label className="font-bold">Sync with Hackatime</label>
+                      <label className="font-semibold">Sync with Hackatime</label>
                       <p className="text-muted">
                         Pick the project your timelapsed time should be added to, or leave it unpicked to publish
                         without syncing.

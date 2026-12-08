@@ -1,53 +1,115 @@
 @import "tailwindcss";
 
-* {
-    scrollbar-color: var(--color-placeholder) var(--color-darkless);
+/*
+ * Lapse's palette follows Lookout's (vendor/lookout/clients/react/src/ui/theme.ts): Adwaita's neutral greys in the
+ * dark theme, near-white in the light one, with text tiers and hairlines drawn as translucent ink so they sit right
+ * on any surface. The accent stays Hack Club red - that's Lapse's brand, and Lookout lets an embedder replace its own.
+ *
+ * The raw values live in `--ui-*` properties and the Tailwind colours read them through `@theme inline`, so a utility
+ * resolves `var(--ui-x)` where it is used. That lets any subtree switch theme with `data-theme` (the Lookout panel
+ * follows its host's chrome this way) instead of inheriting colours already resolved against `:root`.
+ */
+:root,
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    --ui-canvas: #242424;
+    --ui-panel: #1e1e1e;
+    --ui-surface: #363636;
+    --ui-surface-hover: #3e3e3e;
+    --ui-sunken: #1a1a1a;
+    --ui-line: rgb(255 255 255 / 0.12);
+    --ui-line-strong: rgb(255 255 255 / 0.22);
+    --ui-fg: #ffffff;
+    --ui-muted: rgb(255 255 255 / 0.7);
+    --ui-faint: rgb(255 255 255 / 0.5);
+    --ui-tint: #ffffff;
+    --ui-backdrop: rgb(0 0 0 / 0.55);
+    --ui-shadow: rgb(0 0 0 / 0.5);
+
+    --ui-green: #33d6a6;
+    --ui-yellow: #f1c40f;
+    --ui-orange: #ff8c37;
+    --ui-cyan: #5bc0de;
+    --ui-blue: #338eda;
+    --ui-purple: #a633d6;
+
+    --skullet-base: rgb(255 255 255 / 0.07);
+    --skullet-highlight: rgb(255 255 255 / 0.22);
 }
 
-:root {
-    --text: #ffffff;
-    --background: #17171d;
-    --elevated: #252429;
-    --sheet: #252429;
-    --sunken: #121217;
-    --border: #252429;
-    --placeholder: #3c4858;
-    --secondary: #8492a6;
-    --accent: #5bc0de;
+/* Hues used as text are darkened in the light theme; the originals don't reach 3:1 on white. */
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+        color-scheme: light;
+
+        --ui-canvas: #fafafa;
+        --ui-panel: #ffffff;
+        --ui-surface: #ffffff;
+        --ui-surface-hover: #ededed;
+        --ui-sunken: #f0f0f0;
+        --ui-line: rgb(0 0 0 / 0.12);
+        --ui-line-strong: rgb(0 0 0 / 0.22);
+        --ui-fg: rgb(0 0 0 / 0.85);
+        --ui-muted: rgb(0 0 0 / 0.65);
+        --ui-faint: rgb(0 0 0 / 0.45);
+        --ui-tint: #000000;
+        --ui-backdrop: rgb(0 0 0 / 0.35);
+        --ui-shadow: rgb(0 0 0 / 0.12);
+
+        --ui-green: #0e9f77;
+        --ui-yellow: #a87f00;
+        --ui-orange: #d9650b;
+        --ui-cyan: #1789a8;
+        --ui-blue: #2a74c9;
+        --ui-purple: #8f2bbd;
+
+        --skullet-base: rgb(0 0 0 / 0.06);
+        --skullet-highlight: rgb(255 255 255 / 0.6);
+    }
+}
+
+[data-theme="light"] {
+    color-scheme: light;
+
+    --ui-canvas: #fafafa;
+    --ui-panel: #ffffff;
+    --ui-surface: #ffffff;
+    --ui-surface-hover: #ededed;
+    --ui-sunken: #f0f0f0;
+    --ui-line: rgb(0 0 0 / 0.12);
+    --ui-line-strong: rgb(0 0 0 / 0.22);
+    --ui-fg: rgb(0 0 0 / 0.85);
+    --ui-muted: rgb(0 0 0 / 0.65);
+    --ui-faint: rgb(0 0 0 / 0.45);
+    --ui-tint: #000000;
+    --ui-backdrop: rgb(0 0 0 / 0.35);
+    --ui-shadow: rgb(0 0 0 / 0.12);
+
+    --ui-green: #0e9f77;
+    --ui-yellow: #a87f00;
+    --ui-orange: #d9650b;
+    --ui-cyan: #1789a8;
+    --ui-blue: #2a74c9;
+    --ui-purple: #8f2bbd;
+
+    --skullet-base: rgb(0 0 0 / 0.06);
+    --skullet-highlight: rgb(255 255 255 / 0.6);
 }
 
 @theme {
+    --font-sans: -apple-system, BlinkMacSystemFont, var(--font-geist), "Segoe UI", Roboto, sans-serif;
     --font-mono: "JetBrains Mono", "Fira Code", "Consolas", "Monaco", monospace;
-    --color-darker: #121217;
-    --color-dark: #17171d;
-    --color-darkless: #252429;
-    --color-black: #1f2d3d;
-    --color-steel: #273444;
-    --color-slate: #3c4858;
-    --color-muted: #8492a6;
-    --color-smoke: #e0e6ed;
-    --color-snow: #f9fafc;
+
+    --radius-xl: 10px;
+
+    --color-black: #000000;
     --color-white: #ffffff;
     --color-red: #ec3750;
-    --color-orange: #ff8c37;
-    --color-yellow: #f1c40f;
-    --color-green: #33d6a6;
-    --color-cyan: #5bc0de;
-    --color-blue: #338eda;
-    --color-purple: #a633d6;
+    --color-primary: #ec3750;
     --color-twitter: #1da1f2;
     --color-facebook: #3b5998;
     --color-instagram: #e1306c;
-    --color-text: var(--text);
-    --color-background: var(--background);
-    --color-elevated: var(--elevated);
-    --color-sheet: var(--sheet);
-    --color-sunken: var(--sunken);
-    --color-border: var(--border);
-    --color-placeholder: var(--placeholder);
-    --color-secondary: var(--secondary);
-    --color-primary: #ec3750;
-    --color-accent: var(--accent);
 
     --animate-blink: blink 2s infinite steps(1, end);
     @keyframes blink {
@@ -62,10 +124,36 @@
     }
 }
 
+@theme inline {
+    --color-canvas: var(--ui-canvas);
+    --color-panel: var(--ui-panel);
+    --color-surface: var(--ui-surface);
+    --color-surface-hover: var(--ui-surface-hover);
+    --color-sunken: var(--ui-sunken);
+    --color-line: var(--ui-line);
+    --color-line-strong: var(--ui-line-strong);
+    --color-fg: var(--ui-fg);
+    --color-muted: var(--ui-muted);
+    --color-faint: var(--ui-faint);
+    --color-tint: var(--ui-tint);
+    --color-backdrop: var(--ui-backdrop);
+
+    --color-green: var(--ui-green);
+    --color-yellow: var(--ui-yellow);
+    --color-orange: var(--ui-orange);
+    --color-cyan: var(--ui-cyan);
+    --color-blue: var(--ui-blue);
+    --color-purple: var(--ui-purple);
+}
+
+* {
+    scrollbar-color: var(--ui-line-strong) transparent;
+}
+
 body {
-    background: var(--background);
-    color: var(--text);
-    font-family: Arial, Helvetica, sans-serif;
+    background: var(--ui-canvas);
+    color: var(--ui-fg);
+    font-family: var(--font-sans);
 }
 
 html, body, #__next {
@@ -73,7 +161,7 @@ html, body, #__next {
     min-height: 100vh;
     margin: 0;
     display: flex;
-    background: var(--color-dark);
+    background: var(--ui-canvas);
     overscroll-behavior: none;
 }
 
@@ -122,9 +210,9 @@ body {
         align-items: center;
         gap: 8px;
         padding: 0 12px;
-        background: var(--color-dark);
-        color: var(--color-muted);
-        font: 12px system-ui, sans-serif;
+        background: var(--ui-canvas);
+        color: var(--ui-muted);
+        font: 12px var(--font-sans);
         user-select: none;
         app-region: drag;
         -webkit-app-region: drag;
@@ -145,7 +233,7 @@ body {
         position: sticky;
         top: 0;
         z-index: 15;
-        background: var(--color-dark);
+        background: var(--ui-canvas);
     }
 
     .titlebar-header {
@@ -165,67 +253,98 @@ body {
 .bg-grid-gradient {
     background:
         linear-gradient(-80deg, #00000000, color-mix(in srgb, var(--color-red) 25%, transparent)),
-        linear-gradient(to right, var(--color-darkless) 1px, transparent 1px) 0 0 / 40px 40px repeat,
-        linear-gradient(to bottom, var(--color-darkless) 1px, transparent 1px) 0 0 / 40px 40px repeat;
+        linear-gradient(to right, var(--ui-line) 1px, transparent 1px) 0 0 / 40px 40px repeat,
+        linear-gradient(to bottom, var(--ui-line) 1px, transparent 1px) 0 0 / 40px 40px repeat;
 }
 
 .bg-grid-gradient-up {
     background:
         linear-gradient(to top, color-mix(in srgb, var(--color-red) 25%, transparent), #00000000),
-        linear-gradient(to right, var(--color-darkless) 1px, transparent 1px) 0 0 / 40px 40px repeat,
-        linear-gradient(to bottom, var(--color-darkless) 1px, transparent 1px) 0 0 / 40px 40px repeat;
+        linear-gradient(to right, var(--ui-line) 1px, transparent 1px) 0 0 / 40px 40px repeat,
+        linear-gradient(to bottom, var(--ui-line) 1px, transparent 1px) 0 0 / 40px 40px repeat;
 }
 
 
 /* The admin dashboard: one panel surface, folder tabs cut from the same material, hairline borders as solid colours
-   so where two of them meet (the tab's sides, its feet, the panel's top edge) they join without a darker seam. */
+   so where two of them meet (the tab's sides, its feet, the panel's top edge) they join without a darker seam.
+   Depth on the dark theme comes from light, not shadow: a drop shadow barely registers against a dark page, so raised
+   things get a lit top edge (`--admin-lit`) and recessed things a darker fill. The light theme leans on shadow
+   instead, so its lit edges are transparent and its shadows (`--admin-shade`) much softer. */
+:root,
+[data-theme="dark"] {
+    --admin-panel: #2b2b2b;
+    --admin-line: #3a3a3a;
+    --admin-control: #333333;
+    --admin-sunken: #1f1f1f;
+    --admin-float: #2e2e2e;
+    --admin-thumb: #404040;
+    --admin-lit: rgb(255 255 255 / 0.06);
+    --admin-shade: rgb(0 0 0 / 0.35);
+    --admin-shade-deep: rgb(0 0 0 / 0.65);
+}
+
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+        --admin-panel: #ffffff;
+        --admin-line: #e2e2e2;
+        --admin-control: #ffffff;
+        --admin-sunken: #f2f2f2;
+        --admin-float: #ffffff;
+        --admin-thumb: #ffffff;
+        --admin-lit: transparent;
+        --admin-shade: rgb(0 0 0 / 0.08);
+        --admin-shade-deep: rgb(0 0 0 / 0.16);
+    }
+}
+
+[data-theme="light"] {
+    --admin-panel: #ffffff;
+    --admin-line: #e2e2e2;
+    --admin-control: #ffffff;
+    --admin-sunken: #f2f2f2;
+    --admin-float: #ffffff;
+    --admin-thumb: #ffffff;
+    --admin-lit: transparent;
+    --admin-shade: rgb(0 0 0 / 0.08);
+    --admin-shade-deep: rgb(0 0 0 / 0.16);
+}
+
 .admin-root,
 .admin-surface {
-    --admin-panel: #1d1c22;
-    --admin-line: #2f2e35;
-    --admin-control: #26252b;
-    /* Recessed into the panel: inputs and segmented tracks. */
-    --admin-sunken: #17161b;
-    /* Floating above everything: the record sheet, the palette, menus. */
-    --admin-float: #222127;
     --admin-ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/*
- * Depth on a dark UI comes from light, not shadow: a drop shadow barely registers against near-black, so raised
- * things get a lit top edge and a lighter fill, recessed things a darker fill with the shadow falling inside.
- */
 .admin-panel {
     background: var(--admin-panel);
     box-shadow:
         inset 0 0 0 1px var(--admin-line),
-        0 1px 2px rgb(0 0 0 / 0.35),
-        0 16px 40px -20px rgb(0 0 0 / 0.7);
+        0 1px 2px var(--admin-shade),
+        0 16px 40px -20px var(--admin-shade-deep);
 }
 
 /* Lit along its top lip and fading into the panel by the time it reaches the join, so the tab reads as the panel's
    material bending up rather than a separate piece laid on it. */
 .admin-folder-tab {
-    background: linear-gradient(to bottom, color-mix(in srgb, white 3.5%, var(--admin-panel)), var(--admin-panel) 80%);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 -6px 16px -8px rgb(0 0 0 / 0.5);
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--ui-tint) 3.5%, var(--admin-panel)), var(--admin-panel) 80%);
+    box-shadow: inset 0 1px 0 var(--admin-lit), 0 -6px 16px -8px var(--admin-shade);
     border: 1px solid var(--admin-line);
     border-bottom: 0;
-    border-radius: 12px 12px 0 0;
+    border-radius: 10px 10px 0 0;
 }
 
 .admin-control {
     background: var(--admin-control);
     box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.055),
+        inset 0 1px 0 var(--admin-lit),
         inset 0 0 0 1px var(--admin-line),
-        0 1px 2px rgb(0 0 0 / 0.3);
+        0 1px 2px var(--admin-shade);
 }
 
 .admin-field {
     background: var(--admin-sunken);
     box-shadow:
-        inset 0 1px 2px rgb(0 0 0 / 0.35),
-        inset 0 0 0 1px rgb(255 255 255 / 0.05);
+        inset 0 1px 2px var(--admin-shade),
+        inset 0 0 0 1px var(--ui-line);
     transition: box-shadow 150ms var(--admin-ease);
 }
 
@@ -233,18 +352,18 @@ body {
 .admin-field:focus-visible,
 .admin-field:has(:focus-visible) {
     box-shadow:
-        inset 0 1px 2px rgb(0 0 0 / 0.35),
-        inset 0 0 0 1px rgb(255 255 255 / 0.22),
-        0 0 0 3px rgb(255 255 255 / 0.06);
+        inset 0 1px 2px var(--admin-shade),
+        inset 0 0 0 1px var(--ui-line-strong),
+        0 0 0 3px color-mix(in srgb, var(--ui-tint) 6%, transparent);
 }
 
 /* The lifted piece inside a sunken track: the selected segment of a segmented control. */
 .admin-thumb {
-    background: #2c2b32;
+    background: var(--admin-thumb);
     box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.07),
-        0 0 0 1px rgb(0 0 0 / 0.25),
-        0 1px 3px rgb(0 0 0 / 0.35);
+        inset 0 1px 0 var(--admin-lit),
+        0 0 0 1px var(--ui-line),
+        0 1px 3px var(--admin-shade);
 }
 
 .admin-primary {
@@ -252,7 +371,7 @@ body {
     box-shadow:
         inset 0 1px 0 rgb(255 255 255 / 0.2),
         inset 0 -1px 0 rgb(0 0 0 / 0.12),
-        0 1px 2px rgb(0 0 0 / 0.35),
+        0 1px 2px var(--admin-shade),
         0 4px 12px -4px color-mix(in srgb, var(--color-red) 55%, transparent);
 }
 
@@ -268,23 +387,23 @@ body {
 
 .admin-root ::selection {
     background: color-mix(in srgb, var(--color-red) 40%, transparent);
-    color: var(--color-white);
+    color: var(--ui-fg);
 }
 
 .admin-root table {
     font-variant-numeric: tabular-nums;
 }
 
-/* Floating layers above the panel: the record sheet, the search palette and menus. The dark outer ring keeps
-   the edge crisp where a shadow alone would melt into the page. */
+/* Floating layers above the panel: the record sheet, the search palette and menus. The outer ring keeps the edge
+   crisp where a shadow alone would melt into the page. */
 .admin-surface {
     background: var(--admin-float);
     box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.06),
-        inset 0 0 0 1px rgb(255 255 255 / 0.06),
-        0 0 0 1px rgb(0 0 0 / 0.45),
-        0 4px 8px -2px rgb(0 0 0 / 0.3),
-        0 24px 56px -12px rgb(0 0 0 / 0.65);
+        inset 0 1px 0 var(--admin-lit),
+        inset 0 0 0 1px var(--admin-lit),
+        0 0 0 1px var(--ui-line),
+        0 4px 8px -2px var(--admin-shade),
+        0 24px 56px -12px var(--admin-shade-deep);
 }
 
 .admin-table :is(th, td):first-child { padding-left: 1rem; }
@@ -294,4 +413,3 @@ body {
     .admin-table :is(th, td):first-child { padding-left: 1.75rem; }
     .admin-table :is(th, td):last-child { padding-right: 1.75rem; }
 }
-

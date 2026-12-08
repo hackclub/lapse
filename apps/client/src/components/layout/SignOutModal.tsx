@@ -61,7 +61,7 @@ export function SignOutModal({ isOpen, setIsOpen }: {
 
         {
           hasUnfinishedRecordings && (
-            <div className="flex gap-3 p-4 rounded-lg border border-black bg-darkless">
+            <div className="flex gap-3 p-4 rounded-lg border border-line bg-surface">
               <Icon glyph="important" size={24} className="shrink-0" />
               <p className="text-sm">
                 You have a recording on this device that hasn&apos;t been published yet. It&apos;s saved to your

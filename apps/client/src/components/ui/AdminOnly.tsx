@@ -34,7 +34,7 @@ export function StatusBadge({ status, className }: {
   return (
     <span
       className={clsx(
-        "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider",
+        "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider",
         style.className,
         className
       )}
@@ -98,7 +98,7 @@ export function AdminOnly({ children, className }: PropsWithChildren<{
   className?: string
 }>) {
   return (
-    <div className={clsx("border-2 border-dashed border-orange bg-orange/10 rounded-lg sm:rounded-2xl", className)}>
+    <div className={clsx("border-2 border-dashed border-orange bg-orange/10 rounded-lg sm:rounded-xl", className)}>
       {children}
     </div>
   );

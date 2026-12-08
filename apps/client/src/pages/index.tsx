@@ -147,7 +147,7 @@ export default function Home({ initialLeaderboard, initialRecent }: Props) {
         "p-12 flex-col gap-12", // mobile
         "md:px-16", // tablet
         "lg:px-32 md:py-12 md:flex-row md:gap-0", // desktop
-        "flex justify-between items-center w-full bg-grid-gradient border-y border-black" // all
+        "flex justify-between items-center w-full bg-grid-gradient border-y border-line" // all
       )}>
         <div className={clsx(
           "flex flex-col min-w-full", // mobile
@@ -204,10 +204,10 @@ export default function Home({ initialLeaderboard, initialRecent }: Props) {
                 (topUserProjects ?? SAMPLE_TOP_PROJECTS).map(x => (
                   <div key={x.name} className="flex gap-2.5">
                     <span className="tracking-tight text-nowrap">{x.name}</span>
-                    <div className="w-full bg-darkless relative rounded-2xl overflow-hidden">
+                    <div className="w-full bg-surface relative rounded-xl overflow-hidden">
                       <div
                         style={{ width: `${x.percentage * 100}%` }}
-                        className="bg-red text-dark absolute text-right px-4"
+                        className="bg-red text-canvas absolute text-right px-4"
                       >
                         {x.time}
                       </div>
@@ -267,7 +267,7 @@ export default function Home({ initialLeaderboard, initialRecent }: Props) {
                         />
                       </NextLink>
 
-                      <div className="text-2xl sm:text-3xl font-bold">{x.displayName}</div>
+                      <div className="text-2xl sm:text-3xl font-semibold">{x.displayName}</div>
                       <div className="text-lg sm:text-xl text-center leading-6">{`${formatDuration(x.secondsThisWeek)} recorded`}<br/>this week</div>
                     </div>
                   ))
