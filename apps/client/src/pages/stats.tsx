@@ -102,7 +102,7 @@ function WeeklyChart({ weeks }: { weeks: GlobalStats["weekly"] }) {
               </span>
 
               <div
-                className="w-full rounded-t-md bg-red transition-all group-hover:brightness-110"
+                className="w-full rounded-t-md bg-accent transition-all group-hover:brightness-110"
                 style={{ height: `${x.seconds / max * 100}%`, minHeight: x.seconds > 0 ? "2px" : "0" }}
               />
             </div>

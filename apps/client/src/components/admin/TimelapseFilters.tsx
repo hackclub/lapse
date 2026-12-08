@@ -102,7 +102,7 @@ function ProjectDropdown({ options, selected, onChange }: {
                   type="checkbox"
                   checked={selected.includes(option)}
                   onChange={() => toggle(option)}
-                  className="accent-red"
+                  className="accent-accent"
                 />
 
                 <span className={clsx("truncate", option === NO_PROJECT ? "italic text-muted" : "font-mono text-fg")}>

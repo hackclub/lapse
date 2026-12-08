@@ -24,7 +24,7 @@ export function Checkbox({ label, description, checked, onChange, disabled, mono
         <div
           className={`shrink-0 w-5 h-5 rounded border transition-colors flex items-center justify-center ${
             checked
-              ? "bg-red border-red"
+              ? "bg-accent border-accent"
               : "bg-canvas border-line"
           }`}
         >

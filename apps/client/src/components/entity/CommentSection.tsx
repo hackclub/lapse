@@ -42,7 +42,7 @@ export function CommentSection({ comments, setComments, timelapseId }: {
                 ref={textareaRef}
                 className={clsx(
                   "overflow-y-hidden rounded-xl border border-line text-fg placeholder:text-faint px-4 py-2.5 resize-none w-full outline-none",
-                  "transition-colors hover:border-line focus:border-red"
+                  "transition-colors hover:border-line focus:border-accent"
                 )}
                 value={commentComposerText}
                 onChange={ev => setCommentComposerText(ev.target.value)}

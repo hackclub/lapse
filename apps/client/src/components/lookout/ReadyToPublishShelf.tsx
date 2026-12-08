@@ -66,7 +66,7 @@ function ReadyCard({ draft, index }: {
         )}
 
         {!draft.failed && (
-          <div className="absolute bottom-1 right-1 sm:bottom-2 sm:right-2 bg-red text-white text-xs sm:text-sm px-1.5 sm:px-2 py-0.5 rounded font-semibold transition-transform group-hover:scale-105">
+          <div className="absolute bottom-1 right-1 sm:bottom-2 sm:right-2 bg-accent text-white text-xs sm:text-sm px-1.5 sm:px-2 py-0.5 rounded font-semibold transition-transform group-hover:scale-105">
             Publish
           </div>
         )}
@@ -140,7 +140,7 @@ function PausedCard({ draft, index }: {
           <button
             onClick={finish}
             disabled={finishing}
-            className="flex-1 bg-red hover:bg-red/90 text-white font-semibold py-2 px-3 rounded-lg transition-colors cursor-pointer text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 bg-accent hover:bg-accent-hover text-white font-semibold py-2 px-3 rounded-lg transition-colors cursor-pointer text-sm disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {finishing ? "Finishing..." : "Finish & publish"}
           </button>

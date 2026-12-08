@@ -214,7 +214,7 @@ function AuditEntry({ entry }: { entry: AdminAuditLogEntry }) {
     <li className="flex gap-3.5 py-4">
       <span className={clsx(
         "flex size-8 shrink-0 items-center justify-center rounded-full",
-        permission ? "bg-red/15 text-red" : "bg-white/[0.05] text-muted"
+        permission ? "bg-red/15 text-red" : "bg-tint/[0.05] text-muted"
       )}>
         <Icon glyph={permission ? "private-outline" : ENTITY_ICONS[entry.entity]} size={18} aria-hidden />
       </span>

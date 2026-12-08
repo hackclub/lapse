@@ -48,7 +48,7 @@ export function SettingsView({ isOpen, setIsOpen }: {
                 className={clsx(
                   "flex items-center gap-3 px-4 py-2.5 text-base rounded-lg cursor-pointer transition-colors text-left",
                   activeTab === tab.id
-                    ? "bg-red text-white"
+                    ? "bg-accent text-white"
                     : "text-muted hover:text-fg hover:bg-surface"
                 )}
               >

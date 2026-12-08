@@ -386,7 +386,7 @@ export function TimelapsePlayer({ src, poster, realDuration = 0, keyboardShortcu
             aria-label={hasEnded ? "Replay" : "Play"}
             onClick={togglePlay}
             className={clsx(
-              "flex items-center justify-center w-20 h-20 rounded-full bg-red text-white shadow-elevated pointer-events-auto",
+              "flex items-center justify-center w-20 h-20 rounded-full bg-accent text-white shadow-elevated pointer-events-auto",
               "cursor-pointer transition-transform hover:scale-110 active:scale-95"
             )}
           >
@@ -554,13 +554,13 @@ function Scrubber({ duration, currentTime, bufferedEnd, realDuration, disabled, 
         />
 
         <div
-          className="absolute inset-y-0 left-0 rounded-full bg-red"
+          className="absolute inset-y-0 left-0 rounded-full bg-accent"
           style={{ width: `${playedRatio * 100}%` }}
         />
 
         <div
           className={clsx(
-            "absolute top-1/2 w-4 h-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-red shadow-card",
+            "absolute top-1/2 w-4 h-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-card",
             "transition-transform duration-150",
             expanded ? "scale-100" : "scale-0"
           )}

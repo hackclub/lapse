@@ -184,13 +184,13 @@ export function LegacyRecoveryView() {
                       onKeyDown={(e) => e.key === "Enter" && toggle(item.id)}
                       className={clsx(
                         "relative flex flex-col items-center gap-3 p-4 w-full rounded-lg border overflow-hidden cursor-pointer transition-colors",
-                        isSelected ? "border-red bg-red/10" : "border-line hover:bg-surface",
+                        isSelected ? "border-accent bg-accent/10" : "border-line hover:bg-surface",
                         busy !== null && "opacity-50 pointer-events-none"
                       )}
                     >
                       <div className={clsx(
                         "absolute top-2 right-2 z-10 w-6 h-6 rounded-full border flex items-center justify-center",
-                        isSelected ? "bg-red border-red" : "bg-canvas/80 border-line"
+                        isSelected ? "bg-accent border-accent" : "bg-canvas/80 border-line"
                       )}>
                         {isSelected && <Icon glyph="checkmark" size={20} className="text-white" />}
                       </div>
@@ -214,7 +214,7 @@ export function LegacyRecoveryView() {
                 <button
                   onClick={handleKeep}
                   disabled={selectionCount === 0}
-                  className="flex-1 bg-red hover:bg-red/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2 px-4 rounded-lg transition-colors cursor-pointer text-sm"
+                  className="flex-1 bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2 px-4 rounded-lg transition-colors cursor-pointer text-sm"
                 >
                   Publish{selectionCount > 0 ? ` (${selectionCount})` : ""}
                 </button>

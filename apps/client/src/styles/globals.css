@@ -3,7 +3,8 @@
 /*
  * Lapse's palette follows Lookout's (vendor/lookout/clients/react/src/ui/theme.ts): Adwaita's neutral greys in the
  * dark theme, near-white in the light one, with text tiers and hairlines drawn as translucent ink so they sit right
- * on any surface. The accent stays Hack Club red - that's Lapse's brand, and Lookout lets an embedder replace its own.
+ * on any surface. The accent and status hues are Lookout's too: blue for anything primary or selected, red only for
+ * errors, destructive actions and recording.
  *
  * The raw values live in `--ui-*` properties and the Tailwind colours read them through `@theme inline`, so a utility
  * resolves `var(--ui-x)` where it is used. That lets any subtree switch theme with `data-theme` (the Lookout panel
@@ -27,18 +28,20 @@
     --ui-backdrop: rgb(0 0 0 / 0.55);
     --ui-shadow: rgb(0 0 0 / 0.5);
 
-    --ui-green: #33d6a6;
-    --ui-yellow: #f1c40f;
-    --ui-orange: #ff8c37;
-    --ui-cyan: #5bc0de;
-    --ui-blue: #338eda;
-    --ui-purple: #a633d6;
+    --ui-accent: #3b82f6;
+    --ui-red: #ef4444;
+    --ui-green: #22c55e;
+    --ui-yellow: #f59e0b;
+    --ui-orange: #f97316;
+    --ui-cyan: #06b6d4;
+    --ui-blue: #3b82f6;
+    --ui-purple: #a855f7;
 
     --skullet-base: rgb(255 255 255 / 0.07);
     --skullet-highlight: rgb(255 255 255 / 0.22);
 }
 
-/* Hues used as text are darkened in the light theme; the originals don't reach 3:1 on white. */
+/* Lookout's status hues, a shade darker in the light theme where they're also used as text on white. */
 @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) {
         color-scheme: light;
@@ -57,12 +60,14 @@
         --ui-backdrop: rgb(0 0 0 / 0.35);
         --ui-shadow: rgb(0 0 0 / 0.12);
 
-        --ui-green: #0e9f77;
-        --ui-yellow: #a87f00;
-        --ui-orange: #d9650b;
-        --ui-cyan: #1789a8;
-        --ui-blue: #2a74c9;
-        --ui-purple: #8f2bbd;
+        --ui-accent: #3b82f6;
+        --ui-red: #dc2626;
+        --ui-green: #16a34a;
+        --ui-yellow: #d97706;
+        --ui-orange: #ea580c;
+        --ui-cyan: #0891b2;
+        --ui-blue: #2563eb;
+        --ui-purple: #9333ea;
 
         --skullet-base: rgb(0 0 0 / 0.06);
         --skullet-highlight: rgb(255 255 255 / 0.6);
@@ -86,12 +91,14 @@
     --ui-backdrop: rgb(0 0 0 / 0.35);
     --ui-shadow: rgb(0 0 0 / 0.12);
 
-    --ui-green: #0e9f77;
-    --ui-yellow: #a87f00;
-    --ui-orange: #d9650b;
-    --ui-cyan: #1789a8;
-    --ui-blue: #2a74c9;
-    --ui-purple: #8f2bbd;
+    --ui-accent: #3b82f6;
+    --ui-red: #dc2626;
+    --ui-green: #16a34a;
+    --ui-yellow: #d97706;
+    --ui-orange: #ea580c;
+    --ui-cyan: #0891b2;
+    --ui-blue: #2563eb;
+    --ui-purple: #9333ea;
 
     --skullet-base: rgb(0 0 0 / 0.06);
     --skullet-highlight: rgb(255 255 255 / 0.6);
@@ -105,8 +112,6 @@
 
     --color-black: #000000;
     --color-white: #ffffff;
-    --color-red: #ec3750;
-    --color-primary: #ec3750;
     --color-twitter: #1da1f2;
     --color-facebook: #3b5998;
     --color-instagram: #e1306c;
@@ -119,8 +124,8 @@
 
     --animate-capture-pulse: capture-pulse 0.6s ease-out;
     @keyframes capture-pulse {
-        0% { outline: 2px solid rgba(236, 55, 80, 0.8); outline-offset: 0px; }
-        100% { outline: 2px solid rgba(236, 55, 80, 0); outline-offset: 10px; }
+        0% { outline: 2px solid color-mix(in srgb, var(--ui-accent) 80%, transparent); outline-offset: 0px; }
+        100% { outline: 2px solid transparent; outline-offset: 10px; }
     }
 }
 
@@ -137,6 +142,10 @@
     --color-faint: var(--ui-faint);
     --color-tint: var(--ui-tint);
     --color-backdrop: var(--ui-backdrop);
+
+    --color-accent: var(--ui-accent);
+    --color-accent-hover: color-mix(in oklab, var(--ui-accent) 88%, black);
+    --color-red: var(--ui-red);
 
     --color-green: var(--ui-green);
     --color-yellow: var(--ui-yellow);
@@ -252,14 +261,14 @@ body {
 
 .bg-grid-gradient {
     background:
-        linear-gradient(-80deg, #00000000, color-mix(in srgb, var(--color-red) 25%, transparent)),
+        linear-gradient(-80deg, #00000000, color-mix(in srgb, var(--ui-accent) 25%, transparent)),
         linear-gradient(to right, var(--ui-line) 1px, transparent 1px) 0 0 / 40px 40px repeat,
         linear-gradient(to bottom, var(--ui-line) 1px, transparent 1px) 0 0 / 40px 40px repeat;
 }
 
 .bg-grid-gradient-up {
     background:
-        linear-gradient(to top, color-mix(in srgb, var(--color-red) 25%, transparent), #00000000),
+        linear-gradient(to top, color-mix(in srgb, var(--ui-accent) 25%, transparent), #00000000),
         linear-gradient(to right, var(--ui-line) 1px, transparent 1px) 0 0 / 40px 40px repeat,
         linear-gradient(to bottom, var(--ui-line) 1px, transparent 1px) 0 0 / 40px 40px repeat;
 }
@@ -367,12 +376,21 @@ body {
 }
 
 .admin-primary {
-    background: var(--color-red);
+    background: var(--ui-accent);
     box-shadow:
         inset 0 1px 0 rgb(255 255 255 / 0.2),
         inset 0 -1px 0 rgb(0 0 0 / 0.12),
         0 1px 2px var(--admin-shade),
-        0 4px 12px -4px color-mix(in srgb, var(--color-red) 55%, transparent);
+        0 4px 12px -4px color-mix(in srgb, var(--ui-accent) 55%, transparent);
+}
+
+.admin-danger {
+    background: var(--ui-red);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.2),
+        inset 0 -1px 0 rgb(0 0 0 / 0.12),
+        0 1px 2px var(--admin-shade),
+        0 4px 12px -4px color-mix(in srgb, var(--ui-red) 55%, transparent);
 }
 
 .admin-tabs {
@@ -386,7 +404,7 @@ body {
 }
 
 .admin-root ::selection {
-    background: color-mix(in srgb, var(--color-red) 40%, transparent);
+    background: color-mix(in srgb, var(--ui-accent) 40%, transparent);
     color: var(--ui-fg);
 }
 

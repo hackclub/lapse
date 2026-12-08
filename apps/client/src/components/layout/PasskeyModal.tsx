@@ -170,7 +170,7 @@ export function PasskeyModal({ isOpen, setIsOpen, description, targetDeviceId, c
           <textarea
             value={wordInput}
             onChange={(e) => setWordInput(e.target.value.toLowerCase())}
-            className="bg-surface outline-red focus:outline-2 transition-all rounded-md p-3 px-4 w-full font-mono text-sm resize-none h-24"
+            className="bg-surface outline-accent focus:outline-2 transition-all rounded-md p-3 px-4 w-full font-mono text-sm resize-none h-24"
             placeholder="word1 word2 word3 ..."
           />
 

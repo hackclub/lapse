@@ -120,7 +120,7 @@ export function AdminTabs<T extends string>({ tabs, active, onChange }: {
             className={clsx(
               "group relative mb-1.5 flex h-7 shrink-0 cursor-pointer items-center gap-2 rounded-lg pr-3.5 pl-3 text-sm font-semibold outline-none 2xl:pr-4 2xl:pl-3.5",
               "transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]",
-              "focus-visible:ring-2 focus-visible:ring-red/50",
+              "focus-visible:ring-2 focus-visible:ring-accent/50",
               selected
                 ? "bg-transparent text-fg"
                 : "bg-transparent text-muted hover:bg-tint/[0.055] hover:text-fg"

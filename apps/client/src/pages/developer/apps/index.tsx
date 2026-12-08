@@ -292,7 +292,7 @@ export default function DeveloperApps() {
         {saveNotice && <div className="text-emerald-300">{saveNotice}</div>}
 
         {secretResult && (
-          <div className="rounded-xl border border-red bg-canvas p-6 text-red-200">
+          <div className="rounded-xl border border-red bg-canvas p-6 text-red">
             <p className="font-semibold text-lg">This is your client secret for your new app - it won't be shown again!</p>
             <p>
               Client ID:{" "}

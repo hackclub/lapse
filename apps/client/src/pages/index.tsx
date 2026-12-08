@@ -207,7 +207,7 @@ export default function Home({ initialLeaderboard, initialRecent }: Props) {
                     <div className="w-full bg-surface relative rounded-xl overflow-hidden">
                       <div
                         style={{ width: `${x.percentage * 100}%` }}
-                        className="bg-red text-canvas absolute text-right px-4"
+                        className="bg-accent text-white absolute text-right px-4"
                       >
                         {x.time}
                       </div>

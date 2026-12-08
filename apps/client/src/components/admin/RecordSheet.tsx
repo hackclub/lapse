@@ -574,7 +574,7 @@ function ConfirmPanel({ risks, isSaving, onBack, onConfirm }: {
           disabled={!unlocked || isSaving}
           className={clsx(
             "h-9 cursor-pointer rounded-xl px-4 text-sm font-semibold transition-[filter,transform,opacity,background-color] duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40",
-            lead.tone === "danger" ? "admin-primary text-white hover:brightness-110" : "bg-white/10 text-white hover:bg-white/15"
+            lead.tone === "danger" ? "admin-danger text-white hover:brightness-110" : "bg-tint/10 text-fg hover:bg-tint/15"
           )}
         >
           {isSaving ? "Saving…" : lead.confirmLabel}
@@ -646,7 +646,7 @@ function EditableField({ name, def, value, dirty, locked, onChange }: {
     <div className="flex flex-col gap-1.5">
       <label htmlFor={inputId} className="flex items-center gap-1.5 text-xs font-semibold text-muted">
         {def.label}
-        {dirty && <span className="size-1.5 rounded-full bg-red" aria-label="changed" />}
+        {dirty && <span className="size-1.5 rounded-full bg-accent" aria-label="changed" />}
       </label>
 
       {def.kind === "enum" && def.enumValues

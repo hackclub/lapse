@@ -23,7 +23,7 @@ function VisibilityOption({ icon, title, description, selected, onClick, positio
         // cost twice the height for the same two choices.
         compact ? "w-1/2 gap-2.5 p-2.5" : "w-full sm:w-1/2 gap-4 p-4",
         position === "first" && !selected && (compact ? "border-r border-line" : "border-b sm:border-b-0 sm:border-r border-line"),
-        selected ? "bg-red text-white" : "hover:bg-surface"
+        selected ? "bg-accent text-white" : "hover:bg-surface"
       )}
     >
       <Icon glyph={icon} size={compact ? 26 : 48} className="shrink-0" />

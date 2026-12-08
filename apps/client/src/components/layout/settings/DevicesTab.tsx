@@ -145,7 +145,7 @@ export function DevicesTab({ isVisible }: { isVisible: boolean }) {
           ) : (
             <div className="flex flex-col gap-4">
               {lookoutDevices.map(device => (
-                <div key={device.id} className="flex items-center justify-between p-3 border-l-8 border-primary rounded-md">
+                <div key={device.id} className="flex items-center justify-between p-3 border-l-8 border-accent rounded-md">
                   <div className="flex flex-col min-w-0">
                     <span className="font-medium truncate">{device.label}</span>
                     <span className="text-sm text-muted">
@@ -195,7 +195,7 @@ export function DevicesTab({ isVisible }: { isVisible: boolean }) {
         ) : (
           <div className="flex flex-col gap-4">
             {devices.map(device => (
-              <div key={device.id} className="flex items-center justify-between p-3 border-l-8 border-primary rounded-md">
+              <div key={device.id} className="flex items-center justify-between p-3 border-l-8 border-accent rounded-md">
                 <div className="flex flex-col">
                   <span className="font-medium">{device.name}</span>
                   <span className="text-sm text-muted">{device.id}</span>
