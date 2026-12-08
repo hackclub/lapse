@@ -20,7 +20,7 @@ export function LegacyRecoveryBanner() {
   return (
     <NextLink
       href={RECOVER_ROUTE}
-      className="block w-full bg-yellow text-black font-bold text-center px-6 py-2 transition-[filter] hover:brightness-95"
+      className="block w-full bg-yellow text-black font-semibold text-center px-6 py-2 transition-[filter] hover:brightness-95"
     >
       You have {count} unmigrated timelapse{count === 1 ? "" : "s"}. Click here to publish or discard them.
     </NextLink>

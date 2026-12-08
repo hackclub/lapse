@@ -43,7 +43,7 @@ export function CopyField({ value, label, className }: {
         value={value}
         onFocus={e => e.currentTarget.select()}
         aria-label={label}
-        className="flex-1 min-w-0 h-10 bg-darkless border border-slate rounded-lg px-3 text-xs font-mono text-secondary"
+        className="flex-1 min-w-0 h-10 bg-surface border border-line rounded-lg px-3 text-xs font-mono text-muted"
       />
 
       <button
@@ -52,8 +52,8 @@ export function CopyField({ value, label, className }: {
         title={copied ? "Copied!" : "Copy"}
         aria-label={copied ? "Copied" : `Copy ${label.toLowerCase()}`}
         className={clsx(
-          "relative shrink-0 w-10 h-10 rounded-lg border border-slate bg-dark cursor-pointer",
-          "transition-[background-color,transform] duration-150 hover:bg-darkless active:scale-95"
+          "relative shrink-0 w-10 h-10 rounded-lg border border-line bg-canvas cursor-pointer",
+          "transition-[background-color,transform] duration-150 hover:bg-surface active:scale-95"
         )}
       >
         {/*
@@ -65,7 +65,7 @@ export function CopyField({ value, label, className }: {
         <span
           aria-hidden
           className={clsx(
-            "absolute inset-0 flex items-center justify-center text-white",
+            "absolute inset-0 flex items-center justify-center text-fg",
             "transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
             copied ? "scale-50 opacity-0 blur-[2px]" : "scale-100 opacity-100 blur-0"
           )}
@@ -76,7 +76,7 @@ export function CopyField({ value, label, className }: {
         <span
           aria-hidden
           className={clsx(
-            "absolute inset-0 flex items-center justify-center text-white",
+            "absolute inset-0 flex items-center justify-center text-fg",
             "transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
             copied ? "scale-100 opacity-100 blur-0" : "scale-50 opacity-0 blur-[2px]"
           )}

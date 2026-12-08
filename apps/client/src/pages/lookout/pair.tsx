@@ -71,7 +71,7 @@ export default function Page() {
             <RootLayout title="Device linked">
                 <div className="flex flex-col items-center gap-4 py-12 text-center max-w-md mx-auto">
                     <Icon glyph="checkmark" size={48} className="text-green" />
-                    <h1 className="text-2xl font-bold">Linked!</h1>
+                    <h1 className="text-2xl font-semibold">Linked!</h1>
                     <p className="text-muted">
                         {device} can now start timelapses as you. You can close this tab - and if the app didn&apos;t come
                         back to the front, switch to it yourself.
@@ -101,7 +101,7 @@ export default function Page() {
             <Skeleton loading={!router.isReady || auth.isLoading} label="Loading">
                 <div className="flex flex-col gap-6 max-w-md mx-auto py-12">
                     <div className="flex flex-col gap-2">
-                        <h1 className="text-2xl font-bold">Link {device}?</h1>
+                        <h1 className="text-2xl font-semibold">Link {device}?</h1>
                         <p className="text-muted">
                             After linking, the {device} app will be able to start timelapses on your account directly.
                             Only continue if you just asked to link it from the app on your own computer.

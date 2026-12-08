@@ -33,9 +33,9 @@ function StatCard({ label, value, detail }: {
   detail?: ReactNode
 }) {
   return (
-    <div className="rounded-2xl border border-slate bg-dark px-6 py-5 flex flex-col gap-1">
+    <div className="rounded-xl border border-line bg-canvas px-6 py-5 flex flex-col gap-1">
       <span className="text-muted">{label}</span>
-      <span className="text-4xl font-bold tracking-tight">{value}</span>
+      <span className="text-4xl font-semibold tracking-tight">{value}</span>
       { detail && <span className="text-muted text-sm">{detail}</span> }
     </div>
   );
@@ -48,10 +48,10 @@ function SplitBar({ title, segments }: {
   const total = segments.reduce((acc, x) => acc + x.value, 0);
 
   return (
-    <div className="rounded-2xl border border-slate bg-dark px-6 py-5 flex flex-col gap-4">
-      <h2 className="font-bold text-xl">{title}</h2>
+    <div className="rounded-xl border border-line bg-canvas px-6 py-5 flex flex-col gap-4">
+      <h2 className="font-semibold text-xl">{title}</h2>
 
-      <div className="flex w-full h-4 rounded-full overflow-hidden bg-darkless">
+      <div className="flex w-full h-4 rounded-full overflow-hidden bg-surface">
         {
           segments.map(x => (
             <div
@@ -69,7 +69,7 @@ function SplitBar({ title, segments }: {
             <div key={x.label} className="flex items-center gap-2">
               <span className={clsx("inline-block w-3 h-3 rounded-full", x.className)} />
               <span>{x.label}</span>
-              <span className="font-bold">{numberFormat.format(x.value)}</span>
+              <span className="font-semibold">{numberFormat.format(x.value)}</span>
               <span className="text-muted">({percent(x.value, total)}%)</span>
             </div>
           ))
@@ -83,9 +83,9 @@ function WeeklyChart({ weeks }: { weeks: GlobalStats["weekly"] }) {
   const max = Math.max(...weeks.map(x => x.seconds), 1);
 
   return (
-    <div className="rounded-2xl border border-slate bg-dark px-6 py-5 flex flex-col gap-4">
+    <div className="rounded-xl border border-line bg-canvas px-6 py-5 flex flex-col gap-4">
       <div className="flex flex-col">
-        <h2 className="font-bold text-xl">Hours recorded per week</h2>
+        <h2 className="font-semibold text-xl">Hours recorded per week</h2>
         <span className="text-muted">Published timelapses over the last {weeks.length} weeks</span>
       </div>
 
@@ -150,7 +150,7 @@ export default function Stats({ initialStats }: Props) {
         "p-12 flex-col gap-8",
         "md:px-16 md:flex-row md:items-center",
         "lg:px-32",
-        "flex w-full bg-grid-gradient border-y border-black"
+        "flex w-full bg-grid-gradient border-y border-line"
       )}>
         <NextImage
           src="/images/orpheus-cool.png" alt=""
@@ -159,7 +159,7 @@ export default function Stats({ initialStats }: Props) {
         />
 
         <div className="flex flex-col gap-2">
-          <h1 className="text-4xl font-bold tracking-tight">Lapse in numbers</h1>
+          <h1 className="text-4xl font-semibold tracking-tight">Lapse in numbers</h1>
           <Skeleton id="stats-summary" data={stats} sample={SAMPLE_STATS} label="Counting up every timelapse recorded with Lapse">
             {x => (
               <p className="text-xl text-pretty">
@@ -228,7 +228,7 @@ export default function Stats({ initialStats }: Props) {
                       title="Public vs. unlisted"
                       segments={[
                         { label: "Public", value: x.timelapses.public, className: "bg-green" },
-                        { label: "Unlisted", value: x.timelapses.unlisted, className: "bg-muted" }
+                        { label: "Unlisted", value: x.timelapses.unlisted, className: "bg-faint" }
                       ]}
                     />
 

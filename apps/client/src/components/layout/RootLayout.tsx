@@ -6,7 +6,7 @@ import { Header } from "@/components/layout/Header";
 import { HackatimeRelinkBanner } from "@/components/layout/HackatimeRelinkBanner";
 import { HackatimeRelinkModal } from "@/components/layout/HackatimeRelinkModal";
 import { LegacyRecoveryBanner } from "@/components/legacy/LegacyRecoveryBanner";
-import { jetBrainsMono, phantomSans } from "@/fonts";
+import { jetBrainsMono } from "@/fonts";
 
 export default function RootLayout({ children, title = "Lapse", description = "Track time with timelapses", image, video, showHeader = false }: PropsWithChildren<{
   title?: string;
@@ -37,8 +37,7 @@ export default function RootLayout({ children, title = "Lapse", description = "T
 
       <div className={clsx(
         "flex flex-col w-full h-full sm:gap-2.5",
-        jetBrainsMono.variable,
-        phantomSans.className
+        jetBrainsMono.variable
       )}>
         <HackatimeRelinkModal />
         <HackatimeRelinkBanner />

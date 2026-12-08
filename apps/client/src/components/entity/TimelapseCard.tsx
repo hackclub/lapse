@@ -93,11 +93,11 @@ export function TimelapseCard({ timelapse }: {
         timelapse.isDraft && "gap-3"
       )}
     >
-      <div role="img" className="relative w-full aspect-video rounded-lg sm:rounded-2xl overflow-hidden">
+      <div role="img" className="relative w-full aspect-video rounded-lg sm:rounded-xl overflow-hidden">
         {
           !thumb
             ? (
-              <div className="bg-slate w-full h-full flex items-center justify-center">
+              <div className="bg-surface-hover w-full h-full flex items-center justify-center">
                 {missingKey && <Icon glyph="private" size={32} className="text-muted" />}
               </div>
             )
@@ -131,9 +131,9 @@ export function TimelapseCard({ timelapse }: {
         { !timelapse.isDraft && <ProfilePicture user={timelapse.owner} size="sm" className="" /> }
 
         <div className="flex flex-col w-full">
-           <h1 className="font-bold text-md leading-none sm:leading-normal sm:text-xl wrap-break-word">{timelapse.name ?? "(untitled)"}</h1>
+           <h1 className="font-semibold text-md leading-none sm:leading-normal sm:text-xl wrap-break-word">{timelapse.name ?? "(untitled)"}</h1>
           <h2 className={clsx(
-            "text-md sm:text-xl text-secondary",
+            "text-md sm:text-xl text-muted",
             !timelapse.isDraft && "flex gap-1 sm:gap-2"
           )}>
             {

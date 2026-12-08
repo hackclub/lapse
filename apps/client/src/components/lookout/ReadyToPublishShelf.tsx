@@ -33,7 +33,7 @@ function ReadyCard({ draft, index }: {
       role="button"
       className="group flex flex-col gap-4 sm:gap-5 cursor-pointer sm:max-w-80"
     >
-      <div role="img" className="relative w-full aspect-video rounded-lg sm:rounded-2xl overflow-hidden">
+      <div role="img" className="relative w-full aspect-video rounded-lg sm:rounded-xl overflow-hidden">
         {draft.thumbnailUrl
           ? (
             <NextImage
@@ -46,7 +46,7 @@ function ReadyCard({ draft, index }: {
             />
           )
           : (
-            <div className="bg-slate w-full h-full flex items-center justify-center">
+            <div className="bg-surface-hover w-full h-full flex items-center justify-center">
               <Icon glyph="clock" size={32} className="text-muted" />
             </div>
           )}
@@ -66,15 +66,15 @@ function ReadyCard({ draft, index }: {
         )}
 
         {!draft.failed && (
-          <div className="absolute bottom-1 right-1 sm:bottom-2 sm:right-2 bg-red text-white text-xs sm:text-sm px-1.5 sm:px-2 py-0.5 rounded font-bold transition-transform group-hover:scale-105">
+          <div className="absolute bottom-1 right-1 sm:bottom-2 sm:right-2 bg-red text-white text-xs sm:text-sm px-1.5 sm:px-2 py-0.5 rounded font-semibold transition-transform group-hover:scale-105">
             Publish
           </div>
         )}
       </div>
 
       <div className="flex flex-col w-full">
-        <h1 className="font-bold text-md leading-none sm:leading-normal sm:text-xl">Unpublished timelapse</h1>
-        <h2 className="text-md sm:text-xl text-secondary">
+        <h1 className="font-semibold text-md leading-none sm:leading-normal sm:text-xl">Unpublished timelapse</h1>
+        <h2 className="text-md sm:text-xl text-muted">
           Recorded <b><TimeAgo date={draft.createdAt} /></b>
         </h2>
       </div>
@@ -115,7 +115,7 @@ function PausedCard({ draft, index }: {
       transition={{ type: "spring", stiffness: 320, damping: 30, delay: index * 0.05 }}
       className="flex flex-col gap-4 sm:gap-5 sm:max-w-80"
     >
-      <div className="relative w-full aspect-video rounded-lg sm:rounded-2xl overflow-hidden bg-slate flex items-center justify-center">
+      <div className="relative w-full aspect-video rounded-lg sm:rounded-xl overflow-hidden bg-surface-hover flex items-center justify-center">
         <PauseIcon width={40} height={40} className="opacity-60" />
 
         <div className="absolute bottom-1 left-1 sm:bottom-2 sm:left-2 flex items-center gap-1.5 bg-black/80 text-white text-xs sm:text-sm px-1 sm:px-1.5 py-0.5 rounded font-medium">
@@ -123,15 +123,15 @@ function PausedCard({ draft, index }: {
           Paused
         </div>
 
-        <div className="absolute bottom-1 right-1 sm:bottom-2 sm:right-2 bg-black/80 text-white text-xs sm:text-sm px-1.5 sm:px-2 py-0.5 rounded font-bold">
+        <div className="absolute bottom-1 right-1 sm:bottom-2 sm:right-2 bg-black/80 text-white text-xs sm:text-sm px-1.5 sm:px-2 py-0.5 rounded font-semibold">
           {formatTrackedTime(draft.trackedSeconds)}
         </div>
       </div>
 
       <div className="flex flex-col w-full gap-3">
         <div className="flex flex-col">
-          <h1 className="font-bold text-md leading-none sm:leading-normal sm:text-xl">Paused recording</h1>
-          <h2 className="text-md sm:text-xl text-secondary">
+          <h1 className="font-semibold text-md leading-none sm:leading-normal sm:text-xl">Paused recording</h1>
+          <h2 className="text-md sm:text-xl text-muted">
             Started <b><TimeAgo date={draft.createdAt} /></b>
           </h2>
         </div>
@@ -140,14 +140,14 @@ function PausedCard({ draft, index }: {
           <button
             onClick={finish}
             disabled={finishing}
-            className="flex-1 bg-red hover:bg-red/90 text-white font-bold py-2 px-3 rounded-lg transition-colors cursor-pointer text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 bg-red hover:bg-red/90 text-white font-semibold py-2 px-3 rounded-lg transition-colors cursor-pointer text-sm disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {finishing ? "Finishing..." : "Finish & publish"}
           </button>
           <button
             onClick={e => navigateTo(router, `/timelapse/create?draft=${draft.id}`, e)}
             disabled={finishing}
-            className="flex-1 border border-slate hover:bg-darkless font-bold py-2 px-3 rounded-lg transition-colors cursor-pointer text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 border border-line hover:bg-surface font-semibold py-2 px-3 rounded-lg transition-colors cursor-pointer text-sm disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Resume
           </button>

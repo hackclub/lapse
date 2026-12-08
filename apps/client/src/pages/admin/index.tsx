@@ -187,13 +187,13 @@ function ToolbarButton({ icon, children, onClick, disabled, title, kind = "regul
       title={title}
       aria-label={children ? undefined : title}
       className={clsx(
-        "flex h-10 cursor-pointer items-center gap-2 rounded-[12px] text-sm font-bold outline-none",
+        "flex h-10 cursor-pointer items-center gap-2 rounded-xl text-sm font-semibold outline-none",
         "transition-[transform,color,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]",
         "focus-visible:ring-2 focus-visible:ring-red/50 disabled:pointer-events-none disabled:opacity-40",
         children ? "pl-3 pr-4" : "w-10 justify-center",
         kind === "primary"
           ? "admin-primary text-white hover:brightness-110"
-          : "admin-control text-smoke hover:brightness-125 hover:text-white"
+          : "admin-control text-fg hover:brightness-125 hover:text-fg"
       )}
     >
       {icon && <Icon glyph={icon} size={18} aria-hidden className={clsx(spinning && "animate-spin")} />}
@@ -236,19 +236,19 @@ function Pager({ page, pageSize, total, disabled, placement, onPage }: {
         "flex items-center gap-3",
         placement === "top"
           ? "ml-auto"
-          : "-mx-4 -mt-4 -mb-4 justify-between rounded-b-[12px] border-t border-(--admin-line) px-4 py-3 sm:-mx-7 sm:-mb-7 sm:px-7"
+          : "-mx-4 -mt-4 -mb-4 justify-between rounded-b-xl border-t border-(--admin-line) px-4 py-3 sm:-mx-7 sm:-mb-7 sm:px-7"
       )}
     >
       <p className="text-sm text-muted tabular-nums">
-        <span className="text-smoke">{first.toLocaleString()}–{last.toLocaleString()}</span>
+        <span className="text-fg">{first.toLocaleString()}–{last.toLocaleString()}</span>
         {" of "}
         {total.toLocaleString()}
       </p>
 
       {/* Sized to whatever sits beside it: the toolbar's buttons at the top, the quieter strip at the bottom. */}
-      <div className={clsx("admin-control flex items-center p-0.5", placement === "top" ? "h-10 rounded-[12px]" : "h-8 rounded-[10px]")}>
+      <div className={clsx("admin-control flex items-center p-0.5", placement === "top" ? "h-10 rounded-xl" : "h-8 rounded-[10px]")}>
         <PagerButton icon="view-back" label="Previous page" large={placement === "top"} disabled={disabled || page <= 1} onClick={() => go(page - 1)} />
-        <span aria-hidden className="h-4 w-px bg-white/8" />
+        <span aria-hidden className="h-4 w-px bg-tint/8" />
         <PagerButton icon="view-forward" label="Next page" large={placement === "top"} disabled={disabled || page >= pages} onClick={() => go(page + 1)} />
       </div>
     </nav>
@@ -270,10 +270,10 @@ function PagerButton({ icon, label, large, disabled, onClick }: {
       disabled={disabled}
       onClick={onClick}
       className={clsx(
-        "flex cursor-pointer items-center justify-center text-smoke outline-none",
-        large ? "h-9 w-9 rounded-[10px]" : "h-7 w-8 rounded-[8px]",
-        "transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/6 hover:text-white active:scale-[0.94]",
-        "focus-visible:ring-2 focus-visible:ring-white/20 disabled:pointer-events-none disabled:text-muted/40"
+        "flex cursor-pointer items-center justify-center text-fg outline-none",
+        large ? "h-9 w-9 rounded-[10px]" : "h-7 w-8 rounded-lg",
+        "transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-tint/6 hover:text-fg active:scale-[0.94]",
+        "focus-visible:ring-2 focus-visible:ring-tint/20 disabled:pointer-events-none disabled:text-muted/40"
       )}
     >
       <Icon glyph={icon} size={18} aria-hidden />
@@ -486,11 +486,11 @@ function AdminProgramKeysTable() {
           </AdminFieldRow>
 
           <AdminFieldRow label="Scopes" align="start">
-            <div className="rounded-xl border border-slate bg-dark p-4">
+            <div className="rounded-xl border border-line bg-canvas p-4">
               <div className="grid gap-4">
                 {Object.entries(PROGRAM_KEY_SCOPE_GROUPS).map(([group, scopes]) => (
                   <div key={group} className="grid gap-2">
-                    <span className="text-sm font-semibold text-white">{group}</span>
+                    <span className="text-sm font-semibold text-fg">{group}</span>
                     <div className="grid gap-2">
                       {Object.entries(scopes).map(([scope, description]) => (
                         <label key={scope} className="flex items-start gap-3 cursor-pointer">
@@ -501,7 +501,7 @@ function AdminProgramKeysTable() {
                             className="mt-1"
                           />
                           <span className="flex flex-col">
-                            <span className="text-sm text-white">{scope}</span>
+                            <span className="text-sm text-fg">{scope}</span>
                             <span className="text-sm text-muted">{description}</span>
                           </span>
                         </label>
@@ -565,11 +565,11 @@ function AdminProgramKeysTable() {
           </AdminFieldRow>
 
           <AdminFieldRow label="Scopes" align="start">
-            <div className="rounded-xl border border-slate bg-dark p-4">
+            <div className="rounded-xl border border-line bg-canvas p-4">
               <div className="grid gap-4">
                 {Object.entries(PROGRAM_KEY_SCOPE_GROUPS).map(([group, scopes]) => (
                   <div key={group} className="grid gap-2">
-                    <span className="text-sm font-semibold text-white">{group}</span>
+                    <span className="text-sm font-semibold text-fg">{group}</span>
                     <div className="grid gap-2">
                       {Object.entries(scopes).map(([scope, description]) => (
                         <label key={scope} className="flex items-start gap-3 cursor-pointer">
@@ -580,7 +580,7 @@ function AdminProgramKeysTable() {
                             className="mt-1"
                           />
                           <span className="flex flex-col">
-                            <span className="text-sm text-white">{scope}</span>
+                            <span className="text-sm text-fg">{scope}</span>
                             <span className="text-sm text-muted">{description}</span>
                           </span>
                         </label>
@@ -606,7 +606,7 @@ function AdminProgramKeysTable() {
         </div>
 
         {rawKeyResult && (
-          <div className="rounded-2xl border border-red bg-dark p-6 text-red-200">
+          <div className="rounded-xl border border-red bg-canvas p-6 text-red-200">
             <p className="font-semibold text-lg">This is your program key — it won&apos;t be shown again!</p>
             <p className="mt-2 break-all">
               <span className="font-mono text-sm select-all">{rawKeyResult}</span>
@@ -622,11 +622,11 @@ function AdminProgramKeysTable() {
         <div className="admin-table -mx-4 overflow-x-auto border-t border-(--admin-line) sm:-mx-7">
           <table className="min-w-275 w-full table-fixed text-base">
             <thead>
-              <tr className="border-b border-white/6">
+              <tr className="border-b border-tint/6">
                 {PROGRAM_KEY_TABLE_COLUMNS.map(column => (
-                  <th key={column} className="px-3 py-3 text-left text-xs font-bold text-muted">{column}</th>
+                  <th key={column} className="px-3 py-3 text-left text-xs font-semibold text-muted">{column}</th>
                 ))}
-                <th className="px-3 py-3 text-left text-xs font-bold text-muted">Actions</th>
+                <th className="px-3 py-3 text-left text-xs font-semibold text-muted">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -637,15 +637,15 @@ function AdminProgramKeysTable() {
               {keys.map(key => {
                 const status = getKeyStatus(key);
                 return (
-                  <tr key={key.id} className="border-b border-white/4 last:border-b-0 hover:bg-white/3 transition-colors">
-                    <td className="px-3 py-2 align-top font-semibold text-white">{key.name}</td>
+                  <tr key={key.id} className="border-b border-tint/4 last:border-b-0 hover:bg-tint/3 transition-colors">
+                    <td className="px-3 py-2 align-top font-semibold text-fg">{key.name}</td>
                     <td className="px-3 py-2 align-top">
                       <span className="font-mono text-sm text-muted">pk_lapse_{key.keyPrefix}...</span>
                     </td>
                     <td className="px-3 py-2 align-top">
                       <div className="flex flex-wrap gap-1">
                         {key.scopes.map(scope => (
-                          <span key={scope} className="rounded-full bg-dark px-2 py-1 text-xs text-muted border border-slate">
+                          <span key={scope} className="rounded-full bg-canvas px-2 py-1 text-xs text-muted border border-line">
                             {scope}
                           </span>
                         ))}
@@ -673,13 +673,13 @@ function AdminProgramKeysTable() {
                         <div className="flex gap-2">
                           <button
                             onClick={() => { setEditKey(key); setEditName(key.name); setEditScopes([...key.scopes]); }}
-                            className="text-sm text-muted hover:text-white transition-colors cursor-pointer"
+                            className="text-sm text-muted hover:text-fg transition-colors cursor-pointer"
                           >
                             Edit
                           </button>
                           <button
                             onClick={() => setRotateId(key.id)}
-                            className="text-sm text-muted hover:text-white transition-colors cursor-pointer"
+                            className="text-sm text-muted hover:text-fg transition-colors cursor-pointer"
                           >
                             Rotate
                           </button>
@@ -788,7 +788,7 @@ function AdminAppEditModal({ app, isSaving, onClose, onSave }: {
             value={formState.description}
             onChange={(e) => setFormValue("description", e.target.value)}
             rows={4}
-            className="flex-1 rounded-xl border border-slate bg-dark px-4 py-2 text-white outline-red focus:outline-2 resize-y"
+            className="flex-1 rounded-xl border border-line bg-canvas px-4 py-2 text-fg outline-red focus:outline-2 resize-y"
           />
         </AdminFieldRow>
 
@@ -804,7 +804,7 @@ function AdminAppEditModal({ app, isSaving, onClose, onSave }: {
           <select
             value={formState.trustLevel}
             onChange={(e) => setFormValue("trustLevel", e.target.value as OAuthTrustLevel)}
-            className="bg-darkless border border-slate rounded-lg px-3 py-2 text-white outline-none flex-1"
+            className="bg-surface border border-line rounded-lg px-3 py-2 text-fg outline-none flex-1"
           >
             <option value="UNTRUSTED">UNTRUSTED</option>
             <option value="TRUSTED">TRUSTED</option>
@@ -816,16 +816,16 @@ function AdminAppEditModal({ app, isSaving, onClose, onSave }: {
             value={formState.redirectUris}
             onChange={(e) => setFormValue("redirectUris", e.target.value)}
             rows={4}
-            className="flex-1 rounded-xl border border-slate bg-dark px-4 py-2 text-white outline-red focus:outline-2 resize-y"
+            className="flex-1 rounded-xl border border-line bg-canvas px-4 py-2 text-fg outline-red focus:outline-2 resize-y"
           />
         </AdminFieldRow>
 
         <AdminFieldRow label="Scopes" align="start">
-          <div className="rounded-xl border border-slate bg-dark p-4">
+          <div className="rounded-xl border border-line bg-canvas p-4">
             <div className="grid gap-4">
               {Object.entries(OAUTH_SCOPE_GROUPS).map(([group, scopes]) => (
                 <div key={group} className="grid gap-2">
-                  <span className="text-sm font-semibold text-white">{group}</span>
+                  <span className="text-sm font-semibold text-fg">{group}</span>
 
                   <div className="grid gap-2">
                     {Object.entries(scopes).map(([scope, description]) => (
@@ -838,7 +838,7 @@ function AdminAppEditModal({ app, isSaving, onClose, onSave }: {
                         />
 
                         <span className="flex flex-col">
-                          <span className="text-sm text-white">{scope}</span>
+                          <span className="text-sm text-fg">{scope}</span>
                           <span className="text-sm text-muted">{description}</span>
                         </span>
                       </label>
@@ -963,9 +963,9 @@ function AdminAppsTable() {
         <div className="admin-table -mx-4 overflow-x-auto border-t border-(--admin-line) sm:-mx-7">
           <table className="min-w-275 w-full table-fixed text-base">
             <thead>
-              <tr className="border-b border-white/6">
+              <tr className="border-b border-tint/6">
                 {APP_TABLE_COLUMNS.map((column) => (
-                  <th key={column} className="px-3 py-3 text-left text-xs font-bold text-muted">{column}</th>
+                  <th key={column} className="px-3 py-3 text-left text-xs font-semibold text-muted">{column}</th>
                 ))}
               </tr>
             </thead>
@@ -975,10 +975,10 @@ function AdminAppsTable() {
               )}
 
               {apps.map((app) => (
-                <tr key={app.id} className="border-b border-white/4 last:border-b-0 hover:bg-white/3 transition-colors cursor-pointer" onClick={() => setEditingApp(app)}>
+                <tr key={app.id} className="border-b border-tint/4 last:border-b-0 hover:bg-tint/3 transition-colors cursor-pointer" onClick={() => setEditingApp(app)}>
                   <td className="px-3 py-2 align-top">
                     <div className="flex flex-col gap-1">
-                      <span className="font-semibold text-white">{app.name}</span>
+                      <span className="font-semibold text-fg">{app.name}</span>
                       <span className="text-sm text-muted line-clamp-2">{app.description || "No description"}</span>
                     </div>
                   </td>
@@ -1014,7 +1014,7 @@ function AdminAppsTable() {
                     <div className="flex flex-wrap gap-1">
                       {app.scopes.length > 0
                         ? app.scopes.map(scope => (
-                            <span key={scope} className="rounded-full bg-dark px-2 py-1 text-xs text-muted border border-slate">
+                            <span key={scope} className="rounded-full bg-canvas px-2 py-1 text-xs text-muted border border-line">
                               {scope}
                             </span>
                           ))
@@ -1354,7 +1354,7 @@ const AdminEntityTable = memo(function AdminEntityTable({ entity, active, viewer
 
           {resyncProgress && (
             <div className="flex flex-col gap-1">
-              <div className="h-2 w-full overflow-hidden rounded-full bg-darkless">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-surface">
                 <div
                   className="h-full bg-red transition-all"
                   style={{ width: `${resyncProgress.total > 0 ? Math.round((resyncProgress.processed / resyncProgress.total) * 100) : 0}%` }}
@@ -1403,7 +1403,7 @@ const AdminEntityTable = memo(function AdminEntityTable({ entity, active, viewer
                       animate={{ opacity: 1, scale: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.1 } }}
                       transition={{ duration: 0.16, ease: ADMIN_EASE }}
-                      className="admin-surface absolute top-full left-0 z-50 mt-2 min-w-56 origin-top-left rounded-[14px] p-1"
+                      className="admin-surface absolute top-full left-0 z-50 mt-2 min-w-56 origin-top-left rounded-xl p-1"
                     >
                       <button
                         type="button"
@@ -1423,7 +1423,7 @@ const AdminEntityTable = memo(function AdminEntityTable({ entity, active, viewer
                         type="button"
                         role="menuitem"
                         onClick={openResync}
-                        className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-white transition-colors hover:bg-white/6"
+                        className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-fg transition-colors hover:bg-tint/6"
                       >
                         <Icon glyph="view-reload" size={18} className="text-muted" />
                         Resync Hackatime
@@ -1459,7 +1459,7 @@ const AdminEntityTable = memo(function AdminEntityTable({ entity, active, viewer
           <div className="admin-table -mx-4 overflow-x-auto border-t border-(--admin-line) sm:-mx-7">
             <table className={clsx("min-w-275 w-full table-fixed text-base transition-opacity duration-200", isLoading && result !== null && "opacity-60")}>
               <thead>
-                <tr className="border-b border-white/6">
+                <tr className="border-b border-tint/6">
                   {tableColumnKeys.map(key => {
                     const def = fields[key];
                     const isSorted = query.sort?.field === key;
@@ -1469,8 +1469,8 @@ const AdminEntityTable = memo(function AdminEntityTable({ entity, active, viewer
                       <th
                         key={key}
                         className={clsx(
-                          "px-3 py-3 text-left text-xs font-bold text-muted",
-                          def?.sortable && "cursor-pointer hover:text-white transition-colors"
+                          "px-3 py-3 text-left text-xs font-semibold text-muted",
+                          def?.sortable && "cursor-pointer hover:text-fg transition-colors"
                         )}
                         onClick={() => !isPreviewColumn && handleSort(key)}
                       >
@@ -1497,8 +1497,8 @@ const AdminEntityTable = memo(function AdminEntityTable({ entity, active, viewer
                   <tr
                     key={String(row["id"] ?? i)}
                     className={clsx(
-                      "border-b border-white/4 last:border-b-0 hover:bg-white/3 transition-colors cursor-pointer",
-                      selectedId === String(row["id"]) && "bg-white/7"
+                      "border-b border-tint/4 last:border-b-0 hover:bg-tint/3 transition-colors cursor-pointer",
+                      selectedId === String(row["id"]) && "bg-tint/7"
                     )}
                     data-admin-row
                     onClick={() => setSelectedId(String(row["id"]))}
@@ -1703,7 +1703,7 @@ export default function AdminDashboard() {
       <RootLayout showHeader={false} title="Admin Dashboard">
         <div className="flex flex-col items-center justify-center gap-4 p-16">
           <Icon glyph="private-outline" size={64} className="text-muted" />
-          <h1 className="text-2xl font-bold">Access Denied</h1>
+          <h1 className="text-2xl font-semibold">Access Denied</h1>
           <p className="text-muted">You don't have permission to view this page.</p>
           <Button kind="primary" href="/">Go Home</Button>
         </div>
@@ -1720,10 +1720,10 @@ export default function AdminDashboard() {
           <Link
             href="/"
             aria-label="Lapse admin - go to homepage"
-            className="-mr-4 mb-1.5 flex h-7 shrink-0 items-center gap-2.5 rounded-[9px] pr-1 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96]"
+            className="-mr-4 mb-1.5 flex h-7 shrink-0 items-center gap-2.5 rounded-lg pr-1 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96]"
           >
             <LapseLogo className="h-6 w-auto" />
-            <h1 className="hidden text-base font-bold text-white sm:block">Admin</h1>
+            <h1 className="hidden text-base font-semibold text-fg sm:block">Admin</h1>
           </Link>
 
           <AdminTabs tabs={tabs} active={activeEntity} onChange={handleEntityChange} />
@@ -1735,14 +1735,14 @@ export default function AdminDashboard() {
             title={`Search (${isMac ? "⌘K" : "Ctrl K"})`}
             aria-label="Search"
             className={clsx(
-              "admin-control mb-1.5 ml-auto flex h-7 shrink-0 cursor-pointer items-center gap-2 rounded-[9px] px-2 text-sm text-muted outline-none",
-              "transition-[transform,color,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-smoke hover:brightness-125 active:scale-[0.97]",
+              "admin-control mb-1.5 ml-auto flex h-7 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm text-muted outline-none",
+              "transition-[transform,color,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-fg hover:brightness-125 active:scale-[0.97]",
               "focus-visible:ring-2 focus-visible:ring-red/50 2xl:w-60 2xl:pr-1.5"
             )}
           >
             <Icon glyph="search" size={18} aria-hidden />
             <span className="hidden flex-1 text-left 2xl:inline">Search</span>
-            <kbd className="hidden rounded-md bg-white/6 px-1.5 py-0.5 font-sans text-xs 2xl:inline">
+            <kbd className="hidden rounded-md bg-tint/6 px-1.5 py-0.5 font-sans text-xs 2xl:inline">
               {isMac ? "⌘K" : "Ctrl K"}
             </kbd>
           </button>
@@ -1752,7 +1752,7 @@ export default function AdminDashboard() {
           id="admin-panel"
           role="tabpanel"
           aria-label={ENTITY_LABELS[shownEntity]}
-          className="admin-panel min-w-0 flex-1 rounded-[12px] p-4 sm:p-7"
+          className="admin-panel min-w-0 flex-1 rounded-xl p-4 sm:p-7"
         >
           {[...visited].map(entity => (
             <div key={entity} className={clsx("min-w-0", entity !== shownEntity && "hidden")}>

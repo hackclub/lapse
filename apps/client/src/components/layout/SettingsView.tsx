@@ -40,7 +40,7 @@ export function SettingsView({ isOpen, setIsOpen }: {
         />
 
         <div className="flex flex-1 overflow-hidden">
-          <nav className="flex flex-col gap-1 p-3 border-r border-black min-w-48 shrink-0">
+          <nav className="flex flex-col gap-1 p-3 border-r border-line min-w-48 shrink-0">
             {tabs.filter(tab => tab.id !== "admin" || isAdmin).map(tab => (
               <button
                 key={tab.id}
@@ -49,7 +49,7 @@ export function SettingsView({ isOpen, setIsOpen }: {
                   "flex items-center gap-3 px-4 py-2.5 text-base rounded-lg cursor-pointer transition-colors text-left",
                   activeTab === tab.id
                     ? "bg-red text-white"
-                    : "text-muted hover:text-white hover:bg-darkless"
+                    : "text-muted hover:text-fg hover:bg-surface"
                 )}
               >
                 <Icon glyph={tab.icon} size={20} />
@@ -59,7 +59,7 @@ export function SettingsView({ isOpen, setIsOpen }: {
 
             <button
               onClick={() => setIsSignOutOpen(true)}
-              className="flex items-center gap-3 px-4 py-2.5 mt-auto text-base rounded-lg cursor-pointer transition-colors text-left text-muted hover:text-red hover:bg-darkless"
+              className="flex items-center gap-3 px-4 py-2.5 mt-auto text-base rounded-lg cursor-pointer transition-colors text-left text-muted hover:text-red hover:bg-surface"
             >
               <Icon glyph="door-leave" size={20} />
               Sign out

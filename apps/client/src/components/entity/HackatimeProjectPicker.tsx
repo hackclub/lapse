@@ -71,7 +71,7 @@ const PILL_COLORS = {
   cyan: "bg-cyan/15 text-cyan",
   blue: "bg-blue/15 text-blue",
   purple: "bg-purple/15 text-purple",
-  grey: "bg-darkless text-muted"
+  grey: "bg-surface text-muted"
 } as const;
 
 type PillColor = keyof typeof PILL_COLORS;
@@ -139,7 +139,7 @@ function languagePillColor(language: string): PillColor {
   return FALLBACK_PILL_COLORS[Math.abs(hash) % FALLBACK_PILL_COLORS.length];
 }
 
-const TEXT_INPUT_CLASS = "border border-slate outline-red focus:outline-2 transition-all rounded-xl p-2 px-4 w-full placeholder:text-secondary";
+const TEXT_INPUT_CLASS = "border border-line outline-red focus:outline-2 transition-all rounded-xl p-2 px-4 w-full placeholder:text-faint";
 
 type SyncMode = "existing" | "new";
 
@@ -189,7 +189,7 @@ function PickerRow({ icon, selected, compact, onClick, className, children }: {
       className={clsx(
         "flex items-center gap-2 w-full text-left cursor-pointer transition-colors",
         compact ? "px-3 py-1.5" : "px-4 py-2",
-        selected ? "bg-red text-white" : "hover:bg-darkless",
+        selected ? "bg-red text-white" : "hover:bg-surface",
         className
       )}
     >
@@ -214,7 +214,7 @@ function ProjectRow({ project, selected, compact, onClick }: {
   return (
     <PickerRow selected={selected} compact={compact} onClick={onClick}>
       <span className="flex-1 min-w-0 flex items-center gap-2">
-        <span className="font-bold truncate" title={project.name}>{project.name}</span>
+        <span className="font-semibold truncate" title={project.name}>{project.name}</span>
 
         <span className="hidden sm:flex items-center gap-1 shrink-0">
           {pills.map(language => (
@@ -247,14 +247,14 @@ function ProjectRow({ project, selected, compact, onClick }: {
 /** What the project list looks like with a few projects in it, for Skullet to measure while the real ones load. */
 function SampleProjectList({ compact }: { compact?: boolean }) {
   return (
-    <div className="flex flex-col border border-slate rounded-xl overflow-hidden">
+    <div className="flex flex-col border border-line rounded-xl overflow-hidden">
       {SAMPLE_HACKATIME_PROJECTS.map(project => (
         <ProjectRow key={project.name} project={project} selected={false} compact={compact} onClick={() => {}} />
       ))}
 
-      <div className="border-t border-slate">
+      <div className="border-t border-line">
         <PickerRow icon="plus" selected={false} compact={compact} onClick={() => {}} className={compact ? "py-2!" : "py-3!"}>
-          <span className="flex-1 font-bold">I want to make a new project</span>
+          <span className="flex-1 font-semibold">I want to make a new project</span>
         </PickerRow>
       </div>
     </div>
@@ -495,7 +495,7 @@ export function HackatimeProjectPicker({ isActive, initialProject, onChange, onL
         {hasProjects ? (
           <>
             {projects.length >= SEARCH_THRESHOLD && !listCollapsed && (
-              <div className="flex items-center px-3 rounded-xl border border-slate focus-within:outline-2 focus-within:outline-red">
+              <div className="flex items-center px-3 rounded-xl border border-line focus-within:outline-2 focus-within:outline-red">
                 <Icon glyph="search" size={20} className="text-muted shrink-0" />
                 <input
                   type="text"
@@ -504,7 +504,7 @@ export function HackatimeProjectPicker({ isActive, initialProject, onChange, onL
                   onKeyDown={handleSearchKeyDown}
                   aria-label="Search your Hackatime projects"
                   placeholder="Search your projects..."
-                  className={clsx("flex-1 min-w-0 bg-transparent outline-none pl-1 placeholder:text-secondary", compact ? "py-1" : "py-2")}
+                  className={clsx("flex-1 min-w-0 bg-transparent outline-none pl-1 placeholder:text-faint", compact ? "py-1" : "py-2")}
                 />
                 {query && (
                   <button
@@ -522,7 +522,7 @@ export function HackatimeProjectPicker({ isActive, initialProject, onChange, onL
             <div
               role="radiogroup"
               aria-label="Hackatime project"
-              className="flex flex-col border border-slate rounded-xl overflow-hidden"
+              className="flex flex-col border border-line rounded-xl overflow-hidden"
             >
               {!listCollapsed && (
                 <div className={clsx("flex flex-col overflow-y-auto overscroll-contain", compact ? "max-h-32" : "max-h-64")}>
@@ -544,7 +544,7 @@ export function HackatimeProjectPicker({ isActive, initialProject, onChange, onL
                 </div>
               )}
 
-              <div className={clsx(!listCollapsed && "border-t border-slate")}>
+              <div className={clsx(!listCollapsed && "border-t border-line")}>
                 <PickerRow
                   icon="plus"
                   selected={effectiveMode === "new"}
@@ -552,7 +552,7 @@ export function HackatimeProjectPicker({ isActive, initialProject, onChange, onL
                   onClick={handleToggleNew}
                   className={compact ? "py-2!" : "py-3!"}
                 >
-                  <span className="flex-1 font-bold">
+                  <span className="flex-1 font-semibold">
                     {
                       filteredProjects.length === 0 && query.trim()
                         ? <>Make a new project called &ldquo;{query.trim()}&rdquo;</>
@@ -566,7 +566,7 @@ export function HackatimeProjectPicker({ isActive, initialProject, onChange, onL
         ) : needsRelink ? (
           <Alert variant="warning" icon="private">
             <div className="flex flex-col gap-3">
-              <p className="font-bold">Relink Hackatime to sync</p>
+              <p className="font-semibold">Relink Hackatime to sync</p>
               <p>
                 Hackatime won&apos;t let us read your projects until you authorize Lapse again, so this list is
                 empty even if you have projects. Naming a new one here would sync your time somewhere unexpected.
@@ -583,7 +583,7 @@ export function HackatimeProjectPicker({ isActive, initialProject, onChange, onL
 
         {effectiveMode === "new" && (
           <div className={clsx("flex flex-col", hasProjects && "mt-3")}>
-            <label htmlFor="hackatime-new-project" className="font-bold">Name of the new project</label>
+            <label htmlFor="hackatime-new-project" className="font-semibold">Name of the new project</label>
             <p className="text-muted mb-3">This is usually the name of the folder you code in.</p>
 
             <input
@@ -604,7 +604,7 @@ export function HackatimeProjectPicker({ isActive, initialProject, onChange, onL
                 <button
                   type="button"
                   onClick={() => handleSelectExisting(duplicateOfExisting.name)}
-                  className="underline cursor-pointer font-bold"
+                  className="underline cursor-pointer font-semibold"
                 >
                   pick it from the list instead
                 </button>.
@@ -630,12 +630,12 @@ export function HackatimeProjectPicker({ isActive, initialProject, onChange, onL
         <div className="min-h-0">
           <p
             className={clsx(
-              "pt-6 wrap-break-word text-center text-smoke",
+              "pt-6 wrap-break-word text-center text-fg",
               !skipSummaryTransition && "transition-opacity duration-200 ease-out",
               chosenProject ? "opacity-100 delay-100" : "opacity-0 pointer-events-none"
             )}
           >
-            Your timelapsed time will be added to <span className="font-bold">{shownSummary?.name}</span>
+            Your timelapsed time will be added to <span className="font-semibold">{shownSummary?.name}</span>
             {shownSummary?.isNew ? ", a brand new project." : "."}
           </p>
         </div>

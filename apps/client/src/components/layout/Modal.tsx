@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import clsx from "clsx";
 import Icon from "@hackclub/icons";
 
-import { phantomSans } from "@/fonts";
 import type { IconGlyph } from "@/common";
 
 export function Modal({ children, isOpen, className, size, onClose }: PropsWithChildren<{
@@ -33,20 +32,19 @@ export function Modal({ children, isOpen, className, size, onClose }: PropsWithC
 
   const modal = (
     <div role="dialog" onMouseDown={handleMouseDown} onClick={handleClick} className={clsx(
-      "flex fixed w-screen h-[calc(100dvh-var(--titlebar-offset))] p-4 sm:p-8 top-(--titlebar-offset) left-0 text-text bg-[#00000088] duration-500 transition-colors justify-center items-center shadow z-20 overflow-y-auto",
+      "flex fixed w-screen h-[calc(100dvh-var(--titlebar-offset))] p-4 sm:p-8 top-(--titlebar-offset) left-0 text-fg bg-backdrop duration-500 transition-colors justify-center items-center shadow z-20 overflow-y-auto",
       !isOpen && "hidden",
       className
     )}>
       <section className={clsx(
-        "flex flex-col bg-dark text-smoke max-h-full rounded-lg transition-transform",
+        "flex flex-col bg-panel text-fg border border-line max-h-full rounded-xl shadow-[0_24px_56px_-12px_var(--ui-shadow)] transition-transform",
         size !== "FULL" && "overflow-hidden",
         size === "FULL" && "overflow-y-auto",
         isOpen && "scale-100",
         !isOpen && "scale-0",
         size == "SMALL"   && "sm:w-1/3 sm:min-w-25",
         size == "REGULAR" && "sm:w-1/2 sm:min-w-150",
-        size == "FULL"    && "w-full",
-        phantomSans.className
+        size == "FULL"    && "w-full"
       )}>
         {children}
       </section>
@@ -72,20 +70,20 @@ export function ModalHeader({ icon, image, title, description, shortDescription,
   shortDescription ??= description;
 
   return (
-    <header className="flex justify-between sm:p-6 p-8 pb-4 border-b border-black border-dashed">
+    <header className="flex justify-between sm:p-6 p-8 pb-4 border-b border-line">
       <div className="flex gap-4 flex-1">
         {
           image
             ? <img src={image} alt="" className="w-12 h-12 shrink-0 object-contain" />
             : icon && (
-              <div className="p-2 border border-black rounded-md w-12 h-12 justify-center flex">
+              <div className="p-2 border border-line rounded-md w-12 h-12 justify-center flex">
                 <Icon glyph={icon} size={32} />
               </div>
             )
         }
 
         <div className="flex flex-col flex-1">
-           { title && <h1 className="font-bold text-lg m-0 wrap-break-word">{title}</h1> }
+           { title && <h1 className="font-semibold text-lg m-0 wrap-break-word">{title}</h1> }
            { description && <h2 className="hidden sm:block">{description}</h2> }
            { shortDescription && <h2 className="sm:hidden block">{shortDescription}</h2> }
            { children }

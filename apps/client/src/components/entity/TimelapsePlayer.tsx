@@ -446,7 +446,7 @@ export function TimelapsePlayer({ src, poster, realDuration = 0, keyboardShortcu
             <ControlButton
               label="Playback speed (< and >)"
               onClick={cycleRate}
-              className="font-mono text-sm font-bold"
+              className="font-mono text-sm font-semibold"
             >
               {rate}&times;
             </ControlButton>
@@ -573,13 +573,13 @@ function Scrubber({ duration, currentTime, bufferedEnd, realDuration, disabled, 
           className="absolute bottom-full mb-3 -translate-x-1/2 pointer-events-none"
           style={{ left: `${clamp(hoverRatio, 0.04, 0.96) * 100}%` }}
         >
-          <div className="flex flex-col items-center rounded-lg border border-black bg-darker/95 px-2.5 py-1.5 shadow-elevated">
+          <div className="flex flex-col items-center rounded-lg border border-line bg-sunken/95 px-2.5 py-1.5 shadow-elevated">
             <span className="font-mono text-sm tabular-nums text-white">
               {formatDuration(hoverRatio * duration)}
             </span>
 
             { realDuration > 0 && (
-              <span className="text-xs text-secondary text-nowrap">
+              <span className="text-xs text-muted text-nowrap">
                 {formatDurationLong(hoverRatio * realDuration)} in
               </span>
             ) }

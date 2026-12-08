@@ -68,15 +68,15 @@ function ProjectDropdown({ options, selected, onChange }: {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex w-64 items-center justify-between gap-2 rounded-lg border border-slate bg-dark px-3 py-2 text-left text-white cursor-pointer hover:border-muted"
+        className="flex w-64 items-center justify-between gap-2 rounded-lg border border-line bg-canvas px-3 py-2 text-left text-fg cursor-pointer hover:border-muted"
       >
         <span className="truncate">{summary}</span>
         <Icon glyph="down-caret" size={18} className="shrink-0 text-muted" />
       </button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 z-50 mt-2 flex w-80 flex-col rounded-lg border border-slate bg-dark shadow-xl">
-          <div className="relative border-b border-slate p-2">
+        <div className="absolute top-full left-0 z-50 mt-2 flex w-80 flex-col rounded-lg border border-line bg-canvas shadow-xl">
+          <div className="relative border-b border-line p-2">
             <Icon glyph="search" size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
             <input
               type="text"
@@ -84,7 +84,7 @@ function ProjectDropdown({ options, selected, onChange }: {
               onChange={e => setSearch(e.target.value)}
               placeholder="Search projects..."
               autoFocus
-              className="w-full rounded-md border border-slate bg-darker py-1.5 pl-8 pr-2 text-sm text-white placeholder-muted"
+              className="w-full rounded-md border border-line bg-sunken py-1.5 pl-8 pr-2 text-sm text-fg placeholder-faint"
             />
           </div>
 
@@ -96,7 +96,7 @@ function ProjectDropdown({ options, selected, onChange }: {
             {shown.map(option => (
               <label
                 key={option}
-                className="flex items-center gap-2 px-3 py-1.5 text-sm cursor-pointer hover:bg-darkless"
+                className="flex items-center gap-2 px-3 py-1.5 text-sm cursor-pointer hover:bg-surface"
               >
                 <input
                   type="checkbox"
@@ -105,7 +105,7 @@ function ProjectDropdown({ options, selected, onChange }: {
                   className="accent-red"
                 />
 
-                <span className={clsx("truncate", option === NO_PROJECT ? "italic text-muted" : "font-mono text-white")}>
+                <span className={clsx("truncate", option === NO_PROJECT ? "italic text-muted" : "font-mono text-fg")}>
                   {option === NO_PROJECT ? "Not on Hackatime" : option}
                 </span>
               </label>
@@ -116,7 +116,7 @@ function ProjectDropdown({ options, selected, onChange }: {
             <button
               type="button"
               onClick={() => onChange([])}
-              className="border-t border-slate px-3 py-2 text-left text-sm text-muted cursor-pointer hover:text-white"
+              className="border-t border-line px-3 py-2 text-left text-sm text-muted cursor-pointer hover:text-fg"
             >
               Clear selection
             </button>
@@ -136,10 +136,10 @@ export function TimelapseFilters({ timelapses, value, onChange }: {
     .sort((a, b) => a === NO_PROJECT ? 1 : b === NO_PROJECT ? -1 : a.localeCompare(b));
 
   const isFiltered = value.from !== "" || value.to !== "" || value.projects.length > 0;
-  const dateInputClass = "rounded-lg border border-slate bg-dark px-3 py-2 text-white [color-scheme:dark]";
+  const dateInputClass = "rounded-lg border border-line bg-canvas px-3 py-2 text-fg";
 
   return (
-    <div className="flex flex-wrap items-end gap-4 rounded-xl border border-slate p-4">
+    <div className="flex flex-wrap items-end gap-4 rounded-xl border border-line p-4">
       <label className="flex flex-col gap-1">
         <span className="text-xs font-medium uppercase tracking-wider text-muted">From</span>
         <input
@@ -175,7 +175,7 @@ export function TimelapseFilters({ timelapses, value, onChange }: {
         <button
           type="button"
           onClick={() => onChange(EMPTY_TIMELAPSE_FILTERS)}
-          className="py-2 text-sm text-muted cursor-pointer hover:text-white"
+          className="py-2 text-sm text-muted cursor-pointer hover:text-fg"
         >
           Reset filters
         </button>

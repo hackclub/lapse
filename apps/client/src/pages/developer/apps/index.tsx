@@ -261,7 +261,7 @@ export default function DeveloperApps() {
             <Icon glyph="code" width={48} height={48} className="shrink-0" />
 
             <div>
-              <h1 className="text-3xl font-bold">Developer Apps</h1>
+              <h1 className="text-3xl font-semibold">Developer Apps</h1>
               <p className="text-muted">
                 Register an OAuth app for Lapse. Untrusted apps show a warning
                 during consent.
@@ -292,7 +292,7 @@ export default function DeveloperApps() {
         {saveNotice && <div className="text-emerald-300">{saveNotice}</div>}
 
         {secretResult && (
-          <div className="rounded-2xl border border-red bg-dark p-6 text-red-200">
+          <div className="rounded-xl border border-red bg-canvas p-6 text-red-200">
             <p className="font-semibold text-lg">This is your client secret for your new app - it won't be shown again!</p>
             <p>
               Client ID:{" "}
@@ -313,7 +313,7 @@ export default function DeveloperApps() {
               {apps.map((app) => (
                 <div
                   key={app.id}
-                  className="rounded-2xl border border-slate bg-dark px-8 py-4 flex flex-col gap-3"
+                  className="rounded-xl border border-line bg-canvas px-8 py-4 flex flex-col gap-3"
                 >
                   <div className="flex flex-col">
                     <span className="text-lg font-semibold">{app.name}</span>
@@ -378,7 +378,7 @@ export default function DeveloperApps() {
                 setFormState({ ...formState, name: event.target.value })
               }
               placeholder="App name"
-              className="rounded-xl border border-slate bg-dark px-4 py-2"
+              className="rounded-xl border border-line bg-canvas px-4 py-2"
             />
 
             <input
@@ -387,7 +387,7 @@ export default function DeveloperApps() {
                 setFormState({ ...formState, homepageUrl: event.target.value })
               }
               placeholder="Homepage URL"
-              className="rounded-xl border border-slate bg-dark px-4 py-2"
+              className="rounded-xl border border-line bg-canvas px-4 py-2"
             />
 
             <textarea
@@ -396,7 +396,7 @@ export default function DeveloperApps() {
                 setFormState({ ...formState, description: event.target.value })
               }
               placeholder="Description"
-              className="rounded-xl border border-slate bg-dark px-4 py-2 min-h-22.5"
+              className="rounded-xl border border-line bg-canvas px-4 py-2 min-h-22.5"
             />
 
             <input
@@ -405,7 +405,7 @@ export default function DeveloperApps() {
                 setFormState({ ...formState, iconUrl: event.target.value })
               }
               placeholder="Icon URL (optional)"
-              className="rounded-xl border border-slate bg-dark px-4 py-2"
+              className="rounded-xl border border-line bg-canvas px-4 py-2"
             />
 
             <textarea
@@ -414,7 +414,7 @@ export default function DeveloperApps() {
                 setFormState({ ...formState, redirectUris: event.target.value })
               }
               placeholder="Redirect URIs (one per line)"
-              className="rounded-xl border border-slate bg-dark px-4 py-2 min-h-22.5"
+              className="rounded-xl border border-line bg-canvas px-4 py-2 min-h-22.5"
             />
 
             {appModalMode === "edit" && appModalId && (
@@ -423,7 +423,7 @@ export default function DeveloperApps() {
               </div>
             )}
 
-            <div className="rounded-2xl border border-slate bg-dark p-4 flex flex-col gap-2">
+            <div className="rounded-xl border border-line bg-canvas p-4 flex flex-col gap-2">
               <h3 className="text-lg font-semibold">Scopes</h3>
               {scopeEntries.map((scope) => (
                 <label

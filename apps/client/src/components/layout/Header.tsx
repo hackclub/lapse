@@ -50,7 +50,7 @@ export function Header() {
   return (
     <>
       <header className={clsx(
-        "fixed bottom-0 z-10 bg-dark border-t border-black shadow", // mobile
+        "fixed bottom-0 z-10 bg-canvas border-t border-line shadow", // mobile
         "sm:static sm:bg-transparent sm:border-none sm:shadow-none", // desktop
         "w-full"
       )}>
@@ -61,7 +61,7 @@ export function Header() {
               <LapseLogo className="w-12 h-12 transition-transform hover:scale-105 active:scale-95" />
             </NextLink>
 
-            <div className="flex gap-1.5 px-6 py-2 h-min justify-center items-center rounded-2xl bg-dark border border-black shadow text-nowrap">
+            <div className="flex gap-1.5 px-6 py-2 h-min justify-center items-center rounded-xl bg-canvas border border-line shadow text-nowrap">
               <div aria-hidden className="w-2 h-2 rounded-full bg-green" />
               <Skeleton id="header-users-active" data={usersActive} sample={12} label="Loading who's recording">
                 {count => <div>{count === 1 ? "1 person" : `${count} people`} recording right now</div>}
@@ -104,7 +104,7 @@ export function Header() {
           <button
             className={clsx(
               "p-4 rounded-full transition-transform",
-              auth.currentUser ? "bg-red active:scale-90" : "bg-muted cursor-not-allowed"
+              auth.currentUser ? "bg-red active:scale-90" : "bg-faint cursor-not-allowed"
             )}
             onClick={() => auth.currentUser && router.push("/timelapse/create")}
             disabled={!auth.currentUser}

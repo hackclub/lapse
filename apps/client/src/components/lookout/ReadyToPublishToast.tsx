@@ -23,7 +23,7 @@ export function ThumbnailStack({ drafts, size = 56 }: {
           initial={{ scale: 0.6, opacity: 0, rotate: 0 }}
           animate={{ scale: 1, opacity: 1, rotate: (i - (shown.length - 1) / 2) * 7 }}
           transition={{ type: "spring", stiffness: 420, damping: 22, delay: 0.08 + i * 0.05 }}
-          className="absolute top-0 rounded-lg overflow-hidden bg-slate border-2 border-dark shadow-lg flex items-center justify-center"
+          className="absolute top-0 rounded-lg overflow-hidden bg-surface-hover border-2 border-canvas shadow-lg flex items-center justify-center"
           style={{ left: i * 8, width: size, height: size, zIndex: shown.length - i }}
         >
           {draft.thumbnailUrl

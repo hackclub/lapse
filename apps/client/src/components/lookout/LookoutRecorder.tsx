@@ -77,20 +77,20 @@ function RecordingModeOption({ icon, title, description, selected, onClick, reco
       aria-disabled={unavailable || undefined}
       className={clsx(
         "relative flex flex-col items-center gap-3 p-6 w-full transition-colors rounded-lg border",
-        unavailable ? "border-slate opacity-40 grayscale cursor-not-allowed"
+        unavailable ? "border-line opacity-40 grayscale cursor-not-allowed"
           : selected ? "bg-red text-white border-red cursor-pointer"
-          : "border-slate hover:bg-darkless cursor-pointer",
+          : "border-line hover:bg-surface cursor-pointer",
         dimmed && !selected && !unavailable && "opacity-40"
       )}
     >
       {recommended && (
-        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-red text-white text-xs font-bold px-3 py-0.5 rounded-full uppercase tracking-wide">
+        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-red text-white text-xs font-semibold px-3 py-0.5 rounded-full uppercase tracking-wide">
           Recommended
         </span>
       )}
       <Icon glyph={icon} size={48} className="shrink-0" />
       <div className="flex flex-col items-center text-center gap-1">
-        <span className="font-bold text-lg">{title}</span>
+        <span className="font-semibold text-lg">{title}</span>
         <span className={clsx("text-sm", selected ? "text-white/80" : "text-muted")}>{description}</span>
         {note && (
           <span className={clsx("text-xs italic", selected ? "text-white/60" : "text-muted/70")}>({note})</span>
@@ -128,17 +128,17 @@ function TimePill({ formattedTime, isRecording, displaySeconds }: {
       )}
       onAnimationEnd={() => setPulsing(false)}
     >
-      <div className="relative bg-dark shadow-xl text-xl font-mono font-bold px-8 py-4 flex gap-4 items-center border border-black rounded-[64px] overflow-hidden">
+      <div className="relative bg-canvas shadow-xl text-xl font-mono font-semibold px-8 py-4 flex gap-4 items-center border border-line rounded-[64px] overflow-hidden">
         <div
           className={clsx(
             "rounded-full w-4 h-4 shrink-0",
-            isRecording ? "bg-red animate-blink" : "bg-secondary"
+            isRecording ? "bg-red animate-blink" : "bg-faint"
           )}
         />
         <Morph>{formattedTime}</Morph>
         {isRecording && (
           <div
-            className="absolute bottom-1 left-8 right-8 h-1 rounded-full bg-white/10 overflow-hidden"
+            className="absolute bottom-1 left-8 right-8 h-1 rounded-full bg-tint/10 overflow-hidden"
           >
             <div
               className="h-full bg-red rounded-full transition-[width] duration-1000 linear"
@@ -192,14 +192,14 @@ function CameraPickerPreview({ deviceId }: { deviceId: string }) {
   }, [deviceId]);
 
   if (error)
-    return <p className="w-full aspect-video rounded-lg bg-darker flex items-center justify-center p-4 text-center text-sm text-muted">{error}</p>;
+    return <p className="w-full aspect-video rounded-lg bg-sunken flex items-center justify-center p-4 text-center text-sm text-muted">{error}</p>;
 
   return (
     <video
       ref={videoRef}
       playsInline
       muted
-      className="w-full aspect-video rounded-lg object-cover bg-darker"
+      className="w-full aspect-video rounded-lg object-cover bg-sunken"
       style={{ transform: "scaleX(-1)" }}
     />
   );
@@ -293,11 +293,11 @@ function CameraPickerModal({ onSelect, onClose }: {
                     "flex items-center gap-4 p-4 w-full cursor-pointer transition-colors rounded-lg border text-left",
                     selectedId === device.deviceId
                       ? "bg-red text-white border-red"
-                      : "border-slate hover:bg-darkless"
+                      : "border-line hover:bg-surface"
                   )}
                 >
                   {facingIcon && <Icon glyph={facingIcon} size={32} className="shrink-0" />}
-                  <span className="font-bold">{device.label || `Camera ${i + 1}`}</span>
+                  <span className="font-semibold">{device.label || `Camera ${i + 1}`}</span>
                 </button>
               );
             })}
@@ -306,7 +306,7 @@ function CameraPickerModal({ onSelect, onClose }: {
 
             <button
               onClick={() => selectedId && onSelect(selectedId)}
-              className="w-full bg-red hover:bg-red/90 text-white font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer"
+              className="w-full bg-red hover:bg-red/90 text-white font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer"
             >
               Continue
             </button>
@@ -758,9 +758,9 @@ export default function LookoutRecorder() {
       <RootLayout showHeader={false}>
         <div className="min-h-app flex items-center justify-center px-4 py-12">
           <div className="flex flex-col items-center text-center gap-6 max-w-md">
-            <img src="/images/lookout-icon.png" alt="Lookout" className="w-16 h-16 rounded-2xl" />
+            <img src="/images/lookout-icon.png" alt="Lookout" className="w-16 h-16 rounded-xl" />
             <div className="flex flex-col gap-2">
-              <h1 className="text-2xl font-bold">
+              <h1 className="text-2xl font-semibold">
                 {desktopStarted ? "Recording in Lookout" : probablyNotInstalled ? "Get Lookout" : "Opening Lookout"}
               </h1>
               <p className="text-muted">
@@ -779,16 +779,16 @@ export default function LookoutRecorder() {
                       href={download.url}
                       target={download.url === LOOKOUT_SITE ? "_blank" : undefined}
                       rel="noopener noreferrer"
-                      className="w-full flex items-center justify-center gap-2 bg-red hover:bg-red/90 text-white font-bold py-3 px-6 rounded-lg transition-colors"
+                      className="w-full flex items-center justify-center gap-2 bg-red hover:bg-red/90 text-white font-semibold py-3 px-6 rounded-lg transition-colors"
                     >
                       <Icon glyph="download" size={24} />
                       {download.label}
                     </a>
                     {download.alternative && (
                       <span className="text-sm text-muted">
-                        <a href={download.alternative.url} className="underline hover:text-white">{download.alternative.label}</a>
+                        <a href={download.alternative.url} className="underline hover:text-fg">{download.alternative.label}</a>
                         {" · "}
-                        <a href={LOOKOUT_SITE} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">Other downloads</a>
+                        <a href={LOOKOUT_SITE} target="_blank" rel="noopener noreferrer" className="underline hover:text-fg">Other downloads</a>
                       </span>
                     )}
                   </div>
@@ -799,7 +799,7 @@ export default function LookoutRecorder() {
                     onClick={() => setDesktopLaunched(false)}
                     title="Go back"
                     aria-label="Go back"
-                    className="shrink-0 flex items-center justify-center w-12 h-12 border border-slate hover:bg-darkless rounded-lg transition-colors cursor-pointer"
+                    className="shrink-0 flex items-center justify-center w-12 h-12 border border-line hover:bg-surface rounded-lg transition-colors cursor-pointer"
                   >
                     <Icon glyph="back" size={24} />
                   </button>
@@ -810,8 +810,8 @@ export default function LookoutRecorder() {
                       setNow(Date.now());
                     }}
                     className={clsx(
-                      "flex-1 font-bold py-3 px-6 rounded-lg transition-colors text-center",
-                      probablyNotInstalled ? "border border-slate hover:bg-darkless" : "bg-red hover:bg-red/90 text-white"
+                      "flex-1 font-semibold py-3 px-6 rounded-lg transition-colors text-center",
+                      probablyNotInstalled ? "border border-line hover:bg-surface" : "bg-red hover:bg-red/90 text-white"
                     )}
                   >
                     Open Lookout{probablyNotInstalled ? "" : " again"}
@@ -825,7 +825,7 @@ export default function LookoutRecorder() {
               handoff doesn't fire on its own (a browser that swallows unknown schemes, a fresh install that
               hasn't registered one yet), and this is the only place the link exists to be copied from.
             */}
-            {!desktopStarted && <div className="flex flex-col gap-2 w-full pt-4 border-t border-slate">
+            {!desktopStarted && <div className="flex flex-col gap-2 w-full pt-4 border-t border-line">
               <p className="text-sm text-muted">
                 Still nothing? Copy this link and paste it into Lookout.
               </p>
@@ -894,7 +894,7 @@ export default function LookoutRecorder() {
         <ModalContent>
           <div className="flex flex-col gap-6">
             {resumingDraft ? (
-              <div className="flex items-center gap-3 text-sm bg-darkless border border-slate rounded-lg p-3">
+              <div className="flex items-center gap-3 text-sm bg-surface border border-line rounded-lg p-3">
                 <PauseIcon width={20} height={20} className="shrink-0" />
                 <span className="flex-1 leading-relaxed">
                   Resuming your paused <b>{formatTrackedTime(resumingDraft.trackedSeconds)}</b> recording.
@@ -914,7 +914,7 @@ export default function LookoutRecorder() {
                     onClick={() => dismissNotice(pausedNotice.id)}
                     title="Dismiss"
                     aria-label="Dismiss"
-                    className="shrink-0 text-muted hover:text-text cursor-pointer"
+                    className="shrink-0 text-muted hover:text-fg cursor-pointer"
                   >
                     <Icon glyph="view-close" size={20} />
                   </button>
@@ -924,14 +924,14 @@ export default function LookoutRecorder() {
                   <button
                     onClick={() => finishPaused(pausedNotice)}
                     disabled={finishingPaused}
-                    className="flex-1 bg-red hover:bg-red/90 text-white font-bold py-2 px-3 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex-1 bg-red hover:bg-red/90 text-white font-semibold py-2 px-3 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {finishingPaused ? "Finishing..." : "Finish & publish"}
                   </button>
                   <button
                     onClick={() => resumeDraft(pausedNotice)}
                     disabled={finishingPaused}
-                    className="flex-1 border border-slate hover:bg-darkless font-bold py-2 px-3 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex-1 border border-line hover:bg-surface font-semibold py-2 px-3 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Resume
                   </button>
@@ -966,7 +966,7 @@ export default function LookoutRecorder() {
             )}
 
             {!showBrowserOption && !screenModeBlocked && browserHiddenVariant === "link-above" && (
-              <button onClick={revealBrowserOption} className="self-end -mb-3 text-sm text-muted underline hover:text-white transition-colors cursor-pointer">
+              <button onClick={revealBrowserOption} className="self-end -mb-3 text-sm text-muted underline hover:text-fg transition-colors cursor-pointer">
                 Record in browser (less stable)
               </button>
             )}
@@ -1018,7 +1018,7 @@ export default function LookoutRecorder() {
             </div>
 
             {showDesktopUnavailableNotice && (
-              <div role="alert" className="flex items-start gap-3 text-sm bg-darkless border border-slate rounded-lg p-3">
+              <div role="alert" className="flex items-start gap-3 text-sm bg-surface border border-line rounded-lg p-3">
                 <Icon glyph="info" size={20} className="shrink-0 mt-0.5" />
                 <span className="leading-relaxed">
                   The Lookout desktop app isn&apos;t available on {platform === "chromeos" ? "Chromebooks" : "phones and tablets"}.
@@ -1046,7 +1046,7 @@ export default function LookoutRecorder() {
                   {!desktopUnavailable && (
                     <button
                       onClick={() => { setSelectedMode("desktop"); setConfirmingBrowser(false); }}
-                      className="flex-1 bg-red hover:bg-red/90 text-white font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer"
+                      className="flex-1 bg-red hover:bg-red/90 text-white font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer"
                     >
                       Use Desktop
                     </button>
@@ -1055,8 +1055,8 @@ export default function LookoutRecorder() {
                     onClick={() => handleStart()}
                     disabled={isCreating}
                     className={clsx(
-                      "flex-1 font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
-                      desktopUnavailable ? "bg-red hover:bg-red/90 text-white" : "border border-slate hover:bg-darkless"
+                      "flex-1 font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
+                      desktopUnavailable ? "bg-red hover:bg-red/90 text-white" : "border border-line hover:bg-surface"
                     )}
                   >
                     {isCreating ? "Setting up..." : selectedMode === "camera" ? "Try Camera anyway" : "Try Browser anyway"}
@@ -1067,14 +1067,14 @@ export default function LookoutRecorder() {
               <button
                 onClick={() => handleStart()}
                 disabled={isCreating}
-                className="w-full bg-red hover:bg-red/90 text-white font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full bg-red hover:bg-red/90 text-white font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isCreating ? "Setting up..." : selectedMode === "desktop" ? "Open Lookout" : resumingDraft ? "Resume Recording" : "Start Recording"}
               </button>
             )}
 
             {!showBrowserOption && !screenModeBlocked && browserHiddenVariant === "link-below" && (
-              <button onClick={revealBrowserOption} className="self-center text-sm text-muted underline hover:text-white transition-colors cursor-pointer">
+              <button onClick={revealBrowserOption} className="self-center text-sm text-muted underline hover:text-fg transition-colors cursor-pointer">
                 Record in browser (less stable)
               </button>
             )}
@@ -1100,7 +1100,7 @@ export default function LookoutRecorder() {
                   setSelectedMode("desktop");
                   setShowBrowserWarning(false);
                 }}
-                className="flex-1 bg-red hover:bg-red/90 text-white font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer"
+                className="flex-1 bg-red hover:bg-red/90 text-white font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer"
               >
                 Use Desktop
               </button>
@@ -1110,7 +1110,7 @@ export default function LookoutRecorder() {
                   handleStart({ warningAccepted: true });
                 }}
                 disabled={isCreating}
-                className="flex-1 border border-slate hover:bg-darkless font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 border border-line hover:bg-surface font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Continue with Browser
               </button>
@@ -1139,7 +1139,7 @@ export default function LookoutRecorder() {
                 setConfirmingBrowser(false);
                 setShowMaintenanceNotice(false);
               }}
-              className="w-full bg-red hover:bg-red/90 text-white font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer"
+              className="w-full bg-red hover:bg-red/90 text-white font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer"
             >
               Use Desktop
             </button>
@@ -1453,13 +1453,13 @@ function LapseRecorder({ draftId, lookoutToken, apiBaseUrl, fullCaptureUrl, onSh
               <div className="flex flex-col sm:flex-row gap-3">
                 <button
                   onClick={stopRecording}
-                  className="flex-1 border border-slate hover:bg-darkless font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer"
+                  className="flex-1 border border-line hover:bg-surface font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer"
                 >
                   Stop recording
                 </button>
                 <button
                   onClick={handleStartSharing}
-                  className="flex-1 bg-red hover:bg-red/90 text-white font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer"
+                  className="flex-1 bg-red hover:bg-red/90 text-white font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer"
                 >
                   Share screen &amp; resume
                 </button>
@@ -1481,10 +1481,10 @@ function LapseRecorder({ draftId, lookoutToken, apiBaseUrl, fullCaptureUrl, onSh
     const formattedTime = formatTrackedTime(state.displaySeconds);
     return (
       <RootLayout showHeader={false}>
-        <div className="flex w-screen h-app bg-dark p-8 relative">
+        <div className="flex w-screen h-app bg-canvas p-8 relative">
           <TimePill formattedTime={formattedTime} isRecording={false} displaySeconds={state.displaySeconds} />
 
-          <div className="z-10 absolute right-12 top-1/2 -translate-y-1/2 bg-dark border border-black rounded-[48px] shadow-xl px-2.5 py-11 flex flex-col gap-8">
+          <div className="z-10 absolute right-12 top-1/2 -translate-y-1/2 bg-canvas border border-line rounded-[48px] shadow-xl px-2.5 py-11 flex flex-col gap-8">
             <PillControlButton onClick={handleStartSharing}>
               <RecordIcon className="p-3" width={48} height={48} />
             </PillControlButton>
@@ -1498,7 +1498,7 @@ function LapseRecorder({ draftId, lookoutToken, apiBaseUrl, fullCaptureUrl, onSh
             {state.previewStream ? (
               <CameraPreviewVideo stream={state.previewStream} />
             ) : (
-              <div className="text-secondary text-lg">Starting camera...</div>
+              <div className="text-muted text-lg">Starting camera...</div>
             )}
           </div>
         </div>
@@ -1511,10 +1511,10 @@ function LapseRecorder({ draftId, lookoutToken, apiBaseUrl, fullCaptureUrl, onSh
 
   return (
     <RootLayout showHeader={false}>
-      <div className="flex w-screen h-app bg-dark p-8 relative">
+      <div className="flex w-screen h-app bg-canvas p-8 relative">
         <TimePill formattedTime={formattedTime} isRecording={state.isRecording} displaySeconds={state.displaySeconds} />
 
-        <div className="z-10 absolute right-12 top-1/2 -translate-y-1/2 bg-dark border border-black rounded-[48px] shadow-xl px-2.5 py-11 flex flex-col gap-8">
+        <div className="z-10 absolute right-12 top-1/2 -translate-y-1/2 bg-canvas border border-line rounded-[48px] shadow-xl px-2.5 py-11 flex flex-col gap-8">
           <PillControlButton onClick={togglePause}>
             {state.status === "paused"
               ? <RecordIcon className="p-3" width={48} height={48} />
@@ -1532,7 +1532,7 @@ function LapseRecorder({ draftId, lookoutToken, apiBaseUrl, fullCaptureUrl, onSh
           ) : captureUrl ? (
             <CapturePreviewImage src={captureUrl} />
           ) : (
-            <div className="text-secondary text-lg">
+            <div className="text-muted text-lg">
               {state.isSharing ? "Waiting for first screenshot..." : ""}
             </div>
           )}

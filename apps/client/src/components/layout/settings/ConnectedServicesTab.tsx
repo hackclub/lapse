@@ -111,11 +111,11 @@ export function ConnectedServicesTab({ isVisible }: { isVisible: boolean }) {
                 const grouped = groupScopes(grant.scopes);
                 return (
                   <div key={grant.id} className={clsx(
-                    "border border-slate rounded-2xl bg-darker p-4",
+                    "border border-line rounded-xl bg-sunken p-4",
                     "flex flex-col gap-3"
                   )}>
                     <div className="flex flex-col">
-                      <span className="font-bold text-lg">{grant.serviceName}</span>
+                      <span className="font-semibold text-lg">{grant.serviceName}</span>
                       <span className="text-xs text-muted">Connected {new Date(grant.createdAt).toLocaleDateString()}</span>
                       {grant.lastUsedAt && (
                         <span className="text-xs text-muted">Last used {new Date(grant.lastUsedAt).toLocaleDateString()}</span>
