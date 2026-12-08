@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 /*
- * Lapse's palette follows Lookout's (vendor/lookout/clients/react/src/ui/theme.ts): Adwaita's neutral greys in the
- * dark theme, near-white in the light one, with text tiers and hairlines drawn as translucent ink so they sit right
+ * Lapse's palette follows Lookout's (vendor/lookout/clients/react/src/ui/theme.ts and the desktop app's theme.rs).
+ * The dark theme is the slate navy Lookout's desktop window shows on Windows, where Mica tints its surfaces; the
+ * light one is Lookout's near-white, with text tiers and hairlines drawn as translucent ink so they sit right
  * on any surface. The accent and status hues are Lookout's too: blue for anything primary or selected, red only for
  * errors, destructive actions and recording.
  *
@@ -14,19 +15,19 @@
 [data-theme="dark"] {
     color-scheme: dark;
 
-    --ui-canvas: #242424;
-    --ui-panel: #1e1e1e;
-    --ui-surface: #363636;
-    --ui-surface-hover: #3e3e3e;
-    --ui-sunken: #1a1a1a;
+    --ui-canvas: #232a3a;
+    --ui-panel: #232a3a;
+    --ui-surface: #333844;
+    --ui-surface-hover: #3c414e;
+    --ui-sunken: #1c2230;
     --ui-line: rgb(255 255 255 / 0.12);
     --ui-line-strong: rgb(255 255 255 / 0.22);
     --ui-fg: #ffffff;
     --ui-muted: rgb(255 255 255 / 0.7);
-    --ui-faint: rgb(255 255 255 / 0.5);
+    --ui-faint: rgb(255 255 255 / 0.55);
     --ui-tint: #ffffff;
     --ui-backdrop: rgb(0 0 0 / 0.55);
-    --ui-shadow: rgb(0 0 0 / 0.5);
+    --ui-shadow: rgb(0 0 0 / 0.45);
 
     --ui-accent: #3b82f6;
     --ui-red: #ef4444;
@@ -55,7 +56,7 @@
         --ui-line-strong: rgb(0 0 0 / 0.22);
         --ui-fg: rgb(0 0 0 / 0.85);
         --ui-muted: rgb(0 0 0 / 0.65);
-        --ui-faint: rgb(0 0 0 / 0.45);
+        --ui-faint: rgb(0 0 0 / 0.55);
         --ui-tint: #000000;
         --ui-backdrop: rgb(0 0 0 / 0.35);
         --ui-shadow: rgb(0 0 0 / 0.12);
@@ -86,7 +87,7 @@
     --ui-line-strong: rgb(0 0 0 / 0.22);
     --ui-fg: rgb(0 0 0 / 0.85);
     --ui-muted: rgb(0 0 0 / 0.65);
-    --ui-faint: rgb(0 0 0 / 0.45);
+    --ui-faint: rgb(0 0 0 / 0.55);
     --ui-tint: #000000;
     --ui-backdrop: rgb(0 0 0 / 0.35);
     --ui-shadow: rgb(0 0 0 / 0.12);
@@ -120,6 +121,13 @@
     @keyframes blink {
         0%, 75%, 100% { opacity: 1; }
         50% { opacity: 0; }
+    }
+
+    /* Lookout's Overlay entrance: a 160 ms fade while it settles 10 px up from 99%. */
+    --animate-overlay-in: overlay-in 0.24s cubic-bezier(0.23, 1, 0.32, 1);
+    @keyframes overlay-in {
+        from { opacity: 0; translate: 0 10px; scale: 0.99; }
+        to { opacity: 1; translate: 0 0; scale: 1; }
     }
 
     --animate-capture-pulse: capture-pulse 0.6s ease-out;
@@ -281,12 +289,12 @@ body {
    instead, so its lit edges are transparent and its shadows (`--admin-shade`) much softer. */
 :root,
 [data-theme="dark"] {
-    --admin-panel: #2b2b2b;
-    --admin-line: #3a3a3a;
-    --admin-control: #333333;
-    --admin-sunken: #1f1f1f;
-    --admin-float: #2e2e2e;
-    --admin-thumb: #404040;
+    --admin-panel: #2a3141;
+    --admin-line: #3a4152;
+    --admin-control: #333a4a;
+    --admin-sunken: #1c2230;
+    --admin-float: #2c3344;
+    --admin-thumb: #3e4556;
     --admin-lit: rgb(255 255 255 / 0.06);
     --admin-shade: rgb(0 0 0 / 0.35);
     --admin-shade-deep: rgb(0 0 0 / 0.65);

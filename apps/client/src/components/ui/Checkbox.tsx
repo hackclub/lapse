@@ -22,10 +22,10 @@ export function Checkbox({ label, description, checked, onChange, disabled, mono
     >
       <div className="flex items-center gap-2">
         <div
-          className={`shrink-0 w-5 h-5 rounded border transition-colors flex items-center justify-center ${
+          className={`shrink-0 w-5 h-5 rounded-md border transition-colors flex items-center justify-center ${
             checked
               ? "bg-accent border-accent"
-              : "bg-canvas border-line"
+              : "bg-surface border-line-strong"
           }`}
         >
           {checked && (

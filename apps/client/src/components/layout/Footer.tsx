@@ -1,3 +1,4 @@
+import NextImage from "next/image";
 import { TimeAgo } from "@/components/TimeAgo";
 import { Link } from "@/components/ui/Link";
 
@@ -32,36 +33,55 @@ export function Footer() {
 
   const hasValidBuild = commitShort && commitShort !== "dev" && buildDate > 0;
 
+  // Lookout's footer: the Hack Club flag over a line or two of small print, all of it quiet.
   return (
-    <footer className="py-16 text-faint text-center space-y-2">
-      <p>
-        A Hack Club production.
-        {hasValidBuild ? (
-          <>
-            {" "}Build{" "}
-            <Link 
-              href={`https://github.com/hackclub/lapse/commit/${BUILD_INFO.commitId}`}
-              content={commitShort}
-              newTab
-            />
-            {" "}from <TimeAgo date={buildDate} />.
-          </>
-        ) : null}
-        {" "}Report issues at <Link newTab href="https://github.com/hackclub/lapse" />.
-        {" "}See how Lapse is doing on the <Link href="/stats" content="stats page" newTab={false} />.
-      </p>
+    <footer className="flex flex-col items-center gap-1.5 py-16 px-6 text-center text-xs text-faint">
+      {/* The stock mark is a black flag with the wordmark in white, so the dark theme inverts it, as Lookout does. */}
+      <a
+        href="https://hackclub.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="block mb-2 opacity-70 transition-opacity hover:opacity-100"
+      >
+        <NextImage
+          src="/images/hack-club-flag.svg"
+          alt="Hack Club"
+          width={110}
+          height={38}
+          className="block w-27.5 h-auto dark:invert"
+        />
+      </a>
+
       {contributors.length > 0 ? (
-        <p>
-          Built with <span className="text-red px-1">❤︎</span> by{" "}
+        <p className="text-muted">
+          Made with <span className="text-red">❤︎</span> by{" "}
           {contributors.map((c, i) => (
             <span key={c.name}>
               {i > 0 && (i === contributors.length - 1 ? ", and " : ", ")}
               <ContributorLink name={c.name} github={c.github} />
             </span>
           ))}
-          .
+          {" "}at Hack Club
         </p>
-      ) : null}
+      ) : (
+        <p className="text-muted">Made with <span className="text-red">❤︎</span> by teens at Hack Club</p>
+      )}
+
+      <p className="max-w-2xl">
+        {hasValidBuild ? (
+          <>
+            Build{" "}
+            <Link
+              href={`https://github.com/hackclub/lapse/commit/${BUILD_INFO.commitId}`}
+              content={commitShort}
+              newTab
+            />
+            {" "}from <TimeAgo date={buildDate} /> ·{" "}
+          </>
+        ) : null}
+        Report issues on <Link newTab href="https://github.com/hackclub/lapse" content="GitHub" /> ·{" "}
+        <Link href="/stats" content="Stats" newTab={false} />
+      </p>
     </footer>
   );
 }
