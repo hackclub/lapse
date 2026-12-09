@@ -7,62 +7,15 @@ import { navigateTo } from "@/navigation";
 import { Morph } from "@/components/ui/Morph";
 import { useRouter } from "next/router";
 
-/**
- * Lookout's button variants. `regular` is its secondary, `destructive` an outlined danger for actions that delete
- * something, and `error` the outlined red used inside error notices. `warning`, `success` and `danger` are the solid
- * status fills its recorder uses for Pause, Resume and Stop.
- */
 export type ButtonKind =
   "primary" |
   "regular" |
-  "ghost" |
   "destructive" |
-  "error" |
-  "warning" |
-  "success" |
-  "danger";
+  "error";
 
-/** Lookout's sizes: `sm` for dense rows and cards, `md` for dialogs, `lg` (the default) for a page's main actions. */
-export type ButtonSize = "sm" | "md" | "lg";
-
-export function buttonClasses({ kind = "regular", size = "lg", disabled = false, iconOnly = false }: {
-  kind?: ButtonKind;
-  size?: ButtonSize;
-  disabled?: boolean;
-  iconOnly?: boolean;
-}) {
-  return clsx(
-    "flex items-center justify-center border font-semibold text-nowrap flex-nowrap select-none",
-    "transition-[background-color,border-color,color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
-    "focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1",
-    size === "sm" && clsx("h-8 gap-1.5 rounded-lg text-xs", iconOnly ? "w-8" : "px-3"),
-    size === "md" && clsx("h-9 gap-2 rounded-lg text-[13px]", iconOnly ? "w-9" : "px-4"),
-    size === "lg" && clsx("h-11 gap-2 rounded-lg text-[15px]", iconOnly ? "w-11" : "px-6"),
-    kind === "primary" && "bg-accent border-transparent text-white",
-    kind === "regular" && "bg-surface border-line text-fg",
-    kind === "ghost" && "bg-transparent border-transparent text-fg",
-    kind === "destructive" && "bg-surface border-red text-red",
-    kind === "error" && (disabled ? "border-line text-red" : "border-red text-red"),
-    kind === "warning" && "bg-yellow border-transparent text-black",
-    kind === "success" && "bg-green border-transparent text-white",
-    kind === "danger" && "bg-red border-transparent text-white",
-    disabled
-      ? "cursor-not-allowed opacity-60"
-      : clsx(
-        "cursor-pointer active:scale-[0.96]",
-        kind === "primary" && "hover:bg-accent-hover",
-        kind === "regular" && "hover:bg-surface-hover hover:border-line-strong",
-        kind === "ghost" && "hover:bg-tint/10",
-        (kind === "destructive" || kind === "error") && "hover:bg-red/10",
-        (kind === "warning" || kind === "success" || kind === "danger") && "hover:brightness-110"
-      )
-  );
-}
-
-export function Button({ children, kind, size, disabled, onClick, href, className, icon, title, morph = true }: PropsWithChildren<
+export function Button({ children, kind, disabled, onClick, href, className, icon, title, morph = true }: PropsWithChildren<
   {
     kind?: ButtonKind,
-    size?: ButtonSize,
     disabled?: boolean,
     className?: string,
     icon?: IconGlyph | JSX.Element,
@@ -80,11 +33,6 @@ export function Button({ children, kind, size, disabled, onClick, href, classNam
   const router = useRouter();
 
   kind ??= "regular";
-  size ??= "lg";
-
-  const iconSize = children
-    ? { sm: 16, md: 18, lg: 20 }[size]
-    : { sm: 24, md: 26, lg: 36 }[size];
 
   function handleClick(e: MouseEvent) {
     if (disabled)
@@ -110,13 +58,24 @@ export function Button({ children, kind, size, disabled, onClick, href, classNam
       onAuxClick={handleAuxClick}
       title={title}
       aria-label={!children ? title : undefined}
-      disabled={disabled}
-      className={clsx(buttonClasses({ kind, size, disabled, iconOnly: !children }), className)}
+      className={clsx(
+        "flex items-center gap-2 justify-center rounded-2xl h-12 font-bold text-nowrap flex-nowrap",
+        children ? "px-8" : "w-12",
+        "cursor-pointer transition-all",
+        (kind == "primary") && "bg-red text-white",
+        (kind == "regular") && "bg-dark border-slate border shadow text-white",
+        (kind == "destructive") && "bg-dark border-red border shadow text-red",
+        (kind == "error") && "border-red border shadow text-red",
+        (kind == "error" && disabled) && "border-slate",
+        (kind != "error" && disabled) && "bg-darkless!",
+        (!disabled) && "hover:scale-[102%] active:scale-[98%]",
+        className
+      )}
     >
       { icon &&
         (
           typeof icon === "string"
-            ? <Icon glyph={icon} width={iconSize} height={iconSize} />
+            ? <Icon glyph={icon} width={children ? 20 : 36} height={children ? 20 : 36} />
             : icon
         )
       }

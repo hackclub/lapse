@@ -30,7 +30,7 @@ export function SettingsView({ isOpen, setIsOpen }: {
 
   return (
     <>
-      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} className="max-sm:[&>section]:h-[88dvh] sm:[&>section]:min-h-[70vh] sm:[&>section]:max-w-[52rem]">
+      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} className="sm:[&>section]:min-h-[70vh]">
         <ModalHeader
           icon="settings"
           title="Settings"
@@ -39,34 +39,34 @@ export function SettingsView({ isOpen, setIsOpen }: {
           onClose={() => setIsOpen(false)}
         />
 
-        <div className="flex flex-col sm:flex-row flex-1 overflow-hidden border-t border-line mt-4">
-          <nav className="flex sm:flex-col gap-1 p-2 sm:p-3 border-b sm:border-b-0 sm:border-r border-line sm:min-w-48 shrink-0 overflow-x-auto">
+        <div className="flex flex-1 overflow-hidden">
+          <nav className="flex flex-col gap-1 p-3 border-r border-black min-w-48 shrink-0">
             {tabs.filter(tab => tab.id !== "admin" || isAdmin).map(tab => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={clsx(
-                  "flex items-center gap-2.5 px-3 py-2 text-[13px] rounded-lg cursor-pointer transition-colors text-left shrink-0",
+                  "flex items-center gap-3 px-4 py-2.5 text-base rounded-lg cursor-pointer transition-colors text-left",
                   activeTab === tab.id
-                    ? "bg-tint/10 text-fg font-semibold"
-                    : "text-muted hover:text-fg hover:bg-tint/5"
+                    ? "bg-red text-white"
+                    : "text-muted hover:text-white hover:bg-darkless"
                 )}
               >
-                <Icon glyph={tab.icon} size={18} className={clsx(activeTab === tab.id && "text-accent")} />
+                <Icon glyph={tab.icon} size={20} />
                 {tab.label}
               </button>
             ))}
 
             <button
               onClick={() => setIsSignOutOpen(true)}
-              className="flex items-center gap-2.5 px-3 py-2 sm:mt-auto text-[13px] rounded-lg cursor-pointer transition-colors text-left shrink-0 text-muted hover:text-red hover:bg-red/10"
+              className="flex items-center gap-3 px-4 py-2.5 mt-auto text-base rounded-lg cursor-pointer transition-colors text-left text-muted hover:text-red hover:bg-darkless"
             >
-              <Icon glyph="door-leave" size={18} />
+              <Icon glyph="door-leave" size={20} />
               Sign out
             </button>
           </nav>
 
-          <ModalContent className="flex-1 !py-6">
+          <ModalContent className="flex-1 !py-8">
             {activeTab === "services" && <ConnectedServicesTab isVisible={isOpen} />}
             {activeTab === "apps" && <DeveloperAppsTab isVisible={isOpen} />}
             {activeTab === "devices" && <DevicesTab isVisible={isOpen} />}

@@ -1,7 +1,7 @@
 import NextLink from "next/link";
 import type { GetStaticPaths, GetStaticProps } from "next";
 import { useRouter } from "next/router";
-import { useEffect, useState, type PropsWithChildren } from "react";
+import { useEffect, useState } from "react";
 import clsx from "clsx";
 import Icon from "@hackclub/icons";
 import { Skeleton, SkeletonBox } from "skullet/react";
@@ -28,6 +28,7 @@ import { TextareaInput } from "@/components/ui/TextareaInput";
 import { VisibilityPicker } from "@/components/layout/VisibilityPicker";
 import { Badge } from "@/components/ui/Badge";
 import { HackatimeProjectLink, StatusBadge, timelapseStatus } from "@/components/ui/AdminOnly";
+import { Bullet } from "@/components/ui/Bullet";
 import { TimeAgo } from "@/components/TimeAgo";
 import { CommentSection } from "@/components/entity/CommentSection";
 import { TimelapsePlayer } from "@/components/entity/TimelapsePlayer";
@@ -36,9 +37,10 @@ import { formatDuration, sleep } from "@hackclub/lapse-shared";
 import { SAMPLE_TIMELAPSE } from "@/samples";
 
 /*
-  The video sits in a rounded well inside the page's margins, as it does in Lookout's session view, and its height is
-  capped so that the title and author underneath it are still on screen when the page loads. A window wider than 16:9
-  therefore ends up with the video centred in a band of black.
+  The video runs the full width of the window, and its height is capped so that the title and author underneath it
+  are still on screen when the page loads. A window wider than 16:9 therefore ends up with the video centred in a
+  band of black - the same trade YouTube's theatre mode makes, and the reason it feels like a screening rather than
+  a page with a video on it.
 */
 const THEATRE_MAX_HEIGHT = "max-h-[calc(100dvh_-_20rem)]";
 const THEATRE_BAND = `w-full aspect-video ${THEATRE_MAX_HEIGHT}`;
@@ -267,39 +269,38 @@ export default function Page({ initialTimelapse }: Props) {
     >
       <div className="w-full flex flex-col pb-16">
         {/*
-          The video comes first; everything else is arranged underneath in the order someone actually wants it: what
-          this is, who made it, and how much of their time it took.
+          The video is the page, and it gets the whole width of the window to be it in. Everything else is arranged
+          underneath in the order someone actually wants it: what this is, who made it, and how much of their time it
+          took.
         */}
-        <div className="w-full max-w-[80rem] mx-auto px-4 sm:px-12 pt-1">
-        <div className="rounded-xl overflow-hidden bg-[#000] border border-line">
         { !timelapse ? (
           // The band is sized by its classes, so the box's own default width and height are cleared to let them through.
           <SkeletonBox radius={0} className={clsx(THEATRE_BAND, "block")} style={{ width: undefined, height: undefined }} />
         ) : timelapse.blocker && !viewBlocked ? (
-          <div data-theme="dark" className={clsx(THEATRE_BAND, "bg-[#000] flex flex-col items-center justify-center gap-5 px-6 text-center")}>
+          <div className={clsx(THEATRE_BAND, "bg-[#000] flex flex-col items-center justify-center gap-5 px-6 text-center")}>
             <Icon glyph="forbidden" size={48} className="text-muted" />
-            <p className="text-muted text-lg sm:text-xl max-w-2xl whitespace-pre-wrap wrap-break-word">{timelapse.blocker}</p>
+            <p className="text-secondary text-lg sm:text-xl max-w-2xl whitespace-pre-wrap wrap-break-word">{timelapse.blocker}</p>
 
             { timelapse.playbackUrl && (
               <button
                 onClick={() => setViewBlocked(true)}
-                className="text-muted underline decoration-dashed underline-offset-4 cursor-pointer hover:text-fg transition-colors"
+                className="text-muted underline decoration-dashed underline-offset-4 cursor-pointer hover:text-secondary transition-colors"
               >
                 View it anyway
               </button>
             ) }
           </div>
         ) : !timelapse.playbackUrl ? (
-          <div data-theme="dark" className={clsx(THEATRE_BAND, "bg-[#000] flex flex-col items-center justify-center gap-5 px-6 text-center")}>
+          <div className={clsx(THEATRE_BAND, "bg-[#000] flex flex-col items-center justify-center gap-5 px-6 text-center")}>
             { hasFailed ? (
               <>
                 <Icon glyph="important" size={48} className="text-red" />
-                <p className="text-muted text-lg sm:text-xl">This timelapse could not be processed.</p>
+                <p className="text-secondary text-lg sm:text-xl">This timelapse could not be processed.</p>
               </>
             ) : (
               <>
-                <div className="w-12 h-12 rounded-full border-4 border-tint/20 border-t-fg animate-spin" />
-                <p className="text-muted text-lg sm:text-xl">This timelapse is processing - hold on!</p>
+                <div className="w-12 h-12 rounded-full border-4 border-white/20 border-t-white animate-spin" />
+                <p className="text-secondary text-lg sm:text-xl">This timelapse is processing - hold on!</p>
               </>
             ) }
           </div>
@@ -312,10 +313,8 @@ export default function Page({ initialTimelapse }: Props) {
             className={THEATRE_MAX_HEIGHT}
           />
         ) }
-        </div>
-        </div>
 
-        <div className="w-full max-w-[80rem] mx-auto flex flex-col gap-4 px-4 sm:px-12 pt-5">
+        <div className="w-full max-w-[80rem] mx-auto flex flex-col gap-3 px-4 sm:px-12 pt-5 sm:pt-6">
           <Skeleton data={timelapse} sample={SAMPLE_TIMELAPSE} label="Loading timelapse">
             {t => (
               <div className="flex flex-col gap-3">
@@ -325,14 +324,14 @@ export default function Page({ initialTimelapse }: Props) {
                   break between the title and the person who made it.
                 */}
                 <div className="flex items-center gap-3 flex-wrap min-w-0">
-                  <h1 className="text-xl sm:text-2xl font-semibold text-fg leading-tight wrap-break-word min-w-0">
+                  <h1 className="text-2xl sm:text-3xl font-bold text-smoke leading-tight wrap-break-word min-w-0">
                     {t.name}
                   </h1>
 
                   { adminView.enabled ? (
                     <StatusBadge status={timelapseStatus(t)} />
                   ) : t.visibility === "UNLISTED" && (
-                    <Badge variant="default">Unlisted</Badge>
+                    <Badge variant="default">UNLISTED</Badge>
                   ) }
                 </div>
 
@@ -344,12 +343,52 @@ export default function Page({ initialTimelapse }: Props) {
                     <div className="flex flex-col min-w-0 leading-tight gap-1">
                       <NextLink
                         href={`/user/@${t.owner.handle}`}
-                        className="font-semibold text-fg truncate hover:underline"
+                        className="font-bold text-white truncate hover:underline"
                       >
                         @{t.owner.displayName}
                       </NextLink>
 
-                      <TimeAgo date={t.createdAt} className="text-xs text-faint" />
+                      {/*
+                        One line of facts about the recording, set at the size facts deserve. The tracked time is the only
+                        one of them anybody came here for, so it's the only one carrying any weight - and it's spelled out
+                        ("2h 34m") rather than clocked, because it isn't a position in the video.
+                      */}
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-secondary min-w-0">
+                        <TimeAgo date={t.createdAt} />
+
+                        <Bullet />
+
+                        <span className="flex items-center gap-1.5">
+                          <Icon glyph="stopwatch" size={16} className="shrink-0" />
+
+                          <b className="text-white">
+                            <Duration seconds={t.duration} format="long" />
+                          </b>
+
+                          tracked
+                        </span>
+
+                        { t.private?.hackatimeProject && (
+                          <>
+                            <Bullet />
+
+                            <span className="flex items-center gap-1.5 min-w-0">
+                              on Hackatime as
+                              { adminView.isAdmin && t.owner.hackatimeId ? (
+                                <HackatimeProjectLink
+                                  hackatimeId={t.owner.hackatimeId}
+                                  project={t.private.hackatimeProject}
+                                  className="truncate"
+                                />
+                              ) : (
+                                <code className="font-mono text-smoke truncate">
+                                  {t.private.hackatimeProject}
+                                </code>
+                              ) }
+                            </span>
+                          </>
+                        ) }
+                      </div>
                     </div>
                   </div>
 
@@ -357,8 +396,8 @@ export default function Page({ initialTimelapse }: Props) {
                     { isOwned ? (
                       <>
                         <Button
-                          className="h-9! px-3.5! text-sm!"
-                          icon={<Icon glyph="edit" size={20} />}
+                          className="px-6!"
+                          icon={<Icon glyph="edit" size={24} />}
                           onClick={handleEdit}
                         >
                           Edit
@@ -366,8 +405,8 @@ export default function Page({ initialTimelapse }: Props) {
 
                         { canSyncHackatime && t.playbackUrl && !t.private?.hackatimeProject && (
                           <Button
-                            className="h-9! px-3.5! text-sm!"
-                            icon={<Icon glyph="history" size={20} />}
+                            className="px-6!"
+                            icon={<Icon glyph="history" size={24} />}
                             onClick={() => setHackatimeModalOpen(true)}
                           >
                             <span className="hidden sm:inline">Sync with </span>Hackatime
@@ -376,47 +415,23 @@ export default function Page({ initialTimelapse }: Props) {
                       </>
                     ) : (
                       <Button
-                        className="size-9!"
                         title="Report this timelapse"
-                        icon={<Icon glyph="flag-fill" size={20} />}
+                        icon={<Icon glyph="flag-fill" size={24} />}
                         onClick={() => alert("Sorry, not implemented yet!")}
                       />
                     ) }
 
                     <Button
-                      className={clsx("size-9!", linkCopied && "text-green!")}
+                      className={clsx(linkCopied && "text-green!")}
                       title={linkCopied ? "Link copied!" : "Copy a link to this timelapse"}
-                      icon={<Icon glyph={linkCopied ? "checkmark" : "link"} size={20} />}
+                      icon={<Icon glyph={linkCopied ? "checkmark" : "link"} size={24} />}
                       onClick={handleCopyLink}
                     />
                   </div>
                 </div>
 
-                {/* Lookout's stat tiles: the figure large, what it is small underneath. */}
-                <div className="flex flex-wrap gap-3">
-                  <StatTile label="Tracked time">
-                    <Duration seconds={t.duration} format="long" />
-                  </StatTile>
-
-                  { t.private?.hackatimeProject && (
-                    <StatTile label="Hackatime project">
-                      { adminView.isAdmin && t.owner.hackatimeId ? (
-                        <HackatimeProjectLink
-                          hackatimeId={t.owner.hackatimeId}
-                          project={t.private.hackatimeProject}
-                          className="truncate"
-                        />
-                      ) : (
-                        <code className="font-mono text-base truncate">
-                          {t.private.hackatimeProject}
-                        </code>
-                      ) }
-                    </StatTile>
-                  ) }
-                </div>
-
                 { t.description.trim().length > 0 && (
-                  <p className="text-fg leading-relaxed wrap-break-word">
+                  <p className="text-smoke leading-relaxed wrap-break-word">
                     {markdownToJsx(t.description)}
                   </p>
                 ) }
@@ -458,7 +473,7 @@ export default function Page({ initialTimelapse }: Props) {
 
           {/* Comments are the least of what anyone comes here for, so they go last, under a rule and nothing else. */}
           { timelapse && (
-            <div className="border-t border-line pt-5">
+            <div className="border-t border-black pt-5">
               <CommentSection
                 timelapseId={timelapse.id}
                 comments={localComments}
@@ -504,7 +519,7 @@ export default function Page({ initialTimelapse }: Props) {
             {isUpdating ? "Updating..." : "Update"}
           </Button>
 
-          <div className="flex flex-col gap-2 pt-4 border-t border-line">
+          <div className="flex flex-col gap-2 pt-4 border-t border-slate">
             <Button onClick={handleDeleteTimelapse} disabled={isDeleting} kind="destructive">
               <Icon glyph="delete" size={24} />
               {isDeleting ? "Deleting..." : "Delete Timelapse"}
@@ -543,14 +558,5 @@ export default function Page({ initialTimelapse }: Props) {
         message={error || ""}
       />
     </RootLayout>
-  );
-}
-
-function StatTile({ label, children }: PropsWithChildren<{ label: string }>) {
-  return (
-    <div className="flex flex-col items-center justify-center gap-1 flex-1 min-w-40 max-w-80 px-6 py-3 rounded-xl border border-line bg-surface">
-      <span className="flex items-center h-8 max-w-full text-lg font-semibold text-fg tabular-nums">{children}</span>
-      <span className="text-[11px] text-faint">{label}</span>
-    </div>
   );
 }

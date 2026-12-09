@@ -11,7 +11,7 @@ import { TimeAgo } from "@/components/TimeAgo";
 import { navigateTo } from "@/navigation";
 import { isOptimizableImage } from "@/remoteImages";
 
-import { PauseGlyph } from "@/components/ui/MediaGlyphs";
+import PauseIcon from "@/assets/icons/pause.svg";
 
 /** Laid out like `TimelapseCard`, so it sits naturally above the feed - with a Publish badge where the duration would be. */
 function ReadyCard({ draft, index }: {
@@ -31,9 +31,9 @@ function ReadyCard({ draft, index }: {
       onClick={e => navigateTo(router, href, e)}
       onAuxClick={e => e.button === 1 && navigateTo(router, href, e)}
       role="button"
-      className="group flex flex-col h-full cursor-pointer overflow-hidden rounded-xl border border-line bg-surface transition-[border-color] duration-150 hover:border-line-strong"
+      className="group flex flex-col gap-4 sm:gap-5 cursor-pointer sm:max-w-80"
     >
-      <div role="img" className="relative w-full aspect-video bg-sunken overflow-hidden">
+      <div role="img" className="relative w-full aspect-video rounded-lg sm:rounded-2xl overflow-hidden">
         {draft.thumbnailUrl
           ? (
             <NextImage
@@ -42,40 +42,40 @@ function ReadyCard({ draft, index }: {
               fill
               sizes="(min-width: 640px) 320px, 50vw"
               unoptimized={!isOptimizableImage(draft.thumbnailUrl)}
-              className="block w-full h-full object-cover"
+              className="block w-full h-full object-cover transition-all group-hover:brightness-75"
             />
           )
           : (
-            <div className="w-full h-full flex items-center justify-center">
-              <Icon glyph="clock" size={32} className="text-faint" />
+            <div className="bg-slate w-full h-full flex items-center justify-center">
+              <Icon glyph="clock" size={32} className="text-muted" />
             </div>
           )}
 
         {draft.compiling && (
-          <div className="absolute top-2 left-2 flex items-center gap-1.5 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-full font-semibold">
+          <div className="absolute bottom-1 left-1 sm:bottom-2 sm:left-2 flex items-center gap-1.5 bg-black/80 text-white text-xs sm:text-sm px-1 sm:px-1.5 py-0.5 rounded font-medium">
             <span className="w-1.5 h-1.5 rounded-full bg-yellow animate-pulse" />
             Finishing up
           </div>
         )}
 
         {draft.failed && (
-          <div className="absolute top-2 left-2 flex items-center gap-1.5 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-full font-semibold">
+          <div className="absolute bottom-1 left-1 sm:bottom-2 sm:left-2 flex items-center gap-1.5 bg-black/80 text-white text-xs sm:text-sm px-1 sm:px-1.5 py-0.5 rounded font-medium">
             <span className="w-1.5 h-1.5 rounded-full bg-red" />
             Video failed
           </div>
         )}
 
         {!draft.failed && (
-          <div className="absolute top-2 right-2 bg-accent text-white text-[10px] px-2 py-0.5 rounded-full font-semibold shadow-[0_0_0_1px_rgb(0_0_0/0.1)]">
+          <div className="absolute bottom-1 right-1 sm:bottom-2 sm:right-2 bg-red text-white text-xs sm:text-sm px-1.5 sm:px-2 py-0.5 rounded font-bold transition-transform group-hover:scale-105">
             Publish
           </div>
         )}
       </div>
 
-      <div className="flex flex-col w-full p-3">
-        <h1 className="text-[13px] font-semibold truncate mb-0.5">Unpublished timelapse</h1>
-        <h2 className="text-[11px] text-faint">
-          Recorded <TimeAgo date={draft.createdAt} />
+      <div className="flex flex-col w-full">
+        <h1 className="font-bold text-md leading-none sm:leading-normal sm:text-xl">Unpublished timelapse</h1>
+        <h2 className="text-md sm:text-xl text-secondary">
+          Recorded <b><TimeAgo date={draft.createdAt} /></b>
         </h2>
       </div>
     </motion.article>
@@ -113,26 +113,26 @@ function PausedCard({ draft, index }: {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ type: "spring", stiffness: 320, damping: 30, delay: index * 0.05 }}
-      className="flex flex-col h-full overflow-hidden rounded-xl border border-line bg-surface"
+      className="flex flex-col gap-4 sm:gap-5 sm:max-w-80"
     >
-      <div className="relative w-full aspect-video overflow-hidden bg-sunken flex items-center justify-center">
-        <PauseGlyph size={36} className="text-faint" />
+      <div className="relative w-full aspect-video rounded-lg sm:rounded-2xl overflow-hidden bg-slate flex items-center justify-center">
+        <PauseIcon width={40} height={40} className="opacity-60" />
 
-        <div className="absolute top-2 left-2 flex items-center gap-1.5 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-full font-semibold">
+        <div className="absolute bottom-1 left-1 sm:bottom-2 sm:left-2 flex items-center gap-1.5 bg-black/80 text-white text-xs sm:text-sm px-1 sm:px-1.5 py-0.5 rounded font-medium">
           <span className="w-1.5 h-1.5 rounded-full bg-yellow" />
           Paused
         </div>
 
-        <div className="absolute bottom-2 right-2 bg-black/70 text-white text-[11px] px-2 py-0.5 rounded-full font-semibold tabular-nums">
+        <div className="absolute bottom-1 right-1 sm:bottom-2 sm:right-2 bg-black/80 text-white text-xs sm:text-sm px-1.5 sm:px-2 py-0.5 rounded font-bold">
           {formatTrackedTime(draft.trackedSeconds)}
         </div>
       </div>
 
-      <div className="flex flex-col w-full gap-3 p-3">
+      <div className="flex flex-col w-full gap-3">
         <div className="flex flex-col">
-          <h1 className="text-[13px] font-semibold truncate mb-0.5">Paused recording</h1>
-          <h2 className="text-[11px] text-faint">
-            Started <TimeAgo date={draft.createdAt} />
+          <h1 className="font-bold text-md leading-none sm:leading-normal sm:text-xl">Paused recording</h1>
+          <h2 className="text-md sm:text-xl text-secondary">
+            Started <b><TimeAgo date={draft.createdAt} /></b>
           </h2>
         </div>
 
@@ -140,14 +140,14 @@ function PausedCard({ draft, index }: {
           <button
             onClick={finish}
             disabled={finishing}
-            className="flex-1 bg-accent hover:bg-accent-hover text-white font-semibold py-1.5 px-3 rounded-lg transition-[background-color,scale] active:scale-[0.96] cursor-pointer text-xs disabled:opacity-60 disabled:cursor-not-allowed"
+            className="flex-1 bg-red hover:bg-red/90 text-white font-bold py-2 px-3 rounded-lg transition-colors cursor-pointer text-sm disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {finishing ? "Finishing..." : "Finish & publish"}
           </button>
           <button
             onClick={e => navigateTo(router, `/timelapse/create?draft=${draft.id}`, e)}
             disabled={finishing}
-            className="flex-1 border border-line-strong text-muted hover:bg-surface-hover hover:text-fg font-semibold py-1.5 px-3 rounded-lg transition-[background-color,color,scale] active:scale-[0.96] cursor-pointer text-xs disabled:opacity-60 disabled:cursor-not-allowed"
+            className="flex-1 border border-slate hover:bg-darkless font-bold py-2 px-3 rounded-lg transition-colors cursor-pointer text-sm disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Resume
           </button>
@@ -189,14 +189,14 @@ export function ReadyToPublishShelf() {
           transition={{ type: "spring", stiffness: 260, damping: 32 }}
           className="flex flex-col w-full overflow-hidden"
         >
-          <div className="flex flex-col gap-4 pb-2">
+          <div className="flex flex-col gap-12 pb-12 md:pb-20">
             <ShelfHeader
               icon="/images/orpheus-time.png"
               title="Ready to Publish"
               description={shelfDescription(ready.length, paused.length)}
             />
 
-            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(240px,1fr))] w-full gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,22rem)] justify-between w-full gap-4 sm:gap-y-12">
               <AnimatePresence mode="popLayout">
                 {paused.map((draft, i) => <PausedCard key={draft.id} draft={draft} index={i} />)}
                 {ready.map((draft, i) => <ReadyCard key={draft.id} draft={draft} index={paused.length + i} />)}

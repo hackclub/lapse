@@ -1,6 +1,11 @@
-import { TimelapseEditor } from "@lookout/react";
+import { useEffect } from "react";
+import { TimelapseEditor, setAccentColor } from "@lookout/react";
 
 import { Modal, ModalHeader, ModalContent } from "@/components/layout/Modal";
+
+// Lapse's brand red (mirrors --color-red in globals.css). Applied to the Lookout SDK's
+// document-root accent variables so the editor matches the rest of the app.
+const LAPSE_ACCENT = "#ec3750";
 
 /**
  * The Lookout cut/edit step, wrapped in a Lapse-styled modal. Used right after a
@@ -17,6 +22,14 @@ export function EditorModal({ token, apiBaseUrl, onDone }: {
   apiBaseUrl: string;
   onDone: () => void;
 }) {
+  // The editor is the only SDK-rendered surface in Lapse, so the accent lives here
+  // rather than on LookoutProvider. Set on the document root (the editor portals to
+  // <body>), restored on unmount so the accent never leaks past the editor.
+  useEffect(() => {
+    setAccentColor(LAPSE_ACCENT, null);
+    return () => setAccentColor(null, null);
+  }, []);
+
   return (
     <Modal isOpen size="FULL">
       <ModalHeader
@@ -26,7 +39,7 @@ export function EditorModal({ token, apiBaseUrl, onDone }: {
         showCloseButton
         onClose={onDone}
       />
-      <ModalContent className="px-4! pb-4! pt-2! sm:px-6! sm:pb-6! flex-1 min-h-0">
+      <ModalContent className="p-0 flex-1 min-h-0">
         <div className="h-[70vh] min-h-125">
           <TimelapseEditor
             token={token}

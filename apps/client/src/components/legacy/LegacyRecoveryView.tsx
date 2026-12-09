@@ -44,7 +44,7 @@ function DraftThumbnail({ draft }: { draft: DraftTimelapse }) {
     return <img src={thumbnail} alt="" className="w-full aspect-video rounded-md object-cover" />;
 
   return (
-    <div className="w-full aspect-video rounded-md bg-sunken flex items-center justify-center">
+    <div className="w-full aspect-video rounded-md bg-darker flex items-center justify-center">
       <Icon glyph={missingKey ? "private" : "clock-fill"} size={48} className="text-muted" />
     </div>
   );
@@ -55,7 +55,7 @@ function ItemThumbnail({ item }: { item: RecoverableItem }) {
     return <DraftThumbnail draft={item.draft} />;
 
   return (
-    <div className="w-full aspect-video rounded-md bg-sunken flex items-center justify-center">
+    <div className="w-full aspect-video rounded-md bg-darker flex items-center justify-center">
       <Icon glyph="clock-fill" size={48} className="text-muted" />
     </div>
   );
@@ -143,15 +143,15 @@ export function LegacyRecoveryView() {
 
   return (
     <RootLayout showHeader title="Recover recordings">
-      <div className="flex flex-col items-center px-4 sm:px-6 py-6">
+      <div className="flex flex-col items-center px-6 sm:px-16 md:px-24 lg:px-32 py-8">
         <div className="flex flex-col gap-8 w-full max-w-3xl">
           <header className="flex items-center gap-4 w-full">
-            <div className="p-2 border border-line rounded-md w-14 h-14 shrink-0 justify-center items-center flex">
+            <div className="p-2 border border-black rounded-md w-14 h-14 shrink-0 justify-center items-center flex">
               <Icon glyph="history" size={36} />
             </div>
 
             <div className="flex flex-col">
-              <h1 className="font-bold text-xl">Recover old recordings</h1>
+              <h1 className="font-bold text-2xl sm:text-3xl">Recover old recordings</h1>
               <p className="text-muted sm:text-lg">
                 These were recorded with an older version of Lapse. Pick the ones you want to keep - we'll publish
                 them as unlisted - or discard the rest. You can come back to the others later.
@@ -165,7 +165,7 @@ export function LegacyRecoveryView() {
             <div className="flex flex-col items-center text-center gap-6 py-12">
               <Icon glyph="checkmark" size={64} className="text-green" />
               <div className="flex flex-col gap-1">
-                <h2 className="font-semibold text-xl">You're all caught up</h2>
+                <h2 className="font-bold text-xl">You're all caught up</h2>
                 <p className="text-muted">There are no more old recordings to recover.</p>
               </div>
               <Button href="/" kind="primary" icon="home">Back to home</Button>
@@ -184,13 +184,13 @@ export function LegacyRecoveryView() {
                       onKeyDown={(e) => e.key === "Enter" && toggle(item.id)}
                       className={clsx(
                         "relative flex flex-col items-center gap-3 p-4 w-full rounded-lg border overflow-hidden cursor-pointer transition-colors",
-                        isSelected ? "border-accent bg-accent/10" : "border-line hover:bg-surface",
+                        isSelected ? "border-red bg-red/10" : "border-slate hover:bg-darkless",
                         busy !== null && "opacity-50 pointer-events-none"
                       )}
                     >
                       <div className={clsx(
                         "absolute top-2 right-2 z-10 w-6 h-6 rounded-full border flex items-center justify-center",
-                        isSelected ? "bg-accent border-accent" : "bg-canvas/80 border-line"
+                        isSelected ? "bg-red border-red" : "bg-dark/80 border-slate"
                       )}>
                         {isSelected && <Icon glyph="checkmark" size={20} className="text-white" />}
                       </div>
@@ -198,7 +198,7 @@ export function LegacyRecoveryView() {
                       <ItemThumbnail item={item} />
 
                       <div className="flex flex-col items-center text-center gap-1">
-                        <span className="font-semibold">
+                        <span className="font-bold">
                           {item.kind === "opfs" ? "Unfinished recording" : (item.draft.name ?? "Untitled draft")}
                         </span>
                         <span className="text-sm text-muted">
@@ -214,14 +214,14 @@ export function LegacyRecoveryView() {
                 <button
                   onClick={handleKeep}
                   disabled={selectionCount === 0}
-                  className="flex-1 bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2 px-4 rounded-lg transition-colors cursor-pointer text-sm"
+                  className="flex-1 bg-red hover:bg-red/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-2 px-4 rounded-lg transition-colors cursor-pointer text-sm"
                 >
                   Publish{selectionCount > 0 ? ` (${selectionCount})` : ""}
                 </button>
                 <button
                   onClick={handleDiscard}
                   disabled={selectionCount === 0}
-                  className="flex-1 border border-red text-red hover:bg-red/10 disabled:opacity-50 disabled:cursor-not-allowed font-semibold py-2 px-4 rounded-lg transition-colors cursor-pointer text-sm"
+                  className="flex-1 border border-red text-red hover:bg-red/10 disabled:opacity-50 disabled:cursor-not-allowed font-bold py-2 px-4 rounded-lg transition-colors cursor-pointer text-sm"
                 >
                   Discard{selectionCount > 0 ? ` (${selectionCount})` : ""}
                 </button>

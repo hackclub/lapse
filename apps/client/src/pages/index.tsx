@@ -143,34 +143,34 @@ export default function Home({ initialLeaderboard, initialRecent }: Props) {
 
   return (
     <RootLayout showHeader={true}>
-      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6">
       <section className={clsx(
-        "p-6 flex-col gap-8", // mobile
-        "md:p-8 md:flex-row md:gap-10", // desktop
-        "flex justify-between items-center w-full rounded-[14px] border border-line bg-surface" // all
+        "p-12 flex-col gap-12", // mobile
+        "md:px-16", // tablet
+        "lg:px-32 md:py-12 md:flex-row md:gap-0", // desktop
+        "flex justify-between items-center w-full bg-grid-gradient border-y border-black" // all
       )}>
         <div className={clsx(
           "flex flex-col min-w-full", // mobile
           "md:flex-row md:w-2/3 md:items-center md:min-w-auto", // desktop
-          "gap-6 content-center" // all
+          "gap-8 content-center" // all
         )}>
           <NextImage
             src="/images/orpheus-time.png" alt=""
             width={1200} height={1200}
-            className="w-24 h-24 shrink-0"
+            className="w-40 h-40"
           />
 
           <Skeleton id="home-greeting" loading={isAuthUnknown}>
             {
               auth.currentUser ? (
-                <h1 className="text-xl sm:text-2xl font-normal leading-snug text-muted text-pretty">
-                  Hi, <b className="font-semibold text-fg sm:text-nowrap">@{auth.currentUser.displayName}</b>! <br />
+                <h1 className="text-3xl tracking-tight text-pretty">
+                  Hi, <b className="sm:text-nowrap">@{auth.currentUser.displayName}</b>! <br />
                   { 
                     (totalTime || totalTimeCache)
                       ? (
                         <>
                           You've recorded a total of <br />
-                          <b className="font-semibold text-fg sm:text-nowrap">{totalTime || totalTimeCache}</b> of timelapses so far.
+                          <b className="sm:text-nowrap">{totalTime || totalTimeCache}</b> of timelapses so far.
                         </>
                       )
                       : (
@@ -182,8 +182,8 @@ export default function Home({ initialLeaderboard, initialRecent }: Props) {
                   }
                 </h1>
               ) : (
-                <h1 className="text-xl sm:text-2xl font-normal leading-snug text-muted">
-                  Welcome to <b className="font-semibold text-fg">Lapse</b>, Hack Club's timelapse time tracking tool!
+                <h1 className="text-3xl tracking-tight">
+                  Welcome to <b>Lapse</b>, Hack Club's timelapse time tracking tool!
                 </h1>
               )
             }
@@ -198,16 +198,16 @@ export default function Home({ initialLeaderboard, initialRecent }: Props) {
             "md:w-1/3" // desktop
           )}
         >
-          <div className="flex flex-col gap-2.5 content-around justify-end text-right text-sm">
+          <div className="flex flex-col gap-4 content-around justify-end text-right">
             {
               auth.currentUser ? (
                 (topUserProjects ?? SAMPLE_TOP_PROJECTS).map(x => (
                   <div key={x.name} className="flex gap-2.5">
-                    <span className="text-nowrap text-muted">{x.name}</span>
-                    <div className="w-full bg-sunken relative rounded-lg overflow-hidden h-6">
+                    <span className="tracking-tight text-nowrap">{x.name}</span>
+                    <div className="w-full bg-darkless relative rounded-2xl overflow-hidden">
                       <div
                         style={{ width: `${x.percentage * 100}%` }}
-                        className="bg-accent text-white absolute inset-y-0 left-0 flex items-center justify-end px-2.5 rounded-lg text-xs font-semibold tabular-nums"
+                        className="bg-red text-dark absolute text-right px-4"
                       >
                         {x.time}
                       </div>
@@ -216,16 +216,15 @@ export default function Home({ initialLeaderboard, initialRecent }: Props) {
                 ))
               ) : (
                 <div className="w-full h-full flex justify-end-safe items-center">
-                  <Button href="/auth" className="px-10" kind="primary" icon="welcome">Sign in</Button>
+                  <Button href="/auth" className="px-16" kind="primary" icon="welcome">Sign in</Button>
                 </div>
               )
             }
           </div>
         </Skeleton>
       </section>
-      </div>
 
-      <div className="flex flex-col gap-10 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8">
+      <div className="flex flex-col px-12 sm:px-16 md:px-24 lg:px-32 py-8">
         <ReadyToPublishShelf />
 
         <Skeleton id="home-leaderboard" data={reqLeaderboard} sample={SAMPLE_LEADERBOARD}>
@@ -238,10 +237,10 @@ export default function Home({ initialLeaderboard, initialRecent }: Props) {
               />
 
               <div className={clsx(
-                "flex-wrap py-8", // mobile
-                "sm:flex-nowrap md:py-10", // desktop
+                "flex-wrap py-12", // mobile
+                "sm:flex-nowrap md:py-20", // desktop
                 "flex w-full gap-y-12", // all
-                lb.leaderboard.length <= 2 ? "gap-x-12 sm:gap-32 justify-center sm:justify-start" : "gap-x-6 justify-around sm:justify-between"
+                lb.leaderboard.length <= 2 ? "gap-32" : "justify-between"
               )}>
                 {
                   lb.leaderboard.slice(0, 6).map((x, i) => (
@@ -262,14 +261,14 @@ export default function Home({ initialLeaderboard, initialRecent }: Props) {
                           unoptimized={!isOptimizableImage(x.pfp)}
                           className={clsx(
                             "w-16 h-16", // mobile
-                            "sm:w-24 sm:h-24", // desktop
-                            "block rounded-full mb-2 border border-line transition-[filter] hover:brightness-90" // all
+                            "sm:w-30 sm:h-30", // desktop
+                            "block rounded-full mb-2 shadow transition-all hover:brightness-75" // all
                           )}
                         />
                       </NextLink>
 
-                      <div className="text-sm sm:text-base font-semibold">{x.displayName}</div>
-                      <div className="text-xs text-faint text-center tabular-nums">{`${formatDuration(x.secondsThisWeek)} recorded`}<br/>this week</div>
+                      <div className="text-2xl sm:text-3xl font-bold">{x.displayName}</div>
+                      <div className="text-lg sm:text-xl text-center leading-6">{`${formatDuration(x.secondsThisWeek)} recorded`}<br/>this week</div>
                     </div>
                   ))
                 }
@@ -280,7 +279,7 @@ export default function Home({ initialLeaderboard, initialRecent }: Props) {
 
         <Skeleton id="home-recent" data={reqRecent} sample={SAMPLE_RECENT}>
           {recent => recent.timelapses.length != 0 && (
-            <section className="flex flex-col w-full gap-4">
+            <section className="flex flex-col w-full gap-12">
               <ShelfHeader
                 icon="/images/orpheus-woah.png"
                 title="Timelapses Being Created Now"

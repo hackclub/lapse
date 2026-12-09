@@ -245,7 +245,7 @@ function PaletteBody<T extends string>({ originRef, onClose, destinations, entit
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh]" onKeyDown={handleKeyDown}>
       <motion.div
-        className="absolute inset-0 bg-backdrop"
+        className="absolute inset-0 bg-[rgb(8_8_10/0.5)]"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -260,9 +260,9 @@ function PaletteBody<T extends string>({ originRef, onClose, destinations, entit
         aria-label="Search"
         // Invisible until the opening animation takes over, so the first paint can't show it at full size.
         style={{ opacity: 0 }}
-        className="admin-surface relative flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-xl will-change-transform"
+        className="admin-surface relative flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl will-change-transform"
       >
-        <div className="flex items-center gap-3 border-b border-tint/6 px-4">
+        <div className="flex items-center gap-3 border-b border-white/6 px-4">
           <Icon glyph="search" size={22} className="shrink-0 text-muted" />
 
           <input
@@ -275,7 +275,7 @@ function PaletteBody<T extends string>({ originRef, onClose, destinations, entit
             aria-activedescendant={items[activeIndex] ? `admin-palette-${items[activeIndex].key}` : undefined}
             spellCheck={false}
             autoComplete="off"
-            className="h-14 min-w-0 flex-1 bg-transparent text-base text-fg placeholder-faint outline-none"
+            className="h-14 min-w-0 flex-1 bg-transparent text-base text-white placeholder-muted outline-none"
           />
 
           <AnimatePresence>
@@ -284,13 +284,13 @@ function PaletteBody<T extends string>({ originRef, onClose, destinations, entit
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="size-4 shrink-0 animate-spin rounded-full border-2 border-line border-t-fg"
+                className="size-4 shrink-0 animate-spin rounded-full border-2 border-slate border-t-smoke"
                 aria-label="Searching"
               />
             )}
           </AnimatePresence>
 
-          <kbd className="shrink-0 rounded-md bg-tint/6 px-1.5 py-0.5 font-sans text-xs text-muted">esc</kbd>
+          <kbd className="shrink-0 rounded-md bg-white/6 px-1.5 py-0.5 font-sans text-xs text-muted">esc</kbd>
         </div>
 
         <div
@@ -302,7 +302,7 @@ function PaletteBody<T extends string>({ originRef, onClose, destinations, entit
           {items.map((item, index) => (
             <div key={item.key}>
               {index === firstDestinationIndex && trimmed && resultCount > 0 && (
-                <div className="mx-2 my-2 h-px bg-tint/6" />
+                <div className="mx-2 my-2 h-px bg-white/6" />
               )}
 
               <PaletteRow
@@ -353,15 +353,15 @@ function PaletteRow<T extends string>({ item, index, active, entityLabels, entit
       onClick={onChoose}
       className="relative flex h-12 cursor-pointer items-center gap-3 rounded-xl px-3"
     >
-      {active && <span className="absolute inset-0 rounded-xl bg-tint/6" />}
+      {active && <span className="absolute inset-0 rounded-xl bg-white/6" />}
 
       {item.kind === "destination"
         ? (
           <>
-            <span className="relative flex size-8 shrink-0 items-center justify-center rounded-lg bg-tint/5 text-muted">
+            <span className="relative flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/5 text-muted">
               <Icon glyph={item.destination.icon} size={20} />
             </span>
-            <span className="relative flex-1 truncate text-sm font-semibold text-fg">{item.destination.label}</span>
+            <span className="relative flex-1 truncate text-sm font-bold text-white">{item.destination.label}</span>
             <span className="relative text-xs text-muted">Open tab</span>
           </>
         )
@@ -370,13 +370,13 @@ function PaletteRow<T extends string>({ item, index, active, entityLabels, entit
             <ResultThumb result={item.result} icon={entityIcons[item.result.entity]} />
 
             <span className="relative flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-sm font-semibold text-fg">{item.result.displayText}</span>
+              <span className="truncate text-sm font-bold text-white">{item.result.displayText}</span>
               {item.result.secondaryText && (
                 <span className="truncate text-xs text-muted">{item.result.secondaryText}</span>
               )}
             </span>
 
-            <span className="relative shrink-0 rounded-md bg-tint/5 px-2 py-0.5 text-xs text-muted">
+            <span className="relative shrink-0 rounded-md bg-white/5 px-2 py-0.5 text-xs text-muted">
               {entityLabels[item.result.entity]}
             </span>
           </>
@@ -400,7 +400,7 @@ function ResultThumb({ result, icon }: { result: AdminSearchResult; icon: IconGl
         alt=""
         onError={() => setFailed(true)}
         className={clsx(
-          "relative shrink-0 bg-surface object-cover",
+          "relative shrink-0 bg-darkless object-cover",
           result.entity === "user" ? "size-8 rounded-full" : "h-8 w-12 rounded-md"
         )}
       />
@@ -408,7 +408,7 @@ function ResultThumb({ result, icon }: { result: AdminSearchResult; icon: IconGl
   }
 
   return (
-    <span className="relative flex size-8 shrink-0 items-center justify-center rounded-lg bg-tint/5 text-muted">
+    <span className="relative flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/5 text-muted">
       <Icon glyph={icon} size={20} />
     </span>
   );

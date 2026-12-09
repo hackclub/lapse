@@ -13,6 +13,7 @@ import { navigateTo } from "@/navigation";
 import { isOptimizableImage } from "@/remoteImages";
 
 import { ProfilePicture } from "@/components/entity/ProfilePicture"
+import { Bullet } from "@/components/ui/Bullet";
 import { TimeAgo } from "@/components/TimeAgo";
 import { Duration } from "@/components/Duration";
 import { AdminOnly, StatusBadge, timelapseStatus } from "@/components/ui/AdminOnly";
@@ -81,23 +82,23 @@ export function TimelapseCard({ timelapse }: {
   const isAdminOnly = !timelapse.isDraft && adminView.isAdminOnly(timelapse);
   const href = `/${timelapse.isDraft ? "draft" : "timelapse"}/${timelapse.id}`;
 
-  // Lookout's SessionCard: a bordered surface with the thumbnail edge to edge on top and the details beneath.
   const card = (
     <article
       onClick={e => navigateTo(router, href, e)}
       onAuxClick={e => e.button === 1 && navigateTo(router, href, e)}
       role="button"
       className={clsx(
-        "group flex flex-col h-full cursor-pointer overflow-hidden rounded-xl border border-line bg-surface",
-        "transition-[scale,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-line-strong active:scale-[0.99]"
+        "flex flex-col cursor-pointer sm:max-w-80",
+        !timelapse.isDraft && "gap-4 sm:gap-5",
+        timelapse.isDraft && "gap-3"
       )}
     >
-      <div role="img" className="relative w-full aspect-video bg-sunken overflow-hidden">
+      <div role="img" className="relative w-full aspect-video rounded-lg sm:rounded-2xl overflow-hidden">
         {
           !thumb
             ? (
-              <div className="w-full h-full flex items-center justify-center text-faint">
-                <Icon glyph={missingKey ? "private" : "photo"} size={32} />
+              <div className="bg-slate w-full h-full flex items-center justify-center">
+                {missingKey && <Icon glyph="private" size={32} className="text-muted" />}
               </div>
             )
             : (
@@ -107,7 +108,7 @@ export function TimelapseCard({ timelapse }: {
                 fill
                 sizes="(min-width: 640px) 320px, 50vw"
                 unoptimized={!isOptimizableImage(thumb)}
-                className="block w-full h-full object-cover"
+                className="block w-full h-full transition-all hover:brightness-75 object-cover"
               />
             )
         }
@@ -115,34 +116,37 @@ export function TimelapseCard({ timelapse }: {
         {!timelapse.isDraft && adminView.enabled && (
           <StatusBadge
             status={timelapseStatus(timelapse)}
-            className="absolute top-2 right-2 shadow-[0_0_0_1px_rgb(0_0_0/0.1)]"
+            className="absolute top-1 left-1 sm:top-2 sm:left-2 bg-black/80!"
           />
         )}
 
         {!timelapse.isDraft && timelapse.duration > 0 && (
-          <div className="absolute bottom-2 right-2 bg-black/70 text-white text-[11px] px-2 py-0.5 rounded-full font-semibold tabular-nums">
+          <div className="absolute bottom-1 right-1 sm:bottom-2 sm:right-2 bg-black/80 text-white text-xs sm:text-sm px-1 sm:px-1.5 py-0.5 rounded font-medium">
             <Duration seconds={timelapse.duration} />
           </div>
         )}
       </div>
-
-      <div className="flex gap-2.5 w-full items-center p-3">
+      
+      <div className="flex gap-2 sm:gap-3 w-full justify-center items-center sm:items-start">
         { !timelapse.isDraft && <ProfilePicture user={timelapse.owner} size="sm" className="" /> }
 
-        <div className="flex flex-col min-w-0 w-full">
-          <h1 className="text-[13px] font-semibold text-fg truncate mb-0.5">{timelapse.name ?? "(untitled)"}</h1>
-          <h2 className="text-[11px] text-faint flex gap-1 min-w-0">
+        <div className="flex flex-col w-full">
+           <h1 className="font-bold text-md leading-none sm:leading-normal sm:text-xl wrap-break-word">{timelapse.name ?? "(untitled)"}</h1>
+          <h2 className={clsx(
+            "text-md sm:text-xl text-secondary",
+            !timelapse.isDraft && "flex gap-1 sm:gap-2"
+          )}>
             {
               !timelapse.isDraft
                 ? (
                   <>
                     <span className="truncate">@{timelapse.owner.displayName}</span>
-                    <span aria-hidden>·</span>
+                    <Bullet />
                     <TimeAgo date={timelapse.createdAt} className="shrink-0" />
                   </>
                 ) : (
                   <>
-                    Created <TimeAgo date={timelapse.createdAt} className="shrink-0" />
+                    Created <b><TimeAgo date={timelapse.createdAt} className="shrink-0" /></b>
                   </>
                 )
             }

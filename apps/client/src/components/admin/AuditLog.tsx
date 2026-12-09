@@ -160,8 +160,8 @@ function AuditValue({ entity, field, value, previous }: {
 
   return (
     <span className={clsx(
-      "rounded-lg px-1.5 py-0.5 break-words",
-      previous ? "bg-tint/[0.03] text-muted line-through decoration-muted/50" : "bg-tint/[0.07] text-fg"
+      "rounded-[7px] px-1.5 py-0.5 break-words",
+      previous ? "bg-white/[0.03] text-muted line-through decoration-muted/50" : "bg-white/[0.07] text-white"
     )}>
       {text}
     </span>
@@ -207,24 +207,24 @@ function AuditEntry({ entry }: { entry: AdminAuditLogEntry }) {
 
   const label = entry.targetLabel ?? `${ENTITY_NOUNS[entry.entity]} that no longer exists`;
   const target = href && entry.targetLabel
-    ? <Link href={href} className="font-semibold text-fg decoration-tint/30 underline-offset-4 hover:underline">{label}</Link>
-    : <span className={clsx("font-semibold", entry.targetLabel ? "text-fg" : "text-muted")}>{label}</span>;
+    ? <Link href={href} className="font-bold text-white decoration-white/30 underline-offset-4 hover:underline">{label}</Link>
+    : <span className={clsx("font-bold", entry.targetLabel ? "text-white" : "text-muted")}>{label}</span>;
 
   return (
     <li className="flex gap-3.5 py-4">
       <span className={clsx(
         "flex size-8 shrink-0 items-center justify-center rounded-full",
-        permission ? "bg-red/15 text-red" : "bg-tint/[0.05] text-muted"
+        permission ? "bg-red/15 text-red" : "bg-white/[0.05] text-muted"
       )}>
         <Icon glyph={permission ? "private-outline" : ENTITY_ICONS[entry.entity]} size={18} aria-hidden />
       </span>
 
       <div className="flex min-w-0 flex-1 flex-col gap-2.5">
         <div className="flex items-baseline gap-3">
-          <p className="min-w-0 flex-1 text-[15px] leading-snug text-fg text-pretty">
+          <p className="min-w-0 flex-1 text-[15px] leading-snug text-smoke text-pretty">
             {entry.actor
-              ? <Link href={`/admin/user/${entry.actor.id}`} className="font-semibold text-fg decoration-tint/30 underline-offset-4 hover:underline">{entry.actor.displayName}</Link>
-              : <span className="font-semibold text-fg">Server console</span>}
+              ? <Link href={`/admin/user/${entry.actor.id}`} className="font-bold text-white decoration-white/30 underline-offset-4 hover:underline">{entry.actor.displayName}</Link>
+              : <span className="font-bold text-white">Server console</span>}
             {" "}
             {describe(entry, target)}
           </p>
@@ -249,7 +249,7 @@ function ScopeControl({ scopes, value, onChange }: {
   const reduceMotion = useReducedMotion();
 
   return (
-    <div role="radiogroup" aria-label="Show" className="admin-field flex h-10 gap-0.5 rounded-xl p-1">
+    <div role="radiogroup" aria-label="Show" className="admin-field flex h-10 gap-0.5 rounded-[12px] p-1">
       {scopes.map(scope => {
         const selected = scope.id === value;
 
@@ -261,15 +261,15 @@ function ScopeControl({ scopes, value, onChange }: {
             aria-checked={selected}
             onClick={() => onChange(scope.id)}
             className={clsx(
-              "relative cursor-pointer rounded-lg px-3 text-sm font-semibold transition-colors duration-200",
-              selected ? "text-white" : "text-muted hover:text-fg"
+              "relative cursor-pointer rounded-[9px] px-3 text-sm font-bold transition-colors duration-200",
+              selected ? "text-white" : "text-muted hover:text-smoke"
             )}
           >
             {selected && (
               <motion.span
                 layoutId="audit-scope-thumb"
                 transition={reduceMotion ? { duration: 0 } : { type: "spring", visualDuration: 0.28, bounce: 0.12 }}
-                className="admin-thumb absolute inset-0 rounded-lg"
+                className="admin-thumb absolute inset-0 rounded-[9px]"
               />
             )}
             <span className="relative">{scope.label}</span>
@@ -353,9 +353,9 @@ export function AuditLog({ entity, entityId, pageSize = 25 }: {
       </div>
 
       {error && (
-        <div className="flex items-center justify-between gap-3 rounded-xl bg-red/10 px-4 py-3 text-sm text-red">
+        <div className="flex items-center justify-between gap-3 rounded-[12px] bg-red/10 px-4 py-3 text-sm text-red">
           {error}
-          <button type="button" onClick={() => load(1)} className="cursor-pointer font-semibold hover:underline">Try again</button>
+          <button type="button" onClick={() => load(1)} className="cursor-pointer font-bold hover:underline">Try again</button>
         </div>
       )}
 
@@ -370,7 +370,7 @@ export function AuditLog({ entity, entityId, pageSize = 25 }: {
             <div className="flex flex-col">
               {groupByDay(list).map(group => (
                 <section key={group.label} aria-label={group.label} className="group/day">
-                  <h3 className="pt-5 pb-1 text-xs font-semibold text-muted group-first/day:pt-1">
+                  <h3 className="pt-5 pb-1 text-xs font-bold text-muted group-first/day:pt-1">
                     {group.label}
                   </h3>
                   <ol className="divide-y divide-(--admin-line)">
@@ -387,7 +387,7 @@ export function AuditLog({ entity, entityId, pageSize = 25 }: {
           type="button"
           onClick={loadMore}
           disabled={isLoadingMore}
-          className="admin-control mx-auto mt-3 h-10 cursor-pointer rounded-xl px-4 text-sm font-semibold text-fg transition-[filter,color,transform] duration-200 hover:text-fg hover:brightness-125 active:scale-[0.97] disabled:opacity-50"
+          className="admin-control mx-auto mt-3 h-10 cursor-pointer rounded-[12px] px-4 text-sm font-bold text-smoke transition-[filter,color,transform] duration-200 hover:text-white hover:brightness-125 active:scale-[0.97] disabled:opacity-50"
         >
           {isLoadingMore ? "Loading…" : `Show ${Math.min(remaining, pageSize)} more`}
         </button>

@@ -61,8 +61,8 @@ export function SignOutModal({ isOpen, setIsOpen }: {
 
         {
           hasUnfinishedRecordings && (
-            <div className="flex gap-3 p-4 rounded-xl border border-line bg-surface">
-              <Icon glyph="important" size={22} className="shrink-0 text-yellow" />
+            <div className="flex gap-3 p-4 rounded-lg border border-black bg-darkless">
+              <Icon glyph="important" size={24} className="shrink-0" />
               <p className="text-sm">
                 You have a recording on this device that hasn&apos;t been published yet. It&apos;s saved to your
                 account - sign back in to publish it.
@@ -73,8 +73,8 @@ export function SignOutModal({ isOpen, setIsOpen }: {
 
         {
           failed && (
-            <div className="flex gap-3 p-4 rounded-xl border border-red/60 bg-red/10 text-red">
-              <Icon glyph="important" size={22} className="shrink-0" />
+            <div className="flex gap-3 p-4 rounded-lg border border-red text-red">
+              <Icon glyph="important" size={24} className="shrink-0" />
               <p className="text-sm">
                 We couldn&apos;t reach Lapse to end your session. You can still sign out on this device - your
                 session will then stay valid on our end until it expires.

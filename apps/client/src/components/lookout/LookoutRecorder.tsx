@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type PropsWithChildren } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import clsx from "clsx";
 import Icon from "@hackclub/icons";
@@ -38,14 +38,16 @@ import { Modal, ModalHeader, ModalContent } from "@/components/layout/Modal";
 import { LoadingModal } from "@/components/layout/LoadingModal";
 import { ErrorModal } from "@/components/layout/ErrorModal";
 import { CopyField } from "@/components/ui/CopyField";
-import { Button, buttonClasses } from "@/components/ui/Button";
-import { PauseGlyph, RecordGlyph, StopGlyph } from "@/components/ui/MediaGlyphs";
+import { PillControlButton } from "@/components/ui/PillControlButton";
 
 /** The deep link that hands a recording session to the Lookout desktop app. */
 function desktopSessionLink(token: string): string {
   return `lookout://session?token=${token}`;
 }
 
+import RecordIcon from "@/assets/icons/record.svg";
+import PauseIcon from "@/assets/icons/pause.svg";
+import StopIcon from "@/assets/icons/stop.svg";
 import { Morph } from "@/components/ui/Morph";
 
 interface LookoutSessionConfig {
@@ -70,39 +72,27 @@ function RecordingModeOption({ icon, title, description, selected, onClick, reco
 }) {
   return (
     <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
       onClick={onClick}
       aria-disabled={unavailable || undefined}
       className={clsx(
-        "relative flex flex-1 items-center w-full rounded-xl border text-left",
-        "flex-row gap-3.5 p-3.5 sm:flex-col sm:gap-4 sm:px-5 sm:pt-8 sm:pb-6 sm:text-center",
-        recommended && "pr-28 sm:pr-5",
-        "transition-[background-color,border-color,box-shadow,opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
-        "focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1",
-        unavailable ? "border-line bg-surface opacity-40 grayscale cursor-not-allowed"
-          : selected ? "border-accent bg-accent/10 shadow-[inset_0_0_0_1px_var(--ui-accent)] cursor-pointer active:scale-[0.98]"
-          : "border-line bg-surface hover:bg-surface-hover hover:border-line-strong cursor-pointer active:scale-[0.98]",
-        dimmed && !selected && !unavailable && "opacity-50"
+        "relative flex flex-col items-center gap-3 p-6 w-full transition-colors rounded-lg border",
+        unavailable ? "border-slate opacity-40 grayscale cursor-not-allowed"
+          : selected ? "bg-red text-white border-red cursor-pointer"
+          : "border-slate hover:bg-darkless cursor-pointer",
+        dimmed && !selected && !unavailable && "opacity-40"
       )}
     >
       {recommended && (
-        <span className="absolute top-1/2 -translate-y-1/2 right-3.5 sm:top-2.5 sm:translate-y-0 sm:right-2.5 bg-accent text-white text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-[0_0_0_1px_rgb(0_0_0/0.1)]">
+        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-red text-white text-xs font-bold px-3 py-0.5 rounded-full uppercase tracking-wide">
           Recommended
         </span>
       )}
-      <div className={clsx(
-        "flex shrink-0 items-center justify-center size-11 sm:size-14 rounded-xl transition-colors",
-        selected && !unavailable ? "bg-accent text-white" : "bg-tint/10 text-muted"
-      )}>
-        <Icon glyph={icon} size={34} className="shrink-0" />
-      </div>
-      <div className="flex flex-col min-w-0 gap-0.5 sm:items-center">
-        <span className="font-semibold text-[15px]">{title}</span>
-        <span className="text-xs text-muted">{description}</span>
+      <Icon glyph={icon} size={48} className="shrink-0" />
+      <div className="flex flex-col items-center text-center gap-1">
+        <span className="font-bold text-lg">{title}</span>
+        <span className={clsx("text-sm", selected ? "text-white/80" : "text-muted")}>{description}</span>
         {note && (
-          <span className="text-[11px] text-faint">{note}</span>
+          <span className={clsx("text-xs italic", selected ? "text-white/60" : "text-muted/70")}>({note})</span>
         )}
       </div>
     </button>
@@ -111,15 +101,9 @@ function RecordingModeOption({ icon, title, description, selected, onClick, reco
 
 const CAPTURE_INTERVAL_S = 60;
 
-/**
- * Lookout's recorder status card: the state on the left (a pulsing red dot while recording, a pause glyph while
- * paused) beside the timer, and how long until the next screenshot on the right. It flashes the accent each time
- * a screenshot is due, so the capture cadence is visible without reading the countdown.
- */
-function RecorderStatus({ formattedTime, isRecording, isPaused, displaySeconds }: {
+function TimePill({ formattedTime, isRecording, displaySeconds }: {
   formattedTime: string;
   isRecording: boolean;
-  isPaused: boolean;
   displaySeconds: number;
 }) {
   const [pulsing, setPulsing] = useState(false);
@@ -133,71 +117,33 @@ function RecorderStatus({ formattedTime, isRecording, isPaused, displaySeconds }
     prevCycle.current = currentCycle;
   }, [currentCycle]);
 
-  const elapsedInCycle = displaySeconds % CAPTURE_INTERVAL_S;
-  const cycleProgress = elapsedInCycle / CAPTURE_INTERVAL_S;
+  const cycleProgress = (displaySeconds % CAPTURE_INTERVAL_S) / CAPTURE_INTERVAL_S;
 
   return (
     <div
       className={clsx(
-        "flex shrink-0 items-center justify-between gap-4 px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl border border-line bg-surface",
+        "z-10 absolute top-12 left-24 rounded-[64px]",
         pulsing && "animate-capture-pulse"
       )}
       onAnimationEnd={() => setPulsing(false)}
     >
-      <div className="flex items-center gap-3 min-w-0">
-        {isRecording ? (
-          <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-red animate-pulse" />
-        ) : isPaused ? (
-          <PauseGlyph size={16} className="shrink-0 text-faint" />
-        ) : (
-          <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-faint" />
-        )}
-
-        <span className="text-[26px] sm:text-[32px] leading-none font-bold tabular-nums" role="timer" aria-label="Time recorded">
-          <Morph>{formattedTime}</Morph>
-        </span>
-
-        {isPaused && (
-          <span className="bg-yellow text-black text-[10px] font-semibold px-2 py-0.5 rounded-full">Paused</span>
-        )}
-      </div>
-
-      {isRecording && (
-        <div className="hidden sm:flex flex-col items-end gap-1.5 w-36 shrink-0">
-          <span className="text-[13px] text-muted tabular-nums">
-            Next capture in {CAPTURE_INTERVAL_S - elapsedInCycle}s
-          </span>
-          <div className="w-full h-1 rounded-full bg-tint/10 overflow-hidden">
+      <div className="relative bg-dark shadow-xl text-xl font-mono font-bold px-8 py-4 flex gap-4 items-center border border-black rounded-[64px] overflow-hidden">
+        <div
+          className={clsx(
+            "rounded-full w-4 h-4 shrink-0",
+            isRecording ? "bg-red animate-blink" : "bg-secondary"
+          )}
+        />
+        <Morph>{formattedTime}</Morph>
+        {isRecording && (
+          <div
+            className="absolute bottom-1 left-8 right-8 h-1 rounded-full bg-white/10 overflow-hidden"
+          >
             <div
-              className="h-full bg-accent rounded-full transition-[width] duration-1000 ease-linear"
+              className="h-full bg-red rounded-full transition-[width] duration-1000 linear"
               style={{ width: `${cycleProgress * 100}%` }}
             />
           </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** The framed preview between the status card and the controls, with Lookout's caption in its corner. */
-function RecorderPreview({ caption, aspect, children }: PropsWithChildren<{
-  caption?: string;
-
-  /** Width over height of what's shown. The frame keeps this shape while growing to fill the space it's given. */
-  aspect: number;
-}>) {
-  return (
-    <div className="recorder-preview flex flex-1 min-h-0 w-full items-center justify-center" style={{ containerType: "size" }}>
-      <div
-        className="relative flex items-center justify-center rounded-xl overflow-hidden border border-line bg-sunken"
-        style={{ aspectRatio: aspect, width: `min(100cqw, 100cqh * ${aspect})` }}
-      >
-        {children}
-
-        {caption && (
-          <span className="absolute bottom-2 right-2 bg-black/70 text-white text-[11px] font-medium px-2 py-0.5 rounded-md">
-            {caption}
-          </span>
         )}
       </div>
     </div>
@@ -245,14 +191,14 @@ function CameraPickerPreview({ deviceId }: { deviceId: string }) {
   }, [deviceId]);
 
   if (error)
-    return <p className="w-full aspect-video rounded-xl bg-sunken border border-line flex items-center justify-center p-4 text-center text-sm text-muted">{error}</p>;
+    return <p className="w-full aspect-video rounded-lg bg-darker flex items-center justify-center p-4 text-center text-sm text-muted">{error}</p>;
 
   return (
     <video
       ref={videoRef}
       playsInline
       muted
-      className="w-full aspect-video rounded-xl object-cover bg-sunken border border-line"
+      className="w-full aspect-video rounded-lg object-cover bg-darker"
       style={{ transform: "scaleX(-1)" }}
     />
   );
@@ -335,39 +281,34 @@ function CameraPickerModal({ onSelect, onClose }: {
           shortDescription="Choose a camera"
         />
         <ModalContent>
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             {cameras.map((device, i) => {
               const facingIcon = cameraFacingIcon(device.label);
               return (
                 <button
                   key={device.deviceId}
-                  type="button"
-                  role="radio"
-                  aria-checked={selectedId === device.deviceId}
                   onClick={() => setSelectedId(device.deviceId)}
                   className={clsx(
-                    "flex items-center gap-3 p-3 w-full cursor-pointer rounded-xl border text-left transition-[background-color,border-color,box-shadow]",
+                    "flex items-center gap-4 p-4 w-full cursor-pointer transition-colors rounded-lg border text-left",
                     selectedId === device.deviceId
-                      ? "border-accent bg-accent/10 shadow-[inset_0_0_0_1px_var(--ui-accent)]"
-                      : "border-line bg-surface hover:bg-surface-hover hover:border-line-strong"
+                      ? "bg-red text-white border-red"
+                      : "border-slate hover:bg-darkless"
                   )}
                 >
-                  <div className={clsx(
-                    "flex shrink-0 items-center justify-center size-9 rounded-lg",
-                    selectedId === device.deviceId ? "bg-accent text-white" : "bg-tint/10 text-muted"
-                  )}>
-                    <Icon glyph={facingIcon ?? "camera"} size={22} />
-                  </div>
-                  <span className="text-[13px] font-semibold truncate">{device.label || `Camera ${i + 1}`}</span>
+                  {facingIcon && <Icon glyph={facingIcon} size={32} className="shrink-0" />}
+                  <span className="font-bold">{device.label || `Camera ${i + 1}`}</span>
                 </button>
               );
             })}
 
             {selectedId && <CameraPickerPreview deviceId={selectedId} />}
 
-            <Button kind="primary" className="w-full mt-1" disabled={!selectedId} onClick={() => selectedId && onSelect(selectedId)}>
+            <button
+              onClick={() => selectedId && onSelect(selectedId)}
+              className="w-full bg-red hover:bg-red/90 text-white font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer"
+            >
               Continue
-            </Button>
+            </button>
           </div>
         </ModalContent>
       </Modal>
@@ -792,9 +733,7 @@ export default function LookoutRecorder() {
   if (phase === "checking" || (phase === "ready" && !browserHiddenSettled)) {
     return (
       <RootLayout showHeader={false}>
-        <div className="flex items-center justify-center w-full h-app" role="status" aria-label="Loading">
-          <div aria-hidden className="size-7 rounded-full border-[3px] border-tint/15 border-t-accent animate-spin" />
-        </div>
+        <div className="flex items-center justify-center h-app text-muted">Loading...</div>
       </RootLayout>
     );
   }
@@ -817,13 +756,13 @@ export default function LookoutRecorder() {
     return (
       <RootLayout showHeader={false}>
         <div className="min-h-app flex items-center justify-center px-4 py-12">
-          <div className="flex flex-col items-center text-center gap-6 w-full max-w-md p-8 rounded-[14px] border border-line bg-surface">
-            <img src="/images/lookout-icon.png" alt="Lookout" className="w-16 h-16 rounded-xl" />
-            <div className="flex flex-col gap-1.5">
-              <h1 className="text-xl font-bold">
+          <div className="flex flex-col items-center text-center gap-6 max-w-md">
+            <img src="/images/lookout-icon.png" alt="Lookout" className="w-16 h-16 rounded-2xl" />
+            <div className="flex flex-col gap-2">
+              <h1 className="text-2xl font-bold">
                 {desktopStarted ? "Recording in Lookout" : probablyNotInstalled ? "Get Lookout" : "Opening Lookout"}
               </h1>
-              <p className="text-sm text-muted leading-relaxed">
+              <p className="text-muted">
                 {desktopStarted
                   ? "We'll bring you back here to publish once you stop recording."
                   : probablyNotInstalled
@@ -839,16 +778,16 @@ export default function LookoutRecorder() {
                       href={download.url}
                       target={download.url === LOOKOUT_SITE ? "_blank" : undefined}
                       rel="noopener noreferrer"
-                      className={clsx(buttonClasses({ kind: "primary" }), "w-full")}
+                      className="w-full flex items-center justify-center gap-2 bg-red hover:bg-red/90 text-white font-bold py-3 px-6 rounded-lg transition-colors"
                     >
-                      <Icon glyph="download" size={20} />
+                      <Icon glyph="download" size={24} />
                       {download.label}
                     </a>
                     {download.alternative && (
-                      <span className="text-xs text-muted">
-                        <a href={download.alternative.url} className="underline hover:text-fg">{download.alternative.label}</a>
+                      <span className="text-sm text-muted">
+                        <a href={download.alternative.url} className="underline hover:text-white">{download.alternative.label}</a>
                         {" · "}
-                        <a href={LOOKOUT_SITE} target="_blank" rel="noopener noreferrer" className="underline hover:text-fg">Other downloads</a>
+                        <a href={LOOKOUT_SITE} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">Other downloads</a>
                       </span>
                     )}
                   </div>
@@ -859,7 +798,7 @@ export default function LookoutRecorder() {
                     onClick={() => setDesktopLaunched(false)}
                     title="Go back"
                     aria-label="Go back"
-                    className={buttonClasses({ kind: "regular", iconOnly: true })}
+                    className="shrink-0 flex items-center justify-center w-12 h-12 border border-slate hover:bg-darkless rounded-lg transition-colors cursor-pointer"
                   >
                     <Icon glyph="back" size={24} />
                   </button>
@@ -869,7 +808,10 @@ export default function LookoutRecorder() {
                       setDesktopLaunchedAt(Date.now());
                       setNow(Date.now());
                     }}
-                    className={clsx(buttonClasses({ kind: probablyNotInstalled ? "regular" : "primary" }), "flex-1")}
+                    className={clsx(
+                      "flex-1 font-bold py-3 px-6 rounded-lg transition-colors text-center",
+                      probablyNotInstalled ? "border border-slate hover:bg-darkless" : "bg-red hover:bg-red/90 text-white"
+                    )}
                   >
                     Open Lookout{probablyNotInstalled ? "" : " again"}
                   </a>
@@ -882,8 +824,8 @@ export default function LookoutRecorder() {
               handoff doesn't fire on its own (a browser that swallows unknown schemes, a fresh install that
               hasn't registered one yet), and this is the only place the link exists to be copied from.
             */}
-            {!desktopStarted && <div className="flex flex-col gap-2 w-full pt-4 border-t border-line">
-              <p className="text-xs text-muted">
+            {!desktopStarted && <div className="flex flex-col gap-2 w-full pt-4 border-t border-slate">
+              <p className="text-sm text-muted">
                 Still nothing? Copy this link and paste it into Lookout.
               </p>
               <CopyField value={sessionLink} label="Recording session link" />
@@ -939,7 +881,7 @@ export default function LookoutRecorder() {
 
   return (
     <RootLayout showHeader={false}>
-      <Modal isOpen size="LARGE">
+      <Modal isOpen>
         <ModalHeader
           icon="clock-fill"
           showCloseButton={true}
@@ -949,21 +891,21 @@ export default function LookoutRecorder() {
           shortDescription="Choose a recording mode"
         />
         <ModalContent>
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-6">
             {resumingDraft ? (
-              <div className="flex items-center gap-3 text-sm bg-surface border border-line rounded-xl p-3">
-                <span className="flex shrink-0 items-center justify-center size-8 rounded-lg bg-yellow/15 text-yellow"><PauseGlyph size={16} /></span>
+              <div className="flex items-center gap-3 text-sm bg-darkless border border-slate rounded-lg p-3">
+                <PauseIcon width={20} height={20} className="shrink-0" />
                 <span className="flex-1 leading-relaxed">
                   Resuming your paused <b>{formatTrackedTime(resumingDraft.trackedSeconds)}</b> recording.
                 </span>
-                <Button kind="ghost" size="sm" className="shrink-0 text-muted!" onClick={startNewInstead}>
+                <button onClick={startNewInstead} className="shrink-0 text-muted hover:underline cursor-pointer">
                   Start a new one
-                </Button>
+                </button>
               </div>
             ) : pausedNotice && (
-              <div className="flex flex-col gap-3 text-sm bg-surface border border-line rounded-xl p-3">
-                <div className="flex items-center gap-3">
-                  <span className="flex shrink-0 items-center justify-center size-8 rounded-lg bg-yellow/15 text-yellow"><PauseGlyph size={16} /></span>
+              <div className="flex flex-col gap-3 text-sm bg-yellow/10 border border-yellow/30 rounded-lg p-3">
+                <div className="flex items-start gap-3">
+                  <PauseIcon width={20} height={20} className="shrink-0 mt-0.5" />
                   <span className="flex-1 leading-relaxed">
                     You have a paused <b>{formatTrackedTime(pausedNotice.trackedSeconds)}</b> recording.
                   </span>
@@ -971,56 +913,64 @@ export default function LookoutRecorder() {
                     onClick={() => dismissNotice(pausedNotice.id)}
                     title="Dismiss"
                     aria-label="Dismiss"
-                    className="shrink-0 flex items-center justify-center size-7 rounded-lg text-muted hover:text-fg hover:bg-tint/10 transition-colors cursor-pointer"
+                    className="shrink-0 text-muted hover:text-text cursor-pointer"
                   >
                     <Icon glyph="view-close" size={20} />
                   </button>
                 </div>
 
                 <div className="flex gap-2">
-                  <Button kind="primary" size="md" className="flex-1" disabled={finishingPaused} onClick={() => finishPaused(pausedNotice)}>
+                  <button
+                    onClick={() => finishPaused(pausedNotice)}
+                    disabled={finishingPaused}
+                    className="flex-1 bg-red hover:bg-red/90 text-white font-bold py-2 px-3 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
                     {finishingPaused ? "Finishing..." : "Finish & publish"}
-                  </Button>
-                  <Button kind="regular" size="md" className="flex-1" disabled={finishingPaused} onClick={() => resumeDraft(pausedNotice)}>
+                  </button>
+                  <button
+                    onClick={() => resumeDraft(pausedNotice)}
+                    disabled={finishingPaused}
+                    className="flex-1 border border-slate hover:bg-darkless font-bold py-2 px-3 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
                     Resume
-                  </Button>
+                  </button>
                 </div>
 
-                {finishPausedError && <span role="alert" className="text-red text-xs">{finishPausedError}</span>}
+                {finishPausedError && <span role="alert" className="text-red">{finishPausedError}</span>}
               </div>
             )}
 
             {engineError && !browserError && (
-              <div className="flex items-start gap-3 text-sm bg-red/10 border border-red/60 text-red rounded-xl p-3">
+              <div className="flex items-start gap-3 text-sm bg-red/10 border border-red/30 text-red rounded-lg p-3">
                 <Icon glyph="important" size={20} className="shrink-0 mt-0.5" />
                 <div className="flex flex-col gap-1 leading-relaxed">
                   <span>
                     Hey! Your browser can&apos;t run Lookout&apos;s in-browser recorder, so Browser and Camera recording probably won&apos;t work here.{desktopUnavailable ? "" : " We recommend using Desktop instead."}
                   </span>
-                  <span className="text-muted text-xs">Reason: {engineError}</span>
+                  <span className="text-red/70 text-xs">Reason: {engineError}</span>
                 </div>
               </div>
             )}
 
             {browserError && (
-              <div className="flex items-start gap-3 text-sm bg-red/10 border border-red/60 text-red rounded-xl p-3">
+              <div className="flex items-start gap-3 text-sm bg-red/10 border border-red/30 text-red rounded-lg p-3">
                 <Icon glyph="important" size={20} className="shrink-0 mt-0.5" />
                 <div className="flex flex-col gap-1 leading-relaxed">
                   <span>
                     Hey! Your browser didn&apos;t properly capture your screen, so recording couldn&apos;t start.{desktopUnavailable ? "" : " We recommend using Desktop instead."}
                   </span>
-                  <span className="text-muted text-xs">Reason: {browserError}</span>
+                  <span className="text-red/70 text-xs">Reason: {browserError}</span>
                 </div>
               </div>
             )}
 
             {!showBrowserOption && !screenModeBlocked && browserHiddenVariant === "link-above" && (
-              <button onClick={revealBrowserOption} className="self-end -mb-3 text-xs text-muted underline decoration-line-strong underline-offset-2 hover:text-fg transition-colors cursor-pointer">
+              <button onClick={revealBrowserOption} className="self-end -mb-3 text-sm text-muted underline hover:text-white transition-colors cursor-pointer">
                 Record in browser (less stable)
               </button>
             )}
 
-            <div role="radiogroup" aria-label="Recording mode" className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 w-full">
+            <div className="flex flex-col sm:flex-row gap-4 w-full">
               <RecordingModeOption
                 icon="laptop"
                 title="Desktop"
@@ -1067,7 +1017,7 @@ export default function LookoutRecorder() {
             </div>
 
             {showDesktopUnavailableNotice && (
-              <div role="alert" className="flex items-start gap-3 text-sm bg-surface border border-line rounded-xl p-3">
+              <div role="alert" className="flex items-start gap-3 text-sm bg-darkless border border-slate rounded-lg p-3">
                 <Icon glyph="info" size={20} className="shrink-0 mt-0.5" />
                 <span className="leading-relaxed">
                   The Lookout desktop app isn&apos;t available on {platform === "chromeos" ? "Chromebooks" : "phones and tablets"}.
@@ -1076,7 +1026,7 @@ export default function LookoutRecorder() {
             )}
 
             {showScreenBlockedNotice && (
-              <div role="alert" className="flex items-start gap-3 text-sm bg-red/10 border border-red/60 text-red rounded-xl p-3">
+              <div role="alert" className="flex items-start gap-3 text-sm bg-red/10 border border-red/30 text-red rounded-lg p-3">
                 <Icon glyph="private" size={20} className="shrink-0 mt-0.5" />
                 <span className="leading-relaxed">
                   Your account type does not allow you to use this recording mode.
@@ -1093,28 +1043,37 @@ export default function LookoutRecorder() {
                 </p>
                 <div className="flex gap-3">
                   {!desktopUnavailable && (
-                    <Button kind="primary" className="flex-1" onClick={() => { setSelectedMode("desktop"); setConfirmingBrowser(false); }}>
+                    <button
+                      onClick={() => { setSelectedMode("desktop"); setConfirmingBrowser(false); }}
+                      className="flex-1 bg-red hover:bg-red/90 text-white font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer"
+                    >
                       Use Desktop
-                    </Button>
+                    </button>
                   )}
-                  <Button
-                    kind={desktopUnavailable ? "primary" : "regular"}
-                    className="flex-1"
-                    disabled={isCreating}
+                  <button
                     onClick={() => handleStart()}
+                    disabled={isCreating}
+                    className={clsx(
+                      "flex-1 font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
+                      desktopUnavailable ? "bg-red hover:bg-red/90 text-white" : "border border-slate hover:bg-darkless"
+                    )}
                   >
                     {isCreating ? "Setting up..." : selectedMode === "camera" ? "Try Camera anyway" : "Try Browser anyway"}
-                  </Button>
+                  </button>
                 </div>
               </div>
             ) : (
-              <Button kind="primary" className="w-full" disabled={isCreating} onClick={() => handleStart()}>
+              <button
+                onClick={() => handleStart()}
+                disabled={isCreating}
+                className="w-full bg-red hover:bg-red/90 text-white font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
                 {isCreating ? "Setting up..." : selectedMode === "desktop" ? "Open Lookout" : resumingDraft ? "Resume Recording" : "Start Recording"}
-              </Button>
+              </button>
             )}
 
             {!showBrowserOption && !screenModeBlocked && browserHiddenVariant === "link-below" && (
-              <button onClick={revealBrowserOption} className="self-center text-xs text-muted underline decoration-line-strong underline-offset-2 hover:text-fg transition-colors cursor-pointer">
+              <button onClick={revealBrowserOption} className="self-center text-sm text-muted underline hover:text-white transition-colors cursor-pointer">
                 Record in browser (less stable)
               </button>
             )}
@@ -1130,32 +1089,30 @@ export default function LookoutRecorder() {
           title="Are you sure?"
         />
         <ModalContent>
-          <div className="flex flex-col gap-5">
-            <p className="text-sm text-muted leading-relaxed">
+          <div className="flex flex-col gap-6">
+            <p className="text-muted leading-relaxed">
               Lapse&apos;s browser recorder is legacy and might be unstable. We recommend the Lookout desktop app instead.
             </p>
             <div className="flex flex-col sm:flex-row gap-3">
-              <Button
-                kind="primary"
-                className="flex-1"
+              <button
                 onClick={() => {
                   setSelectedMode("desktop");
                   setShowBrowserWarning(false);
                 }}
+                className="flex-1 bg-red hover:bg-red/90 text-white font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer"
               >
                 Use Desktop
-              </Button>
-              <Button
-                kind="regular"
-                className="flex-1"
-                disabled={isCreating}
+              </button>
+              <button
                 onClick={() => {
                   setShowBrowserWarning(false);
                   handleStart({ warningAccepted: true });
                 }}
+                disabled={isCreating}
+                className="flex-1 border border-slate hover:bg-darkless font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Continue with Browser
-              </Button>
+              </button>
             </div>
           </div>
         </ModalContent>
@@ -1171,21 +1128,20 @@ export default function LookoutRecorder() {
           shortDescription="Browser recording unavailable"
         />
         <ModalContent>
-          <div className="flex flex-col gap-5">
-            <p className="text-sm text-muted leading-relaxed">
+          <div className="flex flex-col gap-6">
+            <p className="text-muted leading-relaxed">
               Recording in the browser is temporarily unavailable. Please use the Lookout desktop app to record your timelapse instead.
             </p>
-            <Button
-              kind="primary"
-              className="w-full"
+            <button
               onClick={() => {
                 setSelectedMode("desktop");
                 setConfirmingBrowser(false);
                 setShowMaintenanceNotice(false);
               }}
+              className="w-full bg-red hover:bg-red/90 text-white font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer"
             >
               Use Desktop
-            </Button>
+            </button>
           </div>
         </ModalContent>
       </Modal>
@@ -1193,7 +1149,7 @@ export default function LookoutRecorder() {
   );
 }
 
-function CameraPreviewVideo({ stream, onAspect }: { stream: MediaStream, onAspect: (aspect: number) => void }) {
+function CameraPreviewVideo({ stream }: { stream: MediaStream }) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -1215,23 +1171,35 @@ function CameraPreviewVideo({ stream, onAspect }: { stream: MediaStream, onAspec
       ref={videoRef}
       playsInline
       muted
-      onLoadedMetadata={e => e.currentTarget.videoWidth && onAspect(e.currentTarget.videoWidth / e.currentTarget.videoHeight)}
-      onResize={e => e.currentTarget.videoWidth && onAspect(e.currentTarget.videoWidth / e.currentTarget.videoHeight)}
-      className="w-full h-full object-cover"
+      className="max-h-full rounded-[48px] object-contain"
       style={{ transform: "scaleX(-1)" }}
     />
   );
 }
 
-/** The latest screen capture, filling a preview frame that has taken on its shape. */
-function CapturePreviewImage({ src, onAspect }: { src: string, onAspect: (aspect: number) => void }) {
+/**
+ * The latest screen capture, scaled to fill the space between the controls without cropping.
+ * Sized from the image's own aspect ratio rather than `object-contain`, so the rounded corners
+ * sit on the picture and not on an invisible letterbox around it.
+ */
+function CapturePreviewImage({ src }: { src: string }) {
+  const [aspect, setAspect] = useState<number | null>(null);
+
   return (
-    <img
-      src={src}
-      alt="Latest capture"
-      onLoad={e => e.currentTarget.naturalWidth && onAspect(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
-      className="block w-full h-full object-cover"
-    />
+    <div className="w-full h-full px-32 flex justify-center items-center">
+      <div className="w-full h-full flex justify-center items-center" style={{ containerType: "size" }}>
+        <img
+          src={src}
+          alt="Latest capture"
+          className="rounded-[48px]"
+          onLoad={(e) => setAspect(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
+          style={aspect
+            ? { width: `min(100cqw, 100cqh * ${aspect})` }
+            : { maxWidth: "100%", maxHeight: "100%" }
+          }
+        />
+      </div>
+    </div>
   );
 }
 
@@ -1281,8 +1249,6 @@ function LapseRecorder({ draftId, lookoutToken, apiBaseUrl, fullCaptureUrl, onSh
   // Whether a screen share has ever been live in this recorder. Tells "the picker is still open"
   // apart from "the share ended mid-recording", which look identical in `state.isSharing`.
   const [hasShared, setHasShared] = useState(false);
-  // The shape of whatever the preview shows, reported by the picture once it loads. 16:9 until then.
-  const [previewAspect, setPreviewAspect] = useState(16 / 9);
   const isCamera = state.captureMode === "camera";
 
   useRecordingKeepAwake(state.isRecording);
@@ -1479,17 +1445,23 @@ function LapseRecorder({ draftId, lookoutToken, apiBaseUrl, fullCaptureUrl, onSh
             shortDescription="Recording paused"
           />
           <ModalContent>
-            <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-6">
               <p className="text-sm text-muted leading-relaxed">
                 This can happen when your computer goes to sleep, the screen locks, or sharing is stopped from the browser. Share your screen again to pick up where you left off.
               </p>
               <div className="flex flex-col sm:flex-row gap-3">
-                <Button kind="regular" className="flex-1" onClick={stopRecording}>
+                <button
+                  onClick={stopRecording}
+                  className="flex-1 border border-slate hover:bg-darkless font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer"
+                >
                   Stop recording
-                </Button>
-                <Button kind="primary" className="flex-1" onClick={handleStartSharing}>
+                </button>
+                <button
+                  onClick={handleStartSharing}
+                  className="flex-1 bg-red hover:bg-red/90 text-white font-bold py-3 px-6 rounded-lg transition-colors cursor-pointer"
+                >
                   Share screen &amp; resume
-                </Button>
+                </button>
               </div>
             </div>
           </ModalContent>
@@ -1508,24 +1480,25 @@ function LapseRecorder({ draftId, lookoutToken, apiBaseUrl, fullCaptureUrl, onSh
     const formattedTime = formatTrackedTime(state.displaySeconds);
     return (
       <RootLayout showHeader={false}>
-        <div className="flex flex-col items-center w-full h-app p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:p-6 gap-3 sm:gap-4 [&>*:not(.recorder-preview)]:w-full [&>*:not(.recorder-preview)]:max-w-3xl">
-          <RecorderStatus formattedTime={formattedTime} isRecording={false} isPaused={false} displaySeconds={state.displaySeconds} />
+        <div className="flex w-screen h-app bg-dark p-8 relative">
+          <TimePill formattedTime={formattedTime} isRecording={false} displaySeconds={state.displaySeconds} />
 
-          <RecorderPreview aspect={previewAspect} caption={state.previewStream ? "Preview" : undefined}>
+          <div className="z-10 absolute right-12 top-1/2 -translate-y-1/2 bg-dark border border-black rounded-[48px] shadow-xl px-2.5 py-11 flex flex-col gap-8">
+            <PillControlButton onClick={handleStartSharing}>
+              <RecordIcon className="p-3" width={48} height={48} />
+            </PillControlButton>
+
+            <PillControlButton onClick={onShareFailed}>
+              <StopIcon className="p-3" width={48} height={48} />
+            </PillControlButton>
+          </div>
+
+          <div className="w-full h-full flex justify-center items-center">
             {state.previewStream ? (
-              <CameraPreviewVideo stream={state.previewStream} onAspect={setPreviewAspect} />
+              <CameraPreviewVideo stream={state.previewStream} />
             ) : (
-              <div aria-hidden className="size-6 rounded-full border-[3px] border-tint/15 border-t-accent animate-spin" />
+              <div className="text-secondary text-lg">Starting camera...</div>
             )}
-          </RecorderPreview>
-
-          <div className="flex shrink-0 gap-3">
-            <Button kind="regular" className="flex-1" onClick={onShareFailed}>
-              Cancel
-            </Button>
-            <Button kind="danger" className="flex-1" icon={<RecordGlyph size={16} />} onClick={handleStartSharing}>
-              Start recording
-            </Button>
           </div>
         </div>
       </RootLayout>
@@ -1534,40 +1507,34 @@ function LapseRecorder({ draftId, lookoutToken, apiBaseUrl, fullCaptureUrl, onSh
 
   const formattedTime = formatTrackedTime(state.displaySeconds);
   const captureUrl = fullCaptureUrl ?? state.lastScreenshotUrl;
-  const isPaused = state.status === "paused";
 
   return (
     <RootLayout showHeader={false}>
-      <div className="flex flex-col items-center w-full h-app p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:p-6 gap-3 sm:gap-4 [&>*:not(.recorder-preview)]:w-full [&>*:not(.recorder-preview)]:max-w-3xl">
-        <RecorderStatus formattedTime={formattedTime} isRecording={state.isRecording} isPaused={isPaused} displaySeconds={state.displaySeconds} />
+      <div className="flex w-screen h-app bg-dark p-8 relative">
+        <TimePill formattedTime={formattedTime} isRecording={state.isRecording} displaySeconds={state.displaySeconds} />
 
-        <RecorderPreview aspect={previewAspect} caption={isCamera && state.previewStream ? "Preview" : captureUrl ? "Latest capture" : undefined}>
+        <div className="z-10 absolute right-12 top-1/2 -translate-y-1/2 bg-dark border border-black rounded-[48px] shadow-xl px-2.5 py-11 flex flex-col gap-8">
+          <PillControlButton onClick={togglePause}>
+            {state.status === "paused"
+              ? <RecordIcon className="p-3" width={48} height={48} />
+              : <PauseIcon className="p-3" width={48} height={48} />}
+          </PillControlButton>
+
+          <PillControlButton onClick={stopRecording}>
+            <StopIcon className="p-3" width={48} height={48} />
+          </PillControlButton>
+        </div>
+
+        <div className="w-full h-full flex justify-center items-center">
           {isCamera && state.previewStream ? (
-            <CameraPreviewVideo stream={state.previewStream} onAspect={setPreviewAspect} />
+            <CameraPreviewVideo stream={state.previewStream} />
           ) : captureUrl ? (
-            <CapturePreviewImage src={captureUrl} onAspect={setPreviewAspect} />
-          ) : state.isSharing ? (
-            <div className="flex flex-col items-center gap-3 text-sm text-muted">
-              <div aria-hidden className="size-6 rounded-full border-[3px] border-tint/15 border-t-accent animate-spin" />
-              Waiting for the first screenshot...
-            </div>
-          ) : null}
-        </RecorderPreview>
-
-        {/* Lookout's controls: Pause in amber, Resume in green, Stop in red. */}
-        <div className="flex shrink-0 gap-3">
-          {isPaused ? (
-            <Button kind="success" className="flex-1" icon={<RecordGlyph size={16} />} onClick={togglePause}>
-              Resume
-            </Button>
+            <CapturePreviewImage src={captureUrl} />
           ) : (
-            <Button kind="warning" className="flex-1" icon={<PauseGlyph size={16} />} onClick={togglePause}>
-              Pause
-            </Button>
+            <div className="text-secondary text-lg">
+              {state.isSharing ? "Waiting for first screenshot..." : ""}
+            </div>
           )}
-          <Button kind="danger" className="flex-1" icon={<StopGlyph size={14} />} onClick={stopRecording}>
-            Stop
-          </Button>
         </div>
       </div>
 
@@ -1580,4 +1547,3 @@ function LapseRecorder({ draftId, lookoutToken, apiBaseUrl, fullCaptureUrl, onSh
     </RootLayout>
   );
 }
-

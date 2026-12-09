@@ -6,7 +6,7 @@ export function PillControlButton({ children, onClick }: PropsWithChildren<{
   return (
     <button
       onClick={onClick}
-      className="text-fg rounded-full transition-all hover:scale-125 active:scale-95 cursor-pointer"
+      className="text-white rounded-full transition-all hover:scale-125 active:scale-95 cursor-pointer"
     >
       {children}
     </button>

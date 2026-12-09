@@ -17,7 +17,7 @@ export function TextareaInput({ value, label, description, icon, maxLength, onCh
       icon={icon}
     >
       <textarea
-        className={`bg-surface border border-line hover:border-line-strong focus:border-line-strong outline-accent focus:outline-2 outline-offset-1 transition-[border-color,outline-color] rounded-lg px-3 py-2 w-full placeholder:text-faint resize-none field-sizing-content ${mono ? "font-mono text-[0.9em]" : ""}`}
+        className={`border border-slate outline-red focus:outline-2 transition-all rounded-xl p-2 px-4 w-full resize-none field-sizing-content ${mono ? "font-mono text-[0.9em]" : ""}`}
         value={value}
         maxLength={maxLength}
         onChange={ev => onChange(ev.target.value)}

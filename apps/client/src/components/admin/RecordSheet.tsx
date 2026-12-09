@@ -10,6 +10,7 @@ import type { AdminEntity } from "@hackclub/lapse-api";
 import { api } from "@/api";
 import { TimeAgo } from "@/components/TimeAgo";
 import { ExternalIdLink } from "@/components/ui/AdminOnly";
+import { phantomSans } from "@/fonts";
 import { ADMIN_EASE, type AdminFieldDef, type AdminRecord } from "@/components/admin/types";
 
 const ENTITY_NOUNS: Record<AdminEntity, string> = {
@@ -179,12 +180,12 @@ export function RecordSheet({ entity, record, fields, position, viewerIsRoot, on
   return createPortal(
     <AnimatePresence>
       {record && (
-        <div key="sheet-root" className="admin-root">
+        <div key="sheet-root" className={clsx("admin-root", phantomSans.className)}>
           {/* Darkens the page towards the sheet, so it sits in its own pool of shade while the table on the left stays
               readable and clickable - the sheet isn't modal, so this never takes a click. */}
           <motion.div
             aria-hidden
-            className="pointer-events-none fixed inset-0 z-30 bg-linear-to-r from-transparent from-5% via-backdrop via-60% to-backdrop"
+            className="pointer-events-none fixed inset-0 z-30 bg-linear-to-r from-transparent from-5% via-[rgb(8_8_10/0.55)] via-60% to-[rgb(8_8_10/0.8)]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.16, ease: ADMIN_EASE } }}
@@ -194,7 +195,7 @@ export function RecordSheet({ entity, record, fields, position, viewerIsRoot, on
           <motion.aside
             ref={asideRef}
             aria-label={`${ENTITY_NOUNS[entity]} details`}
-            className="admin-surface fixed z-30 inset-y-2 right-2 flex w-[min(460px,calc(100vw-16px))] flex-col overflow-hidden rounded-xl sm:inset-y-3 sm:right-3"
+            className="admin-surface fixed z-30 inset-y-2 right-2 flex w-[min(460px,calc(100vw-16px))] flex-col overflow-hidden rounded-[20px] sm:inset-y-3 sm:right-3"
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 28, transition: { duration: 0.16, ease: ADMIN_EASE } }}
@@ -378,21 +379,21 @@ function SheetBody({ entity, record, fields, position, viewerIsRoot, onClose, on
               alt=""
               className={clsx(
                 "shrink-0 bg-(--admin-control) object-cover",
-                about.round ? "size-14 rounded-full" : "h-14 w-24 rounded-xl"
+                about.round ? "size-14 rounded-full" : "h-14 w-24 rounded-[12px]"
               )}
             />
           )}
 
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-muted">{ENTITY_NOUNS[entity]}</p>
-            <h2 className="line-clamp-2 text-xl leading-tight font-semibold text-fg text-balance">{about.title}</h2>
+            <p className="text-xs font-bold text-muted">{ENTITY_NOUNS[entity]}</p>
+            <h2 className="line-clamp-2 text-xl leading-tight font-bold text-white text-balance">{about.title}</h2>
             {about.subtitle && <p className="truncate text-sm text-muted">{about.subtitle}</p>}
           </div>
         </header>
 
         <div className="flex flex-wrap gap-2 pb-6">
           {about.href && (
-            <Link href={about.href} target="_blank" className="admin-control flex h-9 items-center gap-1.5 rounded-xl pl-2.5 pr-3 text-sm font-semibold text-fg transition-[filter,color,transform] duration-200 hover:text-fg hover:brightness-125 active:scale-[0.97]">
+            <Link href={about.href} target="_blank" className="admin-control flex h-9 items-center gap-1.5 rounded-[11px] pl-2.5 pr-3 text-sm font-bold text-smoke transition-[filter,color,transform] duration-200 hover:text-white hover:brightness-125 active:scale-[0.97]">
               <Icon glyph="external" size={16} aria-hidden />
               {about.hrefLabel}
             </Link>
@@ -434,7 +435,7 @@ function SheetBody({ entity, record, fields, position, viewerIsRoot, onClose, on
             animate={{ y: 0, opacity: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { y: "100%", opacity: 0, transition: { duration: 0.16, ease: ADMIN_EASE } }}
             transition={{ duration: 0.28, ease: ADMIN_EASE }}
-            className="border-t border-tint/6 bg-(--admin-float)"
+            className="border-t border-white/6 bg-(--admin-float)"
           >
             <AnimatePresence mode="wait" initial={false}>
               {confirming && risks.length > 0
@@ -464,7 +465,7 @@ function SheetBody({ entity, record, fields, position, viewerIsRoot, onClose, on
                       type="button"
                       onClick={discard}
                       disabled={isSaving}
-                      className="h-9 cursor-pointer rounded-xl px-3 text-sm font-semibold text-muted transition-colors hover:text-fg disabled:opacity-40"
+                      className="h-9 cursor-pointer rounded-[11px] px-3 text-sm font-bold text-muted transition-colors hover:text-white disabled:opacity-40"
                     >
                       Discard
                     </button>
@@ -474,7 +475,7 @@ function SheetBody({ entity, record, fields, position, viewerIsRoot, onClose, on
                       onClick={save}
                       disabled={isSaving || dirtyCount === 0}
                       title="Save (Ctrl/⌘ Enter)"
-                      className="h-9 cursor-pointer rounded-xl admin-primary px-4 text-sm font-semibold text-white transition-[filter,transform,opacity] duration-200 hover:brightness-110 active:scale-[0.97] disabled:opacity-50"
+                      className="h-9 cursor-pointer rounded-[11px] admin-primary px-4 text-sm font-bold text-white transition-[filter,transform,opacity] duration-200 hover:brightness-110 active:scale-[0.97] disabled:opacity-50"
                     >
                       {isSaving ? "Saving…" : risks.length > 0 ? "Review & save" : "Save"}
                     </button>
@@ -532,20 +533,20 @@ function ConfirmPanel({ risks, isSaving, onBack, onConfirm }: {
         </span>
 
         <div className="flex min-w-0 flex-col gap-1">
-          <p id="admin-confirm-title" className="text-[15px] font-semibold text-fg text-balance">{lead.title}</p>
+          <p id="admin-confirm-title" className="text-[15px] font-bold text-white text-balance">{lead.title}</p>
           <p id="admin-confirm-detail" className="text-sm leading-relaxed text-muted text-pretty">{lead.detail}</p>
 
           {rest.map(risk => (
             <p key={risk.title} className="text-sm leading-relaxed text-muted text-pretty">
-              <span className="font-semibold text-fg">Also:</span> {risk.detail}
+              <span className="font-bold text-smoke">Also:</span> {risk.detail}
             </p>
           ))}
         </div>
       </div>
 
       {lead.typeToConfirm !== undefined && (
-        <label className="flex flex-col gap-1.5 text-xs font-semibold text-muted">
-          <span>Type <span className="font-mono text-fg">{lead.typeToConfirm}</span> to confirm</span>
+        <label className="flex flex-col gap-1.5 text-xs font-bold text-muted">
+          <span>Type <span className="font-mono text-smoke">{lead.typeToConfirm}</span> to confirm</span>
           <input
             ref={inputRef}
             value={typed}
@@ -553,7 +554,7 @@ function ConfirmPanel({ risks, isSaving, onBack, onConfirm }: {
             onKeyDown={e => e.key === "Enter" && unlocked && onConfirm()}
             autoComplete="off"
             spellCheck={false}
-            className="admin-field h-10 rounded-xl px-3 font-mono text-sm font-normal text-fg outline-none"
+            className="admin-field h-10 rounded-[11px] px-3 font-mono text-sm font-normal text-white outline-none"
           />
         </label>
       )}
@@ -563,7 +564,7 @@ function ConfirmPanel({ risks, isSaving, onBack, onConfirm }: {
           type="button"
           onClick={onBack}
           disabled={isSaving}
-          className="h-9 cursor-pointer rounded-xl px-3 text-sm font-semibold text-muted transition-colors hover:text-fg disabled:opacity-40"
+          className="h-9 cursor-pointer rounded-[11px] px-3 text-sm font-bold text-muted transition-colors hover:text-white disabled:opacity-40"
         >
           Go back
         </button>
@@ -573,8 +574,8 @@ function ConfirmPanel({ risks, isSaving, onBack, onConfirm }: {
           onClick={onConfirm}
           disabled={!unlocked || isSaving}
           className={clsx(
-            "h-9 cursor-pointer rounded-xl px-4 text-sm font-semibold transition-[filter,transform,opacity,background-color] duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40",
-            lead.tone === "danger" ? "admin-danger text-white hover:brightness-110" : "bg-tint/10 text-fg hover:bg-tint/15"
+            "h-9 cursor-pointer rounded-[11px] px-4 text-sm font-bold transition-[filter,transform,opacity,background-color] duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40",
+            lead.tone === "danger" ? "admin-primary text-white hover:brightness-110" : "bg-white/10 text-white hover:bg-white/15"
           )}
         >
           {isSaving ? "Saving…" : lead.confirmLabel}
@@ -597,7 +598,7 @@ function SheetIconButton({ title, glyph, disabled, onClick }: {
       aria-label={title}
       disabled={disabled}
       onClick={onClick}
-      className="flex size-9 cursor-pointer items-center justify-center rounded-xl text-muted transition-[color,background-color,transform] duration-200 hover:bg-tint/6 hover:text-fg active:scale-[0.94] disabled:pointer-events-none disabled:opacity-30"
+      className="flex size-9 cursor-pointer items-center justify-center rounded-[11px] text-muted transition-[color,background-color,transform] duration-200 hover:bg-white/6 hover:text-white active:scale-[0.94] disabled:pointer-events-none disabled:opacity-30"
     >
       <Icon glyph={glyph} size={22} aria-hidden />
     </button>
@@ -609,7 +610,7 @@ function SheetAction({ glyph, onClick, children }: { glyph: "copy" | "embed"; on
     <button
       type="button"
       onClick={onClick}
-      className="admin-control flex h-9 cursor-pointer items-center gap-1.5 rounded-xl pl-2.5 pr-3 text-sm font-semibold text-fg transition-[filter,color,transform] duration-200 hover:text-fg hover:brightness-125 active:scale-[0.97]"
+      className="admin-control flex h-9 cursor-pointer items-center gap-1.5 rounded-[11px] pl-2.5 pr-3 text-sm font-bold text-smoke transition-[filter,color,transform] duration-200 hover:text-white hover:brightness-125 active:scale-[0.97]"
     >
       <Icon glyph={glyph} size={16} aria-hidden />
       {children}
@@ -628,11 +629,11 @@ function EditableField({ name, def, value, dirty, locked, onChange }: {
   if (locked) {
     return (
       <div className="flex flex-col gap-1.5" title="Only root can change this">
-        <span className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+        <span className="flex items-center gap-1.5 text-xs font-bold text-muted">
           {def.label}
           <Icon glyph="private-outline" size={14} aria-label="Only root can change this" />
         </span>
-        <p className="flex h-11 items-center rounded-xl bg-tint/[0.025] px-3 text-[15px] text-fg">
+        <p className="flex h-11 items-center rounded-[12px] bg-white/[0.025] px-3 text-[15px] text-smoke">
           {def.kind === "enum" ? humanize(String(value ?? "")) : String(value ?? "") || "—"}
         </p>
       </div>
@@ -640,13 +641,13 @@ function EditableField({ name, def, value, dirty, locked, onChange }: {
   }
 
   const inputId = `admin-field-${name}`;
-  const inputClass = "admin-field w-full rounded-xl px-3 text-[15px] text-fg outline-none";
+  const inputClass = "admin-field w-full rounded-[12px] px-3 text-[15px] text-white outline-none";
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={inputId} className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+      <label htmlFor={inputId} className="flex items-center gap-1.5 text-xs font-bold text-muted">
         {def.label}
-        {dirty && <span className="size-1.5 rounded-full bg-accent" aria-label="changed" />}
+        {dirty && <span className="size-1.5 rounded-full bg-red" aria-label="changed" />}
       </label>
 
       {def.kind === "enum" && def.enumValues
@@ -683,7 +684,7 @@ function Segmented({ id, options, value, onChange }: {
   const reduceMotion = useReducedMotion();
 
   return (
-    <div id={id} role="radiogroup" className="admin-field flex h-11 gap-1 rounded-xl p-1">
+    <div id={id} role="radiogroup" className="admin-field flex h-11 gap-1 rounded-[12px] p-1">
       {options.map(option => {
         const selected = option === value;
 
@@ -695,15 +696,15 @@ function Segmented({ id, options, value, onChange }: {
             aria-checked={selected}
             onClick={() => onChange(option)}
             className={clsx(
-              "relative flex-1 cursor-pointer rounded-lg text-sm font-semibold transition-colors duration-200",
-              selected ? "text-white" : "text-muted hover:text-fg"
+              "relative flex-1 cursor-pointer rounded-[9px] text-sm font-bold transition-colors duration-200",
+              selected ? "text-white" : "text-muted hover:text-smoke"
             )}
           >
             {selected && (
               <motion.span
                 layoutId={`${id}-thumb`}
                 transition={reduceMotion ? { duration: 0 } : { type: "spring", visualDuration: 0.28, bounce: 0.12 }}
-                className="admin-thumb absolute inset-0 rounded-lg"
+                className="admin-thumb absolute inset-0 rounded-[9px]"
               />
             )}
             <span className="relative">{humanize(option)}</span>
@@ -731,7 +732,7 @@ function ReferenceRow({ entity, name, def, value }: {
   else if ((name === "ownerId" || name === "authorId") && typeof value === "string")
     content = <Link href={`/admin/user/${value}`} className="font-mono text-cyan hover:underline">{value}</Link>;
   else if (name.endsWith("Id") || name === "id" || name.endsWith("Url"))
-    content = <span className="font-mono text-[13px] break-all text-fg">{String(value)}</span>;
+    content = <span className="font-mono text-[13px] break-all text-smoke">{String(value)}</span>;
   else if (def.kind === "boolean")
     content = <span>{value ? "Yes" : "No"}</span>;
   else if (def.kind === "number" && typeof value === "number")
@@ -742,7 +743,7 @@ function ReferenceRow({ entity, name, def, value }: {
   return (
     <>
       <dt className="text-muted">{def.label}</dt>
-      <dd className="min-w-0 text-fg">{content}</dd>
+      <dd className="min-w-0 text-white">{content}</dd>
     </>
   );
 }

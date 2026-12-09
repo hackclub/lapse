@@ -43,7 +43,7 @@ export function LogViewer({ className }: { className?: string }) {
     <div
       ref={containerRef}
       className={clsx(
-        "flex flex-col bg-sunken rounded-xl border border-line p-3 overflow-y-auto font-mono text-xs max-h-48 text-left",
+        "flex flex-col bg-darker rounded-xl border border-slate p-3 overflow-y-auto font-mono text-xs max-h-48 text-left",
         className
       )}
     >

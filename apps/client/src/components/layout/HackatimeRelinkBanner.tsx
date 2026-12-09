@@ -19,7 +19,7 @@ export function HackatimeRelinkBanner() {
   return (
     <NextLink
       href={`${AUTH_ROUTE}?force=1&redirect=${encodeURIComponent(router.asPath)}`}
-      className="block w-full bg-red text-white font-semibold text-center px-6 py-2 transition-[filter] hover:brightness-95"
+      className="block w-full bg-red text-white font-bold text-center px-6 py-2 transition-[filter] hover:brightness-95"
     >
       Hackatime can&apos;t show your projects until you reconnect. Click here to sign in again.
     </NextLink>

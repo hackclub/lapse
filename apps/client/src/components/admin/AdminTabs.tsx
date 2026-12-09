@@ -118,19 +118,19 @@ export function AdminTabs<T extends string>({ tabs, active, onChange }: {
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.id)}
             className={clsx(
-              "group relative mb-1.5 flex h-7 shrink-0 cursor-pointer items-center gap-2 rounded-lg pr-3.5 pl-3 text-sm font-semibold outline-none 2xl:pr-4 2xl:pl-3.5",
+              "group relative mb-1.5 flex h-7 shrink-0 cursor-pointer items-center gap-2 rounded-[9px] pr-3.5 pl-3 text-sm font-bold outline-none 2xl:pr-4 2xl:pl-3.5",
               "transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]",
-              "focus-visible:ring-2 focus-visible:ring-accent/50",
+              "focus-visible:ring-2 focus-visible:ring-red/50",
               selected
-                ? "bg-transparent text-fg"
-                : "bg-transparent text-muted hover:bg-tint/[0.055] hover:text-fg"
+                ? "bg-transparent text-white"
+                : "bg-transparent text-muted hover:bg-white/[0.055] hover:text-smoke"
             )}
           >
             <Icon
               glyph={tab.icon}
               size={18}
               aria-hidden
-              className={clsx("relative transition-colors duration-200", selected ? "text-white" : "text-muted group-hover:text-fg")}
+              className={clsx("relative transition-colors duration-200", selected ? "text-white" : "text-muted group-hover:text-smoke")}
             />
 
             <span className="whitespace-nowrap">{tab.label}</span>

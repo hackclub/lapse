@@ -336,7 +336,7 @@ export function TimelapsePlayer({ src, poster, realDuration = 0, keyboardShortcu
       ref={containerRef}
       className={clsx(
         "relative bg-[#000] overflow-hidden select-none",
-        isFullscreen ? "w-screen h-dvh" : "aspect-video w-full",
+        isFullscreen ? "w-screen h-screen" : "aspect-video w-full",
         !controlsShown && "cursor-none",
         !isFullscreen && className
       )}
@@ -386,7 +386,7 @@ export function TimelapsePlayer({ src, poster, realDuration = 0, keyboardShortcu
             aria-label={hasEnded ? "Replay" : "Play"}
             onClick={togglePlay}
             className={clsx(
-              "flex items-center justify-center w-20 h-20 rounded-full bg-accent text-white shadow-elevated pointer-events-auto",
+              "flex items-center justify-center w-20 h-20 rounded-full bg-red text-white shadow-elevated pointer-events-auto",
               "cursor-pointer transition-transform hover:scale-110 active:scale-95"
             )}
           >
@@ -446,7 +446,7 @@ export function TimelapsePlayer({ src, poster, realDuration = 0, keyboardShortcu
             <ControlButton
               label="Playback speed (< and >)"
               onClick={cycleRate}
-              className="font-mono text-sm font-semibold"
+              className="font-mono text-sm font-bold"
             >
               {rate}&times;
             </ControlButton>
@@ -554,13 +554,13 @@ function Scrubber({ duration, currentTime, bufferedEnd, realDuration, disabled, 
         />
 
         <div
-          className="absolute inset-y-0 left-0 rounded-full bg-accent"
+          className="absolute inset-y-0 left-0 rounded-full bg-red"
           style={{ width: `${playedRatio * 100}%` }}
         />
 
         <div
           className={clsx(
-            "absolute top-1/2 w-4 h-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-card",
+            "absolute top-1/2 w-4 h-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-red shadow-card",
             "transition-transform duration-150",
             expanded ? "scale-100" : "scale-0"
           )}
@@ -573,13 +573,13 @@ function Scrubber({ duration, currentTime, bufferedEnd, realDuration, disabled, 
           className="absolute bottom-full mb-3 -translate-x-1/2 pointer-events-none"
           style={{ left: `${clamp(hoverRatio, 0.04, 0.96) * 100}%` }}
         >
-          <div className="flex flex-col items-center rounded-lg border border-line bg-sunken/95 px-2.5 py-1.5 shadow-elevated">
+          <div className="flex flex-col items-center rounded-lg border border-black bg-darker/95 px-2.5 py-1.5 shadow-elevated">
             <span className="font-mono text-sm tabular-nums text-white">
               {formatDuration(hoverRatio * duration)}
             </span>
 
             { realDuration > 0 && (
-              <span className="text-xs text-muted text-nowrap">
+              <span className="text-xs text-secondary text-nowrap">
                 {formatDurationLong(hoverRatio * realDuration)} in
               </span>
             ) }

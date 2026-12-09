@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { TextInput } from "@/components/ui/TextInput";
 import { VisibilityPicker } from "@/components/layout/VisibilityPicker";
 import { HackatimeProjectPicker } from "@/components/entity/HackatimeProjectPicker";
+import { phantomSans } from "@/fonts";
 
 /**
  * The publish flow, rendered inside the Lookout desktop app.
@@ -94,15 +95,15 @@ function StepMarker({ index, label, state }: {
     return (
         <div className={clsx("flex items-center gap-2 shrink-0", state === "upcoming" && "text-muted")}>
             <span className={clsx(
-                "flex items-center justify-center w-6 h-6 rounded-full text-xs font-semibold shrink-0",
-                state === "current" && "bg-accent text-white",
+                "flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold shrink-0",
+                state === "current" && "bg-red text-white",
                 state === "done" && "bg-green text-white",
-                state === "upcoming" && "bg-surface text-muted"
+                state === "upcoming" && "bg-darkless text-muted"
             )}>
                 {state === "done" ? <Icon glyph="checkmark" size={16} /> : index}
             </span>
 
-            <span className="font-semibold text-sm">{label}</span>
+            <span className="font-bold text-sm">{label}</span>
         </div>
     );
 }
@@ -127,24 +128,13 @@ export default function Page() {
     // load, so we can pick colours before the first paint instead of flashing the
     // wrong ones. Read straight off `location` because `router.query` is empty on
     // the first render.
-    const [theme, setTheme] = useState<"light" | "dark" | null>(null);
+    const [theme, setTheme] = useState<"light" | "dark">("dark");
     useEffect(() => {
         const fromUrl = new URLSearchParams(window.location.search).get("lookout_theme");
         if (fromUrl === "light" || fromUrl === "dark")
             setTheme(fromUrl);
     }, []);
-
-    // globals.css themes any subtree with `data-theme`; on the root it also reaches whatever portals to `body`, and
-    // `@lookout/react`'s own palette reads the same attribute.
-    useEffect(() => {
-        if (!theme)
-            return;
-
-        document.documentElement.dataset.theme = theme;
-        return () => {
-            delete document.documentElement.dataset.theme;
-        };
-    }, [theme]);
+    const light = theme === "light";
 
     const [context, setContext] = useState<PanelContext | null>(null);
     const [loadError, setLoadError] = useState<string | null>(null);
@@ -288,13 +278,74 @@ export default function Page() {
                 overscroll-behavior: none;
             }
 
+            /* Lapse is a dark-only site - globals.css defines one palette, on
+               :root. The panel is the one place that has to follow someone
+               else's chrome, so light mode is a scoped redefinition of those
+               same variables rather than a second set of classes. Tailwind
+               compiles every utility to a var() read, so the shared components
+               inside here follow it without knowing the panel exists. */
+            .lookout-light {
+                --text: #1f2d3d;
+                --background: #ffffff;
+                --elevated: #ffffff;
+                --sheet: #ffffff;
+                --sunken: #f1f3f7;
+                --border: #e0e6ed;
+                --placeholder: #8492a6;
+                --secondary: #5f6f83;
+
+                /* The provider pins Skullet to dark, so the Hackatime picker's
+                   skeleton needs light colours spelled out here, too. */
+                --skullet-base: rgb(0 0 0 / 0.07);
+                --skullet-highlight: rgb(255 255 255 / 0.6);
+
+                /* Spelled out rather than left to the --color-x: var(--x)
+                   aliases in the theme. A var() in a custom property is
+                   substituted where it is DECLARED, so those aliases resolved
+                   against :root once and inherit the dark value no matter what
+                   this block says about --text. */
+                --color-text: #1f2d3d;
+                --color-background: #ffffff;
+                --color-elevated: #ffffff;
+                --color-sheet: #ffffff;
+                --color-sunken: #f1f3f7;
+                --color-border: #e0e6ed;
+                --color-placeholder: #8492a6;
+                --color-secondary: #5f6f83;
+
+                --color-dark: #ffffff;
+                --color-darker: #f1f3f7;
+                --color-darkless: #f1f3f7;
+                --color-steel: #e0e6ed;
+                --color-slate: #d3dae4;
+                --color-muted: #5f6f83;
+            }
+
+            /* text-white is baked into shared components, where it is right on
+               a red or green fill and wrong on anything the block above just
+               turned light. Both cases are a neutral fill: the "regular" button
+               kind, and any disabled button - which Button fills with darkless
+               and leaves white-on-white here. A disabled control reading as
+               muted is what it should have looked like anyway. */
+            .lookout-light .bg-dark.text-white {
+                color: var(--text);
+            }
+
+            /* An attribute match, because the class really is named
+               "bg-darkless!" and a CSS escape for that has to survive both this
+               template literal and styled-jsx. Button never sets the disabled
+               attribute either - it just drops the handler - so :disabled would
+               match nothing. */
+            .lookout-light [class~="bg-darkless!"].text-white {
+                color: var(--color-muted);
+            }
         `}</style>
     );
 
     if (loadError) {
         tellHost("lookout:ready");
         return (
-            <div className="flex flex-col gap-4 p-5 text-fg">
+            <div className={clsx(phantomSans.className, light && "lookout-light", "flex flex-col gap-4 p-5 text-text")}>
                 {reset}
                 <p className="text-muted">{loadError}</p>
                 <Button onClick={() => tellHost("lookout:cancel")} className="w-full">Close</Button>
@@ -304,10 +355,10 @@ export default function Page() {
 
     if (settled) {
         return (
-            <div className="flex flex-col items-center gap-2 px-4 py-8 text-center text-sm text-fg">
+            <div className={clsx(phantomSans.className, light && "lookout-light", "flex flex-col items-center gap-2 px-4 py-8 text-center text-sm text-text")}>
                 {reset}
                 <Icon glyph="checkmark" size={32} className="text-green" />
-                <p className="font-semibold">All done</p>
+                <p className="font-bold">All done</p>
                 <p className="text-muted text-xs">
                     {
                         settled === "submitted"
@@ -325,10 +376,10 @@ export default function Page() {
     // good. It still draws nothing visible: the sheet is holding its own
     // spinner, and a second one inside the frame only competes with it.
     if (!context)
-        return <div aria-busy="true">{reset}</div>;
+        return <div className={phantomSans.className} aria-busy="true">{reset}</div>;
 
     return (
-        <div className="flex flex-col gap-3 px-4 pt-1 pb-4 text-sm text-fg">
+        <div className={clsx(phantomSans.className, light && "lookout-light", "flex flex-col gap-3 px-4 pt-1 pb-4 text-sm text-text")}>
             {reset}
             {!context.hackatimeRestricted && (
                 <div className="flex items-center gap-3">
@@ -369,7 +420,7 @@ export default function Page() {
                     />
 
                     <div className="flex flex-col w-full">
-                        <label className="font-semibold">Visibility</label>
+                        <label className="font-bold">Visibility</label>
                         <p className="text-muted mb-1.5 text-xs">Choose who can see your timelapse.</p>
                         <VisibilityPicker value={visibility} onChange={setVisibility} compact />
                     </div>
@@ -405,7 +456,7 @@ export default function Page() {
                     )}
                 >
                     <div className="flex flex-col w-full">
-                        <label className="font-semibold">Sync with Hackatime</label>
+                        <label className="font-bold">Sync with Hackatime</label>
                         <p className="text-muted text-xs">
                             Pick the project your timelapsed time should be added to, or leave it unpicked to publish
                             without syncing.
@@ -450,7 +501,7 @@ export default function Page() {
                             onClick={() => setStep("details")}
                             disabled={isPublishing}
                             icon="view-back"
-                            className="w-full !h-10 bg-surface text-fg border border-line"
+                            className="w-full !h-10 bg-elevated text-text border border-slate"
                         >
                             Back
                         </Button>

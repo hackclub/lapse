@@ -5,10 +5,10 @@ import type { Timelapse } from "@hackclub/lapse-api";
 export type TimelapseStatus = "PUBLIC" | "UNLISTED" | "PROCESSING" | "FAILED";
 
 const STATUS_STYLES: Record<TimelapseStatus, { label: string; className: string }> = {
-  PUBLIC: { label: "Public", className: "bg-green text-white" },
-  UNLISTED: { label: "Unlisted", className: "bg-yellow text-black" },
-  PROCESSING: { label: "Processing", className: "bg-blue text-white" },
-  FAILED: { label: "Failed", className: "bg-red text-white" }
+  PUBLIC: { label: "Public", className: "bg-green/20 text-green" },
+  UNLISTED: { label: "Unlisted", className: "bg-orange/20 text-orange" },
+  PROCESSING: { label: "Processing", className: "bg-yellow/20 text-yellow" },
+  FAILED: { label: "Failed", className: "bg-red/20 text-red" }
 };
 
 export function statusFromVisibility(visibility: string, isProcessing: boolean): TimelapseStatus {
@@ -34,7 +34,7 @@ export function StatusBadge({ status, className }: {
   return (
     <span
       className={clsx(
-        "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold",
+        "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider",
         style.className,
         className
       )}
@@ -98,7 +98,7 @@ export function AdminOnly({ children, className }: PropsWithChildren<{
   className?: string
 }>) {
   return (
-    <div className={clsx("border-2 border-dashed border-orange bg-orange/10 rounded-lg sm:rounded-xl", className)}>
+    <div className={clsx("border-2 border-dashed border-orange bg-orange/10 rounded-lg sm:rounded-2xl", className)}>
       {children}
     </div>
   );

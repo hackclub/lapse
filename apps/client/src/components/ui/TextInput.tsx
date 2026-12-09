@@ -48,7 +48,7 @@ export function TextInput({ field, value, placeholder, maxLength, onBlur, onChan
       onFocus={() => setIsFocused(true)}
       onBlur={handleBlur}
       className={clsx(
-        "bg-surface border border-line hover:border-line-strong focus:border-line-strong outline-accent focus:outline-2 outline-offset-1 transition-[border-color,outline-color] rounded-lg px-3 py-2 w-full placeholder:text-faint",
+        "border border-slate outline-red focus:outline-2 transition-all rounded-xl p-2 px-4 w-full",
         (isSecret || mono) && "font-mono text-[0.9em]"
       )}
       type={inputType}

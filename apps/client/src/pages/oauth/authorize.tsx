@@ -154,8 +154,8 @@ export default function OAuthAuthorize() {
 
   return (
     <RootLayout showHeader={false} title={`Authorize ${appInfo?.name ?? "Service"} - Lapse`}>
-      <div className="min-h-app w-full flex justify-center items-center p-4 sm:p-12">
-        <div className="w-full max-w-2xl rounded-[14px] border border-line bg-surface shadow-[0_24px_64px_var(--ui-shadow)] p-5 sm:p-10 flex flex-col gap-6">
+      <div className="h-full w-full flex justify-center items-center p-8 sm:p-12">
+        <div className="w-full max-w-2xl rounded-3xl border border-black shadow-lg p-8 sm:p-10 flex flex-col gap-6">
           <Skeleton loading={isLoading} label="Preparing authorization">
             {
               error ? (
@@ -163,13 +163,13 @@ export default function OAuthAuthorize() {
               ) : (appInfo || isLoading) && (
                 <div className="flex flex-col gap-6">
                   <div className="flex flex-col text-center">
-                    <h1 className="text-2xl font-bold">{info.name}</h1>
+                    <h1 className="text-3xl font-bold">{info.name}</h1>
                     <p className="text-lg text-muted">
                       wants access to your Lapse account
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-line bg-canvas p-6 flex flex-col gap-4">
+                  <div className="rounded-2xl border border-slate bg-dark p-6 flex flex-col gap-4">
                     {Object.keys(groupedScopes).length === 0 && (
                       <p className="text-sm text-muted">
                         no scopes were requested. nothing to see here!

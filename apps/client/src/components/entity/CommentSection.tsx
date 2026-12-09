@@ -41,8 +41,8 @@ export function CommentSection({ comments, setComments, timelapseId }: {
                 maxLength={280}
                 ref={textareaRef}
                 className={clsx(
-                  "overflow-y-hidden rounded-lg border border-line bg-surface text-fg placeholder:text-faint px-3 py-2 resize-none w-full",
-                  "outline-accent focus:outline-2 outline-offset-1 transition-[border-color,outline-color] hover:border-line-strong focus:border-line-strong"
+                  "overflow-y-hidden rounded-xl border border-black text-white placeholder:text-secondary px-4 py-2.5 resize-none w-full outline-none",
+                  "transition-colors hover:border-slate focus:border-red"
                 )}
                 value={commentComposerText}
                 onChange={ev => setCommentComposerText(ev.target.value)}
@@ -53,7 +53,7 @@ export function CommentSection({ comments, setComments, timelapseId }: {
                 <div className="flex gap-4 items-center">
                   <span className={clsx(
                     "transition-colors",
-                    commentComposerText.length <= 200 && "text-muted",
+                    commentComposerText.length <= 200 && "text-secondary",
                     commentComposerText.length > 200 && "text-orange",
                     commentComposerText.length == 280 && "text-red"
                   )}>
@@ -88,7 +88,7 @@ export function CommentSection({ comments, setComments, timelapseId }: {
       }
 
       { comments.length === 0 ? (
-        <p className="text-muted">
+        <p className="text-secondary">
           { auth.currentUser
             ? "No comments yet - be the first one to say something."
             : "No comments yet." }

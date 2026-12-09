@@ -73,7 +73,7 @@ export default function Page() {
           <div className="flex flex-col items-center text-center gap-6 max-w-md">
             <Icon glyph="checkmark" size={48} className="text-green" />
             <div className="flex flex-col gap-2">
-              <h1 className="text-2xl font-semibold">Nothing left to publish</h1>
+              <h1 className="text-2xl font-bold">Nothing left to publish</h1>
               <p className="text-muted">
                 This recording has already been published or discarded. Your timelapses are on your profile.
               </p>
@@ -96,7 +96,7 @@ export default function Page() {
           <div className="flex flex-col items-center text-center gap-6 max-w-md">
             <Icon glyph="clock" size={48} className="text-red" />
             <div className="flex flex-col gap-2">
-              <h1 className="text-2xl font-semibold">Your timelapse is ready</h1>
+              <h1 className="text-2xl font-bold">Your timelapse is ready</h1>
               <p className="text-muted">
                 This browser isn&apos;t signed in to Lapse. Head back to the browser you started recording
                 in - it&apos;ll pick up right where you left off.
@@ -110,7 +110,7 @@ export default function Page() {
 
             <a
               href={`/auth?redirect=${encodeURIComponent(`/timelapse/handoff/${draftId ?? ""}`)}`}
-              className="text-sm text-muted hover:text-fg underline transition-colors"
+              className="text-sm text-muted hover:text-white underline transition-colors"
             >
               Sign in here instead
             </a>

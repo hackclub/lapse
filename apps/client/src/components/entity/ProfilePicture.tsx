@@ -19,13 +19,10 @@ function sizeClassOf(size: ProfilePictureSize) {
   });
 }
 
-export function ProfilePicture({ user, size = "md", className = "", link = true }: {
+export function ProfilePicture({ user, size = "md", className = "" }: {
   user: PublicUser | null,
   size?: ProfilePictureSize;
   className?: string;
-
-  /** Whether it links to the user's profile. Off where it sits inside a control that already does something. */
-  link?: boolean;
 }) {
   const sizeClass = sizeClassOf(size);
 
@@ -40,10 +37,10 @@ export function ProfilePicture({ user, size = "md", className = "", link = true 
   // user's initial instead of retrying.
   const src = [cachetUrl, user.profilePictureUrl].find(url => url && !failedUrls.has(url));
 
-  const interactiveClass = link && "cursor-pointer hover:opacity-80 transition-opacity";
+  const interactiveClass = "cursor-pointer hover:opacity-80 transition-opacity";
 
-  const picture = (
-    <>
+  return (
+    <NextLink href={`/user/@${user.handle}`}>
       {
         src
           ? (
@@ -61,15 +58,15 @@ export function ProfilePicture({ user, size = "md", className = "", link = true 
                 interactiveClass,
                 className
               )}
-              role={link ? "button" : undefined}
-              tabIndex={link ? 0 : undefined}
+              role="button"
+              tabIndex={0}
             />
           )
           : (
             <span
               aria-hidden
               className={clsx(
-                "rounded-full bg-surface-hover text-fg font-semibold flex items-center justify-center select-none",
+                "rounded-full bg-slate text-white font-bold flex items-center justify-center select-none",
                 sizeClass,
                 interactiveClass,
                 className
@@ -79,12 +76,8 @@ export function ProfilePicture({ user, size = "md", className = "", link = true 
             </span>
           )
       }
-    </>
+    </NextLink>
   );
-
-  return link
-    ? <NextLink href={`/user/@${user.handle}`}>{picture}</NextLink>
-    : picture;
 }
 
 // The avatar is sized by its classes, so the box's own default width and height are cleared to let them through.

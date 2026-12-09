@@ -205,28 +205,28 @@ export default function Page({ initialUser, initialTimelapses }: Props) {
       description={user ? (user.bio.trim() || `${user.displayName}'s timelapses on Lapse.`).slice(0, 200) : undefined}
       image={user?.profilePictureUrl}
     >
-      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4">
+      <div className="px-8 py-8 md:py-0 sm:px-16">
         <Skeleton data={user} sample={SAMPLE_USER} label="Loading profile">
           {u => (
-            <div className="flex flex-col gap-6 md:flex-row justify-between items-center p-6 rounded-[14px] border border-line bg-surface">
-              <div className="flex flex-col md:flex-row gap-4 md:gap-6 w-full md:w-auto">
+            <div className="flex flex-col gap-6 md:gap-0 md:flex-row justify-between items-center md:px-16">
+              <div className="flex flex-col md:flex-row gap-4 md:gap-8 w-full md:w-auto">
                 <ProfilePicture
                   user={u}
                   size="lg"
-                  className="w-20 h-20 text-2xl"
+                  className="w-24 h-24 text-2xl"
                 />
 
                 <div className="flex flex-col">
-                  <h1 className="text-2xl font-bold wrap-break-word">{u.displayName}</h1>
-                  <p className="text-faint text-sm m-0">@{u.handle}</p>
+                  <h1 className="text-4xl font-bold wrap-break-word">{u.displayName}</h1>
+                  <p className="text-secondary text-lg m-0">@{u.handle}</p>
 
                   { u.bio.trim().length > 0 && (
-                    <p className="text-fg text-sm leading-relaxed mb-3 max-w-2xl mt-2">
+                    <p className="text-smoke text-lg leading-relaxed mb-4 max-w-2xl mt-2">
                       { markdownToJsx(u.bio) }
                     </p>
                   ) }
 
-                  <div className="flex flex-col gap-0.5 mt-2 text-sm text-muted">
+                  <div className="flex flex-col text-muted">
                     <div className="flex items-center gap-2">
                       <Icon glyph="clock" size={16} />
                       <span>Joined {formatJoinDate(u.createdAt)}</span>
@@ -269,7 +269,7 @@ export default function Page({ initialUser, initialTimelapses }: Props) {
                 </div>
               </div>
 
-              <div className="flex flex-col min-[950px]:flex-row gap-2 w-full md:w-auto">
+              <div className="flex flex-col min-[950px]:flex-row gap-2 md:gap-4 w-full md:w-auto">
                 { adminView.isAdmin && (
                   <Button icon="admin" href={`/admin/user/${u.id}`}>
                     Admin profile
@@ -294,22 +294,22 @@ export default function Page({ initialUser, initialTimelapses }: Props) {
 
         {
           (drafts && drafts.length > 0) && (
-            <div className="pt-6">
-              <div className="border-dashed border-line-strong border rounded-[14px] p-6 flex flex-col gap-4">
-                <div className="flex gap-3 items-center">
+            <div className="pb-8 pt-12 px-0 sm:px-16">
+              <div className="border-dashed border-black border rounded-xl p-12 flex flex-col gap-8">
+                <div className="flex gap-4">
                   <NextImage
                     src="/images/orpheus-time.png" alt=""
                     width={1200} height={1200}
-                    className="w-10 h-10"
+                    className="w-16 h-16"
                   />
 
-                  <div className="flex flex-col">
-                    <h1 className="font-semibold text-xl">Draft timelapses</h1>
-                    <p className="text-sm text-muted">You have some timelapses that haven't been published yet!</p>
+                  <div className="flex flex-col gap-1">
+                    <h1 className="font-bold text-3xl">Draft timelapses</h1>
+                    <p className="text-lg">You have some timelapses that haven't been published yet!</p>
                   </div>
                 </div>
 
-                <TimelapseGrid timelapses={drafts.toSorted(descending(x => x.createdAt))} />
+                <TimelapseGrid timelapses={drafts.toSorted(descending(x => x.createdAt))} className="gap-y-16" />
               </div>
             </div>
           )
@@ -319,7 +319,7 @@ export default function Page({ initialUser, initialTimelapses }: Props) {
           {list => list.length === 0 ? (
             // Sized to what's left of the viewport under the profile header, so the notice sits in the middle of
             // the empty space rather than right below the bio.
-            <div className="flex flex-col items-center justify-center gap-4 py-16 min-h-[50vh] sm:min-h-[calc(100vh-24rem)]">
+            <div className="flex flex-col items-center justify-center gap-4 py-16 px-0 sm:px-16 min-h-[50vh] sm:min-h-[calc(100vh-24rem)]">
               {!isMyself && (
                 <NextImage
                   src="/images/waaaah_dino.png" alt=""
@@ -344,7 +344,7 @@ export default function Page({ initialUser, initialTimelapses }: Props) {
               )}
             </div>
           ) : (
-            <TimelapseGrid timelapses={list} className="py-6" />
+            <TimelapseGrid timelapses={list} className="gap-y-16 py-16 px-0 sm:px-16" />
           )}
         </Skeleton>
       </div>
@@ -387,7 +387,7 @@ export default function Page({ initialUser, initialTimelapses }: Props) {
 
           <div className="flex flex-col gap-4">
             <div>
-              <label className="text-fg font-semibold">Featured URLs</label>
+              <label className="text-smoke font-semibold">Featured URLs</label>
               <p className="text-muted">
                 Add links to your website, social media, or other profiles. Maximum of 4 URLs.
               </p>

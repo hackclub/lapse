@@ -37,7 +37,7 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1 min-w-0">
       <span className="text-xs font-medium uppercase tracking-wider text-muted">{label}</span>
-      <span className="text-fg truncate">{children ?? "—"}</span>
+      <span className="text-white truncate">{children ?? "—"}</span>
     </div>
   );
 }
@@ -89,10 +89,10 @@ function HackatimeTable({ hackatimeId, timelapses }: {
     return <p className="text-muted">No timelapses to show.</p>;
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-line">
+    <div className="overflow-x-auto rounded-xl border border-slate">
       <table className="w-full text-left">
         <thead>
-          <tr className="border-b border-line bg-surface text-sm text-muted">
+          <tr className="border-b border-slate bg-darkless text-sm text-muted">
             <th className="px-4 py-2 font-medium">Project</th>
             <th className="px-4 py-2 font-medium">Time</th>
             <th className="px-4 py-2 font-medium">Timelapses</th>
@@ -101,13 +101,13 @@ function HackatimeTable({ hackatimeId, timelapses }: {
 
         <tbody>
           {groups.map(group => (
-            <tr key={group.project ?? "__none"} className="border-b border-line/50 align-top">
+            <tr key={group.project ?? "__none"} className="border-b border-slate/50 align-top">
               <td className="px-4 py-3 whitespace-nowrap">
                 {group.project === null
                   ? <span className="text-muted italic">Not on Hackatime</span>
                   : hackatimeId
                     ? <HackatimeProjectLink hackatimeId={hackatimeId} project={group.project} />
-                    : <code className="font-mono text-fg">{group.project}</code>}
+                    : <code className="font-mono text-smoke">{group.project}</code>}
               </td>
 
               <td className="px-4 py-3 whitespace-nowrap">
@@ -117,7 +117,7 @@ function HackatimeTable({ hackatimeId, timelapses }: {
               <td className="px-4 py-3">
                 <div className="flex flex-wrap gap-x-3 gap-y-1">
                   {group.timelapses.map(x => (
-                    <Link key={x.id} href={`/timelapse/${x.id}`} className="text-fg hover:underline">
+                    <Link key={x.id} href={`/timelapse/${x.id}`} className="text-white hover:underline">
                       {x.name || "(untitled)"}
                     </Link>
                   ))}
@@ -133,10 +133,10 @@ function HackatimeTable({ hackatimeId, timelapses }: {
 
 function CountCard({ label, value }: { label: ReactNode; value: number | null }) {
   return (
-    <div className="flex flex-col items-start gap-2 rounded-xl border border-line bg-surface p-4">
+    <div className="flex flex-col items-start gap-2 rounded-xl border border-slate bg-darkless p-4">
       {label}
       <Skeleton data={value} sample={123}>
-        {x => <span className="text-2xl font-semibold">{x.toLocaleString()}</span>}
+        {x => <span className="text-2xl font-bold">{x.toLocaleString()}</span>}
       </Skeleton>
     </div>
   );
@@ -215,7 +215,7 @@ export default function AdminUserPage() {
       <RootLayout showHeader={false} title="Admin - User">
         <div className="flex flex-col items-center justify-center gap-4 p-16">
           <Icon glyph="private-outline" size={64} className="text-muted" />
-          <h1 className="text-2xl font-semibold">Access Denied</h1>
+          <h1 className="text-2xl font-bold">Access Denied</h1>
           <p className="text-muted">You don't have permission to view this page.</p>
           <Button kind="primary" href="/">Go Home</Button>
         </div>
@@ -231,7 +231,7 @@ export default function AdminUserPage() {
   return (
     <RootLayout showHeader={true} title={user ? `@${user.handle} - Admin` : "Admin - User"}>
       <div className="flex flex-col gap-8 px-8 py-8 sm:px-16">
-        <Link href="/admin" className="flex items-center gap-1 text-muted hover:text-fg w-fit">
+        <Link href="/admin" className="flex items-center gap-1 text-muted hover:text-white w-fit">
           <Icon glyph="view-back" size={20} />
           Back to admin
         </Link>
@@ -248,8 +248,8 @@ export default function AdminUserPage() {
                   <img src={u.profilePictureUrl} alt="" className="w-24 h-24 rounded-full object-cover shrink-0" />
 
                   <div className="flex flex-col min-w-0">
-                    <h1 className="text-3xl font-semibold truncate">{u.displayName}</h1>
-                    <p className="text-muted text-lg">@{u.handle}</p>
+                    <h1 className="text-3xl font-bold truncate">{u.displayName}</h1>
+                    <p className="text-secondary text-lg">@{u.handle}</p>
                   </div>
                 </div>
 
@@ -264,7 +264,7 @@ export default function AdminUserPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 rounded-xl border border-line p-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 rounded-xl border border-slate p-6">
                 <InfoRow label="Lapse ID">{u.id}</InfoRow>
                 <InfoRow label="Email">{u.email}</InfoRow>
                 <InfoRow label="Permission level">{u.permissionLevel}</InfoRow>
@@ -294,19 +294,19 @@ export default function AdminUserPage() {
         </div>
 
         <section className="flex flex-col gap-4">
-          <h2 className="text-2xl font-semibold">Hackatime</h2>
+          <h2 className="text-2xl font-bold">Hackatime</h2>
           <HackatimeSection hackatimeId={user?.hackatimeId ?? null} timelapses={filtered} />
         </section>
 
         {user && (
           <section className="flex flex-col gap-4">
-            <h2 className="text-2xl font-semibold">Admin history</h2>
+            <h2 className="text-2xl font-bold">Admin history</h2>
             <AuditLog entity="user" entityId={user.id} pageSize={10} />
           </section>
         )}
 
         <section className="flex flex-col gap-4">
-          <h2 className="text-2xl font-semibold">Timelapses</h2>
+          <h2 className="text-2xl font-bold">Timelapses</h2>
 
           <Skeleton data={filtered} sample={SAMPLE_TIMELAPSES} label="Loading timelapses">
             {x => x.length === 0

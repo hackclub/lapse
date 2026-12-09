@@ -199,12 +199,12 @@ export default function Auth() {
 
   return (
     <RootLayout showHeader={true}>
-      <div className="flex w-full min-h-app px-6 items-center justify-center flex-col">
+      <div className="flex w-full h-full items-center justify-center flex-col">
         <div className="text-center">
           {status === "loading" && !error && (
-            <p className="text-fg">Redirecting to Hackatime for authentication...</p>
+            <p className="text-smoke">Redirecting to Hackatime for authentication...</p>
           )}
-          {errorMessage && <p className="text-red text-sm mt-4">{errorMessage}</p>}
+          {errorMessage && <p className="text-red-500 mt-4">{errorMessage}</p>}
         </div>
       </div>
     </RootLayout>
