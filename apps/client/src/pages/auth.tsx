@@ -8,7 +8,7 @@ import RootLayout from "@/components/layout/RootLayout";
 import { useAuthContext } from "@/context/AuthContext";
 import { LINK_STATUS_SESSION_KEY } from "@/hooks/useHackatimeRelink";
 import { sfetch } from "@/safety";
-import { REAUTH_KEY, rememberSignIn } from "@/session";
+import { rememberSignIn } from "@/session";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "https://api.lapse.hackclub.com";
 const OAUTH_CLIENT_ID = process.env.NEXT_PUBLIC_OAUTH_CLIENT_ID!;
@@ -60,13 +60,18 @@ export default function Auth() {
     if (isLoading)
       return;
 
+    // The effect re-runs while the exchange is in flight (router updates, and `refreshUser` setting the new user).
+    // A second exchange would fail on the consumed code, and redirecting from here would race its own redirect.
+    if (exchangeInitiated.current)
+      return;
+
     const { code, state, error } = router.query;
 
-    // An administrator confirming it's them is already signed in, and still needs the sign-in they just went through
-    // to count - which it only does once its code has been exchanged for a new session.
-    const reauthenticating = typeof code === "string" && sessionStorage.getItem(REAUTH_KEY) === "1";
+    // Coming back from a sign-in this tab started (`force=1` is gone from the URL by now). Someone already signed in -
+    // an administrator confirming it's them, say - still needs it to count, which only happens once it's exchanged.
+    const returningFromSignIn = typeof code === "string" && typeof state === "string" && state === sessionStorage.getItem("lapse:oauth_state");
 
-    if (currentUser && !currentUser.private.needsReauth && router.query.force !== "1" && !reauthenticating) {
+    if (currentUser && !currentUser.private.needsReauth && router.query.force !== "1" && !returningFromSignIn) {
       router.push(getSafeRedirect(router.query.redirect) ?? "/");
       return;
     }
@@ -75,11 +80,6 @@ export default function Auth() {
       return;
 
     if (typeof code === "string" && typeof state === "string") {
-      // The effect can re-run while the exchange is in flight (e.g. router updates). Guard against
-      // a second call, which would fail on the now-consumed code/cleared verifier and flash an error.
-      if (exchangeInitiated.current)
-        return;
-
       exchangeInitiated.current = true;
       exchangeToken(code, state);
       return;
@@ -130,7 +130,6 @@ export default function Auth() {
 
     sessionStorage.removeItem("lapse:oauth_state");
     sessionStorage.removeItem("lapse:oauth_code_verifier");
-    sessionStorage.removeItem(REAUTH_KEY);
 
     try {
       const response = await sfetch(`${API_URL}/api/auth/token`, {

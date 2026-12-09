@@ -174,12 +174,6 @@ export function whenSessionReady(): Promise<void> {
 const REAUTH_TOAST_ID = "lapse:reauthenticate";
 
 /**
- * Set in `sessionStorage` while an administrator is being sent through sign-in again, so the sign-in page knows to
- * finish it even though they are still signed in.
- */
-export const REAUTH_KEY = "lapse:oauth_reauth";
-
-/**
  * Asks an administrator to sign in again. The API only honours administrator powers for a while after signing in,
  * so this is what an admin sees in place of an error - nobody else can get here.
  */
@@ -197,7 +191,6 @@ export function askToSignInAgain() {
       label: "Sign in",
       onClick: () => {
         const redirect = encodeURIComponent(window.location.pathname + window.location.search);
-        sessionStorage.setItem(REAUTH_KEY, "1");
         window.location.href = `/auth?force=1&redirect=${redirect}`;
       },
     },
