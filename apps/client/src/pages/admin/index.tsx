@@ -25,7 +25,7 @@ import { sampleAdminList } from "@/samples";
 import { api } from "@/api";
 import type { IconGlyph } from "@/common";
 
-import LapseLogo from "@/assets/icon.svg";
+import { LapseLogo } from "@/components/ui/LapseLogo";
 
 type QueryState = {
   filters: AdminFilter[];
