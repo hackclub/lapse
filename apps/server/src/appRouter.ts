@@ -13,6 +13,7 @@ import global from "@/routers/global.js";
 import hackatime from "@/routers/hackatime.js";
 import auth from "@/routers/auth.js";
 import admin from "@/routers/admin.js";
+import flags from "@/routers/flags.js";
 
 /**
  * Refuses to start a server on which some procedure isn't guarded by its own policy. A handler never checks who is
@@ -49,6 +50,7 @@ export const router = implement(compositeRouterContract)
         hackatime,
         auth,
         admin,
+        flags,
     });
 
 assertEveryProcedureIsAuthorized(router);

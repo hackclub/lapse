@@ -1,4 +1,4 @@
-import { ADMIN_ENTITY_FIELDS, type AdminAuditLogEntry, type AdminEntity, type AdminUserRow, type GlobalStats, type HackatimeProject, type PublicUser, type Timelapse } from "@hackclub/lapse-api";
+import { ADMIN_ENTITY_FIELDS, type AdminAuditLogEntry, type FeatureFlag, type AdminEntity, type AdminUserRow, type GlobalStats, type HackatimeProject, type PublicUser, type Timelapse } from "@hackclub/lapse-api";
 
 /*
   Stand-ins for data that hasn't loaded yet. Skullet renders these unseen and traces the result into a skeleton, so
@@ -115,6 +115,23 @@ export const SAMPLE_AUDIT_LOG: AdminAuditLogEntry[] = ([
   targetLabel: "@orpheus",
   changes,
   createdAt: SAMPLE_DATE
+}));
+
+export const SAMPLE_FLAGS: FeatureFlag[] = ["sample-feature", "sample-experiment", "sample-rollout"].map((key, i) => ({
+  id: `sampleflag${i}`,
+  key,
+  description: "Changes something somewhere for some people",
+  enabled: true,
+  variants: [],
+  rules: [{ id: "everyone", description: "", conditions: [], rollout: 10, variant: null }],
+  experimentGoal: null,
+  createdAt: SAMPLE_DATE,
+  updatedAt: SAMPLE_DATE,
+  archivedAt: null,
+  experimentStartedAt: null,
+  experimentEndedAt: null,
+  overrides: [],
+  exposures: 0
 }));
 
 export type ArchivedLookoutDraft = {

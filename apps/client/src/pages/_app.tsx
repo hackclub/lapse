@@ -9,6 +9,7 @@ import clsx from "clsx";
 
 import "@/styles/globals.css";
 import { AuthProvider } from "@/context/AuthContext";
+import { FlagsProvider } from "@/flags";
 import { KeyRelayProvider } from "@/context/KeyRelayContext";
 import { MaintenanceProvider } from "@/context/MaintenanceContext";
 import { ReadyDraftsProvider } from "@/context/ReadyDraftsContext";
@@ -80,26 +81,28 @@ const App: AppType = ({ Component, pageProps }) => {
   return (
     <SkulletProvider mode="dark" theme={SKELETON_THEME} reveal="sweep">
       <AuthProvider>
-        <MaintenanceProvider>
-          <KeyRelayProvider>
-            <ReadyDraftsProvider>
-              <Component {...pageProps} />
-              {/* On mobile, toasts sit above the bottom navigation bar. Swiping is off: a toast stays until its close
-                  button, so nobody flicks away a reminder by accident. */}
-              <Toaster
-                theme="dark"
-                position="bottom-center"
-                offset={24}
-                mobileOffset={{ bottom: 104 }}
-                gap={10}
-                swipeDirections={[]}
-                style={TOASTER_STYLE}
-                toastOptions={{ classNames: TOAST_CLASSES }}
-              />
-              { IS_VERCEL && <SpeedInsights /> }
-            </ReadyDraftsProvider>
-          </KeyRelayProvider>
-        </MaintenanceProvider>
+        <FlagsProvider>
+          <MaintenanceProvider>
+            <KeyRelayProvider>
+              <ReadyDraftsProvider>
+                <Component {...pageProps} />
+                {/* On mobile, toasts sit above the bottom navigation bar. Swiping is off: a toast stays until its close
+                    button, so nobody flicks away a reminder by accident. */}
+                <Toaster
+                  theme="dark"
+                  position="bottom-center"
+                  offset={24}
+                  mobileOffset={{ bottom: 104 }}
+                  gap={10}
+                  swipeDirections={[]}
+                  style={TOASTER_STYLE}
+                  toastOptions={{ classNames: TOAST_CLASSES }}
+                />
+                { IS_VERCEL && <SpeedInsights /> }
+              </ReadyDraftsProvider>
+            </KeyRelayProvider>
+          </MaintenanceProvider>
+        </FlagsProvider>
       </AuthProvider>
     </SkulletProvider>
   );

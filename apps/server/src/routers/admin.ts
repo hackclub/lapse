@@ -15,6 +15,7 @@ import { generateProgramKey, extractProgramKeyPrefix, hashServiceSecret } from "
 import { durationBySnapshots, hackatimeApiKeyFor, syncTimelapseWithHackatime } from "@/routers/timelapse.js";
 import { diffAuditedFields, findAuditedEntity, recordAdminChange, type AuditClient } from "@/adminAudit.js";
 import { notifyTimelapseChanged } from "@/changeWebhook.js";
+import adminFlags from "@/routers/adminFlags.js";
 
 import * as db from "@/generated/prisma/client.js";
 import { SECRET_COLUMNS, withoutSecrets } from "@/secrets.js";
@@ -926,6 +927,8 @@ export default os.router({
                 return apiOk({ key: dtoProgramKey(key) });
             }),
     }),
+
+    flags: adminFlags,
 
     search: os.search
         .use(authorize("admin.search"))

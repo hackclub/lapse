@@ -11,4 +11,5 @@ export const ROUTER_TAGS = {
     hackatime: "Hackatime",
     auth: "Auth",
     admin: "Admin",
+    flags: "Feature Flags",
 } as const;

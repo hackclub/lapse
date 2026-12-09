@@ -4,10 +4,11 @@ import clsx from "clsx";
 import Icon from "@hackclub/icons";
 import { LookoutProvider, useLookout } from "@lookout/react";
 import type { CaptureMode } from "@lookout/react";
-import type { BrowserHiddenVariant, RecordingMode } from "@hackclub/lapse-api";
+import { BrowserHiddenVariantSchema, type BrowserHiddenVariant, type RecordingMode } from "@hackclub/lapse-api";
 
 import type { IconGlyph } from "@/common";
 import { api } from "@/api";
+import { flagSubject } from "@/flags";
 import { useAuth } from "@/hooks/useAuth";
 import { useHackatimeLinkStatus } from "@/hooks/useHackatimeRelink";
 import { useInterval } from "@/hooks/useInterval";
@@ -541,10 +542,10 @@ export default function LookoutRecorder() {
 
     let cancelled = false;
     const timeout = setTimeout(() => setBrowserHiddenSettled(true), 1500);
-    api.timelapse.assignBrowserHiddenVariant({})
+    api.flags.expose({ ...flagSubject(), key: "browser-hidden" })
       .then(res => {
         if (!cancelled && res.ok)
-          setBrowserHiddenVariant(res.data.variant);
+          setBrowserHiddenVariant(BrowserHiddenVariantSchema.safeParse(res.data.value).data ?? null);
       })
       .catch(() => {})
       .finally(() => {

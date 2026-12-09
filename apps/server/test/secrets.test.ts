@@ -28,6 +28,9 @@ const NOT_SECRET: Record<string, string> = {
     "LegacyUnpublishedTimelapse.thumbnailS3Key": "an S3 object key, not a credential",
     "LookoutPairingCode.code": "the row's primary key; single-use, gone five minutes after it was made, and useless without the PKCE verifier",
     "LookoutPairingCode.challenge": "a PKCE challenge, which is public by design",
+    "FeatureFlag.key": "the name code asks a flag by, not a credential",
+    "FlagCohort.key": "the name rules refer to a cohort by, not a credential",
+    "FlagChange.entityKey": "the key of the flag or cohort that changed, not a credential",
 };
 
 /**
@@ -143,7 +146,7 @@ function describeOutput(schema: z.core.JSONSchema.BaseSchema, keys = new Set<str
  * Procedures whose output schema accepts arbitrary keys, so the schema can't vouch for what comes back. Each is
  * checked by actually calling it below.
  */
-const OPEN_OUTPUTS = new Set(["admin.export", "admin.list", "admin.update", "admin.auditLog", "auth.continue", "auth.token", "auth.authorize", "auth.hackatimeCallback"]);
+const OPEN_OUTPUTS = new Set(["admin.export", "admin.list", "admin.update", "admin.auditLog", "auth.continue", "auth.token", "auth.authorize", "auth.hackatimeCallback", "flags.evaluate", "admin.flags.inspect", "admin.flags.results"]);
 
 test("no output schema names a secret column", () => {
     const open: string[] = [];

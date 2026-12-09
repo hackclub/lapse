@@ -18,6 +18,7 @@ import { RecordSheet } from "@/components/admin/RecordSheet";
 import { ADMIN_EASE, type AdminFieldDef, type AdminRecord } from "@/components/admin/types";
 import { AdminTabs, type AdminTab } from "@/components/admin/AdminTabs";
 import { CommandPalette, useIsMac } from "@/components/admin/CommandPalette";
+import { FlagsPanel } from "@/components/admin/flags/FlagsPanel";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { sampleAdminList } from "@/samples";
@@ -51,7 +52,7 @@ type AdminAppFormState = {
 };
 
 
-const ENTITIES = ["user", "timelapse", "comment", "draftTimelapse", "lookoutDraft", "legacyTimelapse", "app", "programKey", "auditLog"] as const;
+const ENTITIES = ["user", "timelapse", "comment", "draftTimelapse", "lookoutDraft", "legacyTimelapse", "app", "flags", "programKey", "auditLog"] as const;
 
 type AdminPanelEntity = typeof ENTITIES[number];
 
@@ -63,6 +64,7 @@ const ENTITY_LABELS: Record<AdminPanelEntity, string> = {
   lookoutDraft: "Lookout Drafts",
   legacyTimelapse: "Legacy Timelapses",
   app: "Apps",
+  flags: "Flags",
   programKey: "Program Keys",
   auditLog: "Audit Log"
 };
@@ -75,6 +77,7 @@ const ENTITY_ICONS: Record<AdminPanelEntity, IconGlyph> = {
   lookoutDraft: "clock-fill",
   legacyTimelapse: "profile-fill",
   app: "code",
+  flags: "flag",
   programKey: "private-outline",
   auditLog: "event-check"
 };
@@ -1755,21 +1758,23 @@ export default function AdminDashboard() {
             <div key={entity} className={clsx("min-w-0", entity !== shownEntity && "hidden")}>
               {entity === "app"
                 ? <MemoAppsTable />
-                : entity === "programKey"
-                  ? <MemoProgramKeysTable />
-                  : entity === "auditLog"
-                    ? <MemoAuditLog />
-                    : (
-                      <AdminEntityTable
-                        entity={entity}
-                        active={entity === shownEntity}
-                        viewerIsRoot={permissionLevel === "ROOT"}
-                        query={queries[entity]}
-                        onEntityQueryChange={handleEntityQueryChange}
-                        focusId={entity === activeEntity ? focusId : null}
-                        onFocusHandled={handleFocusHandled}
-                      />
-                    )}
+                : entity === "flags"
+                  ? <FlagsPanel />
+                  : entity === "programKey"
+                    ? <MemoProgramKeysTable />
+                    : entity === "auditLog"
+                      ? <MemoAuditLog />
+                      : (
+                        <AdminEntityTable
+                          entity={entity}
+                          active={entity === shownEntity}
+                          viewerIsRoot={permissionLevel === "ROOT"}
+                          query={queries[entity]}
+                          onEntityQueryChange={handleEntityQueryChange}
+                          focusId={entity === activeEntity ? focusId : null}
+                          onFocusHandled={handleFocusHandled}
+                        />
+                      )}
             </div>
           ))}
         </main>

@@ -169,6 +169,20 @@ const EXPECTED: Record<string, Expectation> = {
     "admin.programKey.rotate": rootOnly,
     "admin.programKey.revoke": rootOnly,
     "admin.programKey.update": rootOnly,
+    "admin.flags.list": panel,
+    "admin.flags.history": panel,
+    "admin.flags.inspect": panel,
+    "admin.flags.results": panel,
+    "admin.flags.save": adminsOnly,
+    "admin.flags.archive": adminsOnly,
+    "admin.flags.reshuffle": adminsOnly,
+    "admin.flags.experiment": adminsOnly,
+    "admin.flags.setOverride": adminsOnly,
+    "admin.flags.saveCohort": adminsOnly,
+    "admin.flags.deleteCohort": adminsOnly,
+
+    "flags.evaluate": anyone,
+    "flags.expose": anyone,
 };
 
 const LEVELS = { USER: 0, ADMIN: 1, ROOT: 2 };

@@ -98,18 +98,21 @@ model User {
   lookoutPairingCodes   LookoutPairingCode[]
   adminAuditLogs        AdminAuditLog[]
   experimentAssignments ExperimentAssignment[]
+  flagOverrides         FlagOverride[]
+  flagChanges           FlagChange[]
 
   @@index([hackatimeId])
   @@index([slackId])
 }
 
-/// Which variant of an A/B test a user was put in. Assigned once, the first time the user reaches the thing being
-/// tested, so a row here also means the user was exposed to it.
+/// Which variant of an experiment a user was exposed to, written the first time they saw it. `experiment` is the
+/// `FeatureFlag.key`. While the experiment runs, this row - not the hash - decides the user's variant, so changing
+/// weights or rules mid-test never moves anybody.
 model ExperimentAssignment {
   id          String   @id @default(uuid())
   createdAt   DateTime @default(now())
 
-  /// e.g. `browser-warning`.
+  /// The flag's key, e.g. `browser-hidden`.
   experiment  String
   variant     String
 
@@ -118,6 +121,94 @@ model ExperimentAssignment {
 
   @@unique([userId, experiment])
   @@index([experiment])
+}
+
+/// A feature flag, and when `experimentGoal` is set, an A/B test. Evaluated by @apps/server/src/flags.ts; see @docs/feature-flags.md.
+model FeatureFlag {
+  id                  String    @id @default(uuid())
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  /// What code asks for, e.g. `browser-hidden`. Never changes once created.
+  key                 String    @unique
+  description         String    @default("")
+
+  /// The kill switch. Off means off for everyone, overrides included.
+  enabled             Boolean   @default(false)
+
+  /// Mixed into the bucketing hash. Changing it reshuffles who falls inside a rollout and which variant they get.
+  salt                String
+
+  /// `FlagVariant[]`: `{ key, weight }`. Empty for a plain on/off flag.
+  variants            Json      @default("[]")
+
+  /// `FlagRule[]`, tried in order: the first whose conditions match and whose rollout takes the subject decides.
+  rules               Json      @default("[]")
+
+  /// What the experiment is trying to move (`FlagExperimentGoal`). `null` for a flag that isn't an experiment.
+  experimentGoal      String?
+  /// While an experiment runs, a subject keeps the first variant they were exposed to (`ExperimentAssignment`).
+  experimentStartedAt DateTime?
+  experimentEndedAt   DateTime?
+
+  archivedAt          DateTime?
+
+  overrides           FlagOverride[]
+}
+
+/// A named group of users that flag rules can target: a list of users, people matching some properties, or both.
+model FlagCohort {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  key         String    @unique
+  name        String
+  description String    @default("")
+
+  /// Members by user ID, whatever their properties.
+  userIds     String[]  @default([])
+
+  /// `FlagCondition[]` (property conditions only), all of which must hold. Empty means nobody joins by properties.
+  conditions  Json      @default("[]")
+}
+
+/// Pins one user to one value of a flag, ahead of every rule. `value` is `on`, `off`, or a variant key.
+model FlagOverride {
+  id          String      @id @default(uuid())
+  createdAt   DateTime    @default(now())
+
+  flagId      String
+  flag        FeatureFlag @relation(fields: [flagId], references: [id], onDelete: Cascade)
+
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  value       String
+
+  @@unique([flagId, userId])
+  @@index([userId])
+}
+
+/// Every change made to a flag, cohort or override, with what it looked like before and after.
+model FlagChange {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+
+  /// `flag` or `cohort`.
+  entity      String
+  entityKey   String
+
+  /// e.g. `created`, `updated`, `archived`, `restored`, `override-set`, `override-removed`.
+  action      String
+
+  actorId     String?
+  actor       User?     @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  before      Json?
+  after       Json?
+
+  @@index([entity, entityKey, createdAt])
 }
 
 model AdminAuditLog {

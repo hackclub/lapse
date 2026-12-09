@@ -255,7 +255,27 @@ export const POLICIES = {
             rotate: { access: "user", level: "ROOT" },
             revoke: { access: "user", level: "ROOT" },
             update: { access: "user", level: "ROOT" }
+        },
+        flags: {
+            list: { access: "any", level: "ADMIN", program: "admin:panel" },
+            history: { access: "any", level: "ADMIN", program: "admin:panel" },
+            inspect: { access: "any", level: "ADMIN", program: "admin:panel" },
+            results: { access: "any", level: "ADMIN", program: "admin:panel" },
+            save: { access: "user", level: "ADMIN" },
+            archive: { access: "user", level: "ADMIN" },
+            reshuffle: { access: "user", level: "ADMIN" },
+            experiment: { access: "user", level: "ADMIN" },
+            setOverride: { access: "user", level: "ADMIN" },
+            saveCohort: { access: "user", level: "ADMIN" },
+            deleteCohort: { access: "user", level: "ADMIN" }
         }
+    },
+
+    flags: {
+        // Anyone, so pages look right before and without signing in. Only the caller's own values come back.
+        evaluate: { access: "public" },
+        // Exposures are only recorded for signed-in users; for anybody else this just answers.
+        expose: { access: "public" }
     }
 } satisfies Policies;
 

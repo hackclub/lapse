@@ -14,6 +14,7 @@ export * from "./contracts/global.js";
 export * from "./contracts/hackatime.js";
 export * from "./contracts/auth.js";
 export * from "./contracts/admin.js";
+export * from "./contracts/flags.js";
 export * from "./contracts/detection.js";
 export * from "./contracts/userSearch.js";
 export * from "./contracts/userTimelapses.js";
@@ -27,6 +28,7 @@ import { globalRouterContract } from "./contracts/global.js";
 import { hackatimeRouterContract } from "./contracts/hackatime.js";
 import { authRouterContract } from "./contracts/auth.js";
 import { adminRouterContract } from "./contracts/admin.js";
+import { flagsRouterContract } from "./contracts/flags.js";
 
 /**
  * Combines all routes the Lapse API is expected to implement into one router contract.
@@ -41,4 +43,5 @@ export const compositeRouterContract = {
     hackatime: hackatimeRouterContract,
     auth: authRouterContract,
     admin: adminRouterContract,
+    flags: flagsRouterContract,
 };

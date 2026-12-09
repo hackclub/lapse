@@ -4,6 +4,7 @@ import type { FastifyInstance } from "fastify";
 import { deleteAirtableRowsForEmails } from "@/airtableSync.js";
 import { notifyTimelapseChanged } from "@/changeWebhook.js";
 import { database, type TransactionClient } from "@/db.js";
+import { forgetUsersInFlags } from "@/flags.js";
 import type * as db from "@/generated/prisma/client.js";
 import { cancelRealizeJob } from "@/job.js";
 import { logError, logInfo } from "@/logging.js";
@@ -392,6 +393,8 @@ async function deleteRows(userIds: string[], owned: OwnedRecords, dryRun: boolea
                 ServiceTokenAudit: (await tx.serviceTokenAudit.deleteMany({ where: { userId: { in: userIds } } })).count,
                 ServiceGrant: (await tx.serviceGrant.deleteMany({ where: { userId: { in: userIds } } })).count
             };
+
+            Object.assign(counts, await forgetUsersInFlags(tx, userIds));
 
             const audited = auditedEntities(owned);
             if (audited.length > 0)

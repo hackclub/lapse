@@ -123,4 +123,18 @@ export const INPUTS: Record<string, unknown> = {
     "admin.programKey.rotate": { id: rowId("programKey") },
     "admin.programKey.revoke": { id: rowId("programKey") },
     "admin.programKey.update": { id: rowId("programKey"), name: "A key" },
+    "admin.flags.list": {},
+    "admin.flags.history": { page: 1, pageSize: 20 },
+    "admin.flags.inspect": { user: OWNER_ID, properties: {} },
+    "admin.flags.results": { key: "a-flag" },
+    "admin.flags.save": { flag: { key: "a-flag", description: "", enabled: true, variants: [], rules: [{ id: "everyone", description: "", conditions: [], rollout: 50, variant: null }], experimentGoal: null }, create: false },
+    "admin.flags.archive": { key: "a-flag", archived: true },
+    "admin.flags.reshuffle": { key: "a-flag" },
+    "admin.flags.experiment": { key: "a-flag", action: "start" },
+    "admin.flags.setOverride": { key: "a-flag", user: OWNER_ID, value: "on" },
+    "admin.flags.saveCohort": { cohort: { key: "a-cohort", name: "A cohort", description: "", userIds: [], conditions: [] }, create: false },
+    "admin.flags.deleteCohort": { key: "a-cohort" },
+
+    "flags.evaluate": { deviceId: "device-0123456789", properties: { platform: "macos" } },
+    "flags.expose": { deviceId: "device-0123456789", properties: { platform: "macos" }, key: "a-flag" },
 };

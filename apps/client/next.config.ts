@@ -28,6 +28,16 @@ const REPORT_ONLY_CSP = [
   ...(CSP_REPORT_URL ? [`report-uri ${CSP_REPORT_URL}`] : []),
 ];
 
+// A second build of the website, deployed on its own and served from this domain to the browsers the `canary` flag
+// picks (see `src/flags.tsx` and `docs/feature-flags.md`). That build sets `LAPSE_CANARY_BUILD=1`, which moves its
+// assets under `/_c` so they never collide with ours; this build sets `CANARY_ORIGIN` to where it lives. Unset
+// `CANARY_ORIGIN` and redeploy to send everybody back here, whatever their cookie says.
+const CANARY_ORIGIN = process.env.CANARY_ORIGIN?.replace(/\/+$/, "");
+const IS_CANARY_BUILD = process.env.LAPSE_CANARY_BUILD === "1";
+const CANARY_ASSET_PREFIX = "/_c";
+const CHANNEL_COOKIE = "lapse_ch";
+const CANARY_CHANNEL = "c";
+
 function resolveSquircle(): Record<string, string> {
   const candidates = [
     path.join(root, "vendor", "lookout", "node_modules", "@squircle-js", "react", "dist", "index.mjs"),
@@ -59,6 +69,7 @@ const config: NextConfig = {
   transpilePackages: ["@lookout/react", "@squircle-js/react"],
   productionBrowserSourceMaps: true,
   poweredByHeader: false,
+  assetPrefix: IS_CANARY_BUILD ? CANARY_ASSET_PREFIX : undefined,
 
   // Remote images (timelapse thumbnails, avatars) are only optimized on Vercel, where the optimizer doesn't run in our
   // process. On the standalone Node server, resizing them with `sharp` could exceed the pod's memory limit, so there
@@ -94,6 +105,30 @@ const config: NextConfig = {
     };
 
     return config;
+  },
+
+  async rewrites() {
+    if (!CANARY_ORIGIN || IS_CANARY_BUILD)
+      return { beforeFiles: [], afterFiles: [], fallback: [] };
+
+    return {
+      beforeFiles: [
+        // The canary's own assets, whichever build the page that asks for them came from.
+        {
+          source: `${CANARY_ASSET_PREFIX}/:path+`,
+          destination: `${CANARY_ORIGIN}${CANARY_ASSET_PREFIX}/:path+`,
+        },
+        // Everything else, for browsers on the canary - except our own assets, which a page loaded before the
+        // cookie was set may still ask for.
+        {
+          source: `/:path((?!_next/static/|${CANARY_ASSET_PREFIX.slice(1)}/).*)`,
+          has: [{ type: "cookie", key: CHANNEL_COOKIE, value: CANARY_CHANNEL }],
+          destination: `${CANARY_ORIGIN}/:path`,
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
 
   async headers() {

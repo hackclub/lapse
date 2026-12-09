@@ -5,6 +5,7 @@ import { apiResult, LapseId, LapseDate, createResultSchema } from "@/common";
 import { contract, NO_INPUT, NO_OUTPUT } from "@/internal";
 import { ROUTER_TAGS } from "@/tags";
 import { PermissionLevelSchema } from "@/contracts/user";
+import { adminFlagsContract } from "@/contracts/flags";
 
 export type ProgramKeyMetadata = z.infer<typeof ProgramKeyMetadataSchema>;
 export const ProgramKeyMetadataSchema = z.object({
@@ -444,5 +445,7 @@ export const adminRouterContract = oc.tag(ROUTER_TAGS.admin).router({
                     key: ProgramKeyMetadataSchema,
                 })
             ),
-    }
+    },
+
+    flags: adminFlagsContract
 });
