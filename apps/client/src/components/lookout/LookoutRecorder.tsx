@@ -180,16 +180,26 @@ function RecorderStatus({ formattedTime, isRecording, isPaused, displaySeconds }
 }
 
 /** The framed preview between the status card and the controls, with Lookout's caption in its corner. */
-function RecorderPreview({ caption, children }: PropsWithChildren<{ caption?: string }>) {
-  return (
-    <div className="relative flex flex-1 min-h-0 items-center justify-center rounded-xl overflow-hidden border border-line bg-sunken">
-      {children}
+function RecorderPreview({ caption, aspect, children }: PropsWithChildren<{
+  caption?: string;
 
-      {caption && (
-        <span className="absolute bottom-2 right-2 bg-black/70 text-white text-[11px] font-medium px-2 py-0.5 rounded-md">
-          {caption}
-        </span>
-      )}
+  /** Width over height of what's shown. The frame keeps this shape while growing to fill the space it's given. */
+  aspect: number;
+}>) {
+  return (
+    <div className="recorder-preview flex flex-1 min-h-0 w-full items-center justify-center" style={{ containerType: "size" }}>
+      <div
+        className="relative flex items-center justify-center rounded-xl overflow-hidden border border-line bg-sunken"
+        style={{ aspectRatio: aspect, width: `min(100cqw, 100cqh * ${aspect})` }}
+      >
+        {children}
+
+        {caption && (
+          <span className="absolute bottom-2 right-2 bg-black/70 text-white text-[11px] font-medium px-2 py-0.5 rounded-md">
+            {caption}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
@@ -1183,7 +1193,7 @@ export default function LookoutRecorder() {
   );
 }
 
-function CameraPreviewVideo({ stream }: { stream: MediaStream }) {
+function CameraPreviewVideo({ stream, onAspect }: { stream: MediaStream, onAspect: (aspect: number) => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -1205,16 +1215,23 @@ function CameraPreviewVideo({ stream }: { stream: MediaStream }) {
       ref={videoRef}
       playsInline
       muted
-      className="w-full h-full object-contain"
+      onLoadedMetadata={e => e.currentTarget.videoWidth && onAspect(e.currentTarget.videoWidth / e.currentTarget.videoHeight)}
+      onResize={e => e.currentTarget.videoWidth && onAspect(e.currentTarget.videoWidth / e.currentTarget.videoHeight)}
+      className="w-full h-full object-cover"
       style={{ transform: "scaleX(-1)" }}
     />
   );
 }
 
-/** The latest screen capture, letterboxed inside the preview frame without cropping. */
-function CapturePreviewImage({ src }: { src: string }) {
+/** The latest screen capture, filling a preview frame that has taken on its shape. */
+function CapturePreviewImage({ src, onAspect }: { src: string, onAspect: (aspect: number) => void }) {
   return (
-    <img src={src} alt="Latest capture" className="block w-full h-full object-contain" />
+    <img
+      src={src}
+      alt="Latest capture"
+      onLoad={e => e.currentTarget.naturalWidth && onAspect(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
+      className="block w-full h-full object-cover"
+    />
   );
 }
 
@@ -1264,6 +1281,8 @@ function LapseRecorder({ draftId, lookoutToken, apiBaseUrl, fullCaptureUrl, onSh
   // Whether a screen share has ever been live in this recorder. Tells "the picker is still open"
   // apart from "the share ended mid-recording", which look identical in `state.isSharing`.
   const [hasShared, setHasShared] = useState(false);
+  // The shape of whatever the preview shows, reported by the picture once it loads. 16:9 until then.
+  const [previewAspect, setPreviewAspect] = useState(16 / 9);
   const isCamera = state.captureMode === "camera";
 
   useRecordingKeepAwake(state.isRecording);
@@ -1489,12 +1508,12 @@ function LapseRecorder({ draftId, lookoutToken, apiBaseUrl, fullCaptureUrl, onSh
     const formattedTime = formatTrackedTime(state.displaySeconds);
     return (
       <RootLayout showHeader={false}>
-        <div className="flex flex-col w-full max-w-5xl mx-auto h-app p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:p-6 gap-3 sm:gap-4">
+        <div className="flex flex-col items-center w-full h-app p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:p-6 gap-3 sm:gap-4 [&>*:not(.recorder-preview)]:w-full [&>*:not(.recorder-preview)]:max-w-3xl">
           <RecorderStatus formattedTime={formattedTime} isRecording={false} isPaused={false} displaySeconds={state.displaySeconds} />
 
-          <RecorderPreview caption={state.previewStream ? "Preview" : undefined}>
+          <RecorderPreview aspect={previewAspect} caption={state.previewStream ? "Preview" : undefined}>
             {state.previewStream ? (
-              <CameraPreviewVideo stream={state.previewStream} />
+              <CameraPreviewVideo stream={state.previewStream} onAspect={setPreviewAspect} />
             ) : (
               <div aria-hidden className="size-6 rounded-full border-[3px] border-tint/15 border-t-accent animate-spin" />
             )}
@@ -1519,14 +1538,14 @@ function LapseRecorder({ draftId, lookoutToken, apiBaseUrl, fullCaptureUrl, onSh
 
   return (
     <RootLayout showHeader={false}>
-      <div className="flex flex-col w-full max-w-5xl mx-auto h-app p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:p-6 gap-3 sm:gap-4">
+      <div className="flex flex-col items-center w-full h-app p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:p-6 gap-3 sm:gap-4 [&>*:not(.recorder-preview)]:w-full [&>*:not(.recorder-preview)]:max-w-3xl">
         <RecorderStatus formattedTime={formattedTime} isRecording={state.isRecording} isPaused={isPaused} displaySeconds={state.displaySeconds} />
 
-        <RecorderPreview caption={isCamera && state.previewStream ? "Preview" : captureUrl ? "Latest capture" : undefined}>
+        <RecorderPreview aspect={previewAspect} caption={isCamera && state.previewStream ? "Preview" : captureUrl ? "Latest capture" : undefined}>
           {isCamera && state.previewStream ? (
-            <CameraPreviewVideo stream={state.previewStream} />
+            <CameraPreviewVideo stream={state.previewStream} onAspect={setPreviewAspect} />
           ) : captureUrl ? (
-            <CapturePreviewImage src={captureUrl} />
+            <CapturePreviewImage src={captureUrl} onAspect={setPreviewAspect} />
           ) : state.isSharing ? (
             <div className="flex flex-col items-center gap-3 text-sm text-muted">
               <div aria-hidden className="size-6 rounded-full border-[3px] border-tint/15 border-t-accent animate-spin" />

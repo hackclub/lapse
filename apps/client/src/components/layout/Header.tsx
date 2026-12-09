@@ -14,7 +14,7 @@ import { useInterval } from "@/hooks/useInterval";
 import { useAuth } from "@/hooks/useAuth";
 import { cachedApi } from "@/api";
 
-import LapseLogo from "@/assets/icon.svg";
+import { LapseLogo } from "@/components/ui/LapseLogo";
 
 export function Header() {
   const auth = useAuth(false);
