@@ -57,7 +57,7 @@ function ViewSwitch({ value, onChange }: { value: View; onChange: (view: View) =
   const reduceMotion = useReducedMotion();
 
   return (
-    <div role="radiogroup" aria-label="Show" className="admin-field flex h-10 w-fit max-w-full gap-0.5 overflow-x-auto rounded-[12px] p-1">
+    <div role="radiogroup" aria-label="Show" className="admin-field flex h-10 w-fit max-w-full gap-0.5 overflow-x-auto rounded-xl p-1">
       {VIEWS.map(view => {
         const selected = view.id === value;
 
@@ -69,15 +69,15 @@ function ViewSwitch({ value, onChange }: { value: View; onChange: (view: View) =
             aria-checked={selected}
             onClick={() => onChange(view.id)}
             className={clsx(
-              "relative shrink-0 cursor-pointer rounded-[9px] px-3 text-sm font-bold transition-colors duration-200",
-              selected ? "text-white" : "text-muted hover:text-smoke"
+              "relative shrink-0 cursor-pointer rounded-lg px-3 text-sm font-semibold transition-colors duration-200",
+              selected ? "text-fg" : "text-muted hover:text-fg"
             )}
           >
             {selected && (
               <motion.span
                 layoutId="flags-view-thumb"
                 transition={reduceMotion ? { duration: 0 } : { type: "spring", visualDuration: 0.28, bounce: 0.12 }}
-                className="admin-thumb absolute inset-0 rounded-[9px]"
+                className="admin-thumb absolute inset-0 rounded-lg"
               />
             )}
             <span className="relative">{view.label}</span>
@@ -214,10 +214,10 @@ export function FlagsPanel() {
                     <button
                       type="button"
                       onClick={() => setEditing(flag.key)}
-                      className="flex min-w-0 flex-1 cursor-pointer flex-col gap-1 rounded-[9px] px-2 py-2.5 text-left transition-colors hover:bg-white/[0.03]"
+                      className="flex min-w-0 flex-1 cursor-pointer flex-col gap-1 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-tint/[0.03]"
                     >
                       <span className="flex min-w-0 items-center gap-2">
-                        <span className={clsx("truncate font-mono text-[14px]", flag.enabled && !flag.archivedAt ? "text-white" : "text-muted")}>{flag.key}</span>
+                        <span className={clsx("truncate font-mono text-[14px]", flag.enabled && !flag.archivedAt ? "text-fg" : "text-muted")}>{flag.key}</span>
                         <FlagStatus flag={flag} />
                       </span>
                       <span className="truncate text-sm text-muted">

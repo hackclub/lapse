@@ -62,7 +62,7 @@ function VariantsEditor({ variants, onChange, locked }: {
 
   if (variants.length === 0) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-white/[0.03] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-tint/[0.03] p-4">
         <p className="text-sm text-muted">On or off. Add variants to split people between several versions.</p>
         <AdminButton icon="plus" onClick={() => onChange([{ key: "control", weight: 1 }, { key: "test", weight: 1 }])}>Add variants</AdminButton>
       </div>
@@ -95,7 +95,7 @@ function VariantsEditor({ variants, onChange, locked }: {
             title={locked ? "Can't remove variants while the experiment runs" : `Remove ${variant.key}`}
             disabled={locked}
             onClick={() => onChange(variants.filter((_, j) => j !== i))}
-            className="flex size-8 cursor-pointer items-center justify-center rounded-[9px] text-muted transition-colors hover:bg-white/[0.06] hover:text-smoke disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-tint/[0.06] hover:text-fg disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Icon glyph="view-close" size={18} aria-hidden />
           </button>
@@ -121,9 +121,9 @@ function RuleEditor({ rule, index, count, variants, cohorts, onChange, onMove, o
   onRemove: () => void;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-[12px] bg-white/[0.03] p-4">
+    <div className="flex flex-col gap-3 rounded-xl bg-tint/[0.03] p-4">
       <div className="flex items-center gap-2">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-white/[0.07] text-xs font-bold text-smoke">{index + 1}</span>
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-tint/[0.07] text-xs font-semibold text-fg">{index + 1}</span>
         <TextBox
           ariaLabel="Rule description"
           value={rule.description}
@@ -141,7 +141,7 @@ function RuleEditor({ rule, index, count, variants, cohorts, onChange, onMove, o
 
         {rule.conditions.map((condition, i) => (
           <div key={i} className="flex items-start gap-2">
-            <span className="w-10 shrink-0 pt-2 text-xs font-bold uppercase text-muted">{i === 0 ? "If" : "and"}</span>
+            <span className="w-10 shrink-0 pt-2 text-xs font-semibold uppercase text-muted">{i === 0 ? "If" : "and"}</span>
             <div className="min-w-0 flex-1">
               <ConditionEditor
                 condition={condition}
@@ -234,7 +234,7 @@ function OverridesEditor({ flag, onSaved }: { flag: FeatureFlag; onSaved: (flag:
 
       {flag.overrides.map(override => (
         <div key={override.user.id} className="flex items-center gap-3 text-sm">
-          <span className="min-w-0 flex-1 truncate text-white">
+          <span className="min-w-0 flex-1 truncate text-fg">
             {override.user.displayName} <span className="text-muted">@{override.user.handle}</span>
           </span>
           <Pill tone={override.value === "off" ? "off" : "on"}>{override.value}</Pill>
@@ -339,7 +339,7 @@ export function FlagEditor({ flag, cohorts, onBack, onSaved }: {
     <div className="flex flex-col gap-8 pb-20">
       <div className="flex flex-wrap items-center gap-3">
         <AdminButton icon="view-back" onClick={onBack}>All flags</AdminButton>
-        <h2 className="min-w-0 flex-1 truncate font-mono text-lg text-white">{isNew ? "New flag" : flag.key}</h2>
+        <h2 className="min-w-0 flex-1 truncate font-mono text-lg text-fg">{isNew ? "New flag" : flag.key}</h2>
         {flag?.archivedAt && <Pill tone="muted">Archived</Pill>}
         {status === "running" && <Pill tone="info">Experiment running</Pill>}
         {status === "ended" && <Pill tone="muted">Experiment ended</Pill>}
@@ -370,7 +370,7 @@ export function FlagEditor({ flag, cohorts, onBack, onSaved }: {
         </SectionTitle>
         <p className="text-sm text-muted">Rules are tried from the top. The first one that matches somebody and takes them in its rollout decides; anybody no rule takes gets the flag off.</p>
 
-        {draft.rules.length === 0 && <p className="rounded-[12px] bg-white/[0.03] p-4 text-sm text-muted">No rules - only pinned users get it.</p>}
+        {draft.rules.length === 0 && <p className="rounded-xl bg-tint/[0.03] p-4 text-sm text-muted">No rules - only pinned users get it.</p>}
 
         {draft.rules.map((rule, i) => (
           <RuleEditor
@@ -459,7 +459,7 @@ export function FlagEditor({ flag, cohorts, onBack, onSaved }: {
       <ErrorNote error={error} />
 
       <div className={clsx(
-        "admin-surface sticky bottom-4 z-10 flex items-center gap-3 rounded-[14px] p-3 transition-opacity duration-200",
+        "admin-surface sticky bottom-4 z-10 flex items-center gap-3 rounded-2xl p-3 transition-opacity duration-200",
         dirty ? "opacity-100" : "pointer-events-none opacity-0"
       )}>
         <span className="flex-1 pl-1 text-sm text-muted">{isNew ? "Not created yet." : "Unsaved changes."}</span>

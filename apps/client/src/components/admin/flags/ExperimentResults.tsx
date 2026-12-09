@@ -21,9 +21,9 @@ function RateBar({ low, rate, high, scale }: { low: number; rate: number; high: 
   const at = (value: number) => `${Math.min(100, scale === 0 ? 0 : value / scale * 100)}%`;
 
   return (
-    <div className="relative h-2 w-full min-w-24 rounded-full bg-white/[0.05]" aria-hidden>
-      <div className="absolute inset-y-0 rounded-full bg-white/15" style={{ left: at(low), width: `calc(${at(high)} - ${at(low)})` }} />
-      <div className="absolute inset-y-[-3px] w-0.5 rounded-full bg-white" style={{ left: at(rate) }} />
+    <div className="relative h-2 w-full min-w-24 rounded-full bg-tint/[0.05]" aria-hidden>
+      <div className="absolute inset-y-0 rounded-full bg-tint/15" style={{ left: at(low), width: `calc(${at(high)} - ${at(low)})` }} />
+      <div className="absolute inset-y-[-3px] w-0.5 rounded-full bg-fg" style={{ left: at(rate) }} />
     </div>
   );
 }
@@ -116,20 +116,20 @@ export function ExperimentResults({ flagKey, refreshKey }: { flagKey: string; re
           <p className="text-sm text-muted">
             {totalExposures.toLocaleString()} {totalExposures === 1 ? "user" : "users"} exposed since {new Date(results.startedAt).toLocaleDateString()}
             {results.endedAt && <> - ended {new Date(results.endedAt).toLocaleDateString()}</>}.
-            {" "}Goal: <span className="text-smoke">{FLAG_EXPERIMENT_GOALS[primary].toLowerCase()}</span>, counted only after a user first saw their variant.
+            {" "}Goal: <span className="text-fg">{FLAG_EXPERIMENT_GOALS[primary].toLowerCase()}</span>, counted only after a user first saw their variant.
           </p>
 
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-bold">Variant</th>
-                  <th className="py-2 pr-4 font-bold">Exposed</th>
-                  <th className="py-2 pr-4 font-bold">{FLAG_EXPERIMENT_GOALS[primary]}</th>
-                  <th className="py-2 pr-4 font-bold w-40">95% interval</th>
-                  <th className="py-2 pr-4 font-bold">Lift</th>
-                  <th className="py-2 pr-4 font-bold">Chance to beat control</th>
-                  <th className="py-2 font-bold">p</th>
+                  <th className="py-2 pr-4 font-semibold">Variant</th>
+                  <th className="py-2 pr-4 font-semibold">Exposed</th>
+                  <th className="py-2 pr-4 font-semibold">{FLAG_EXPERIMENT_GOALS[primary]}</th>
+                  <th className="py-2 pr-4 font-semibold w-40">95% interval</th>
+                  <th className="py-2 pr-4 font-semibold">Lift</th>
+                  <th className="py-2 pr-4 font-semibold">Chance to beat control</th>
+                  <th className="py-2 font-semibold">p</th>
                 </tr>
               </thead>
               <tbody>
@@ -139,9 +139,9 @@ export function ExperimentResults({ flagKey, refreshKey }: { flagKey: string; re
                   const call = comparison && verdict(comparison.chanceToBeatControl, comparison.pValue);
 
                   return (
-                    <tr key={variant.variant} className="border-t border-white/[0.06]">
+                    <tr key={variant.variant} className="border-t border-tint/[0.06]">
                       <td className="py-3 pr-4">
-                        <span className="flex items-center gap-2 font-mono text-[13px] text-white">
+                        <span className="flex items-center gap-2 font-mono text-[13px] text-fg">
                           <span className={clsx("size-2 rounded-full", VARIANT_COLOURS[i % VARIANT_COLOURS.length])} />
                           {variant.variant}
                           {i === 0 && <span className="font-sans text-xs text-muted">control</span>}
@@ -149,7 +149,7 @@ export function ExperimentResults({ flagKey, refreshKey }: { flagKey: string; re
                       </td>
                       <td className="py-3 pr-4 tabular-nums">{variant.exposures.toLocaleString()}</td>
                       <td className="py-3 pr-4 tabular-nums">
-                        <span className="text-white">{percent(metric.rate)}</span>
+                        <span className="text-fg">{percent(metric.rate)}</span>
                         <span className="text-muted"> ({metric.conversions.toLocaleString()})</span>
                       </td>
                       <td className="py-3 pr-4">
@@ -163,7 +163,7 @@ export function ExperimentResults({ flagKey, refreshKey }: { flagKey: string; re
                       </td>
                       <td className="py-3 pr-4 tabular-nums">
                         {comparison && call
-                          ? <span className="flex flex-col"><span className="text-white">{percent(comparison.chanceToBeatControl)}</span><span className={clsx("text-xs", call.tone)}>{call.text}</span></span>
+                          ? <span className="flex flex-col"><span className="text-fg">{percent(comparison.chanceToBeatControl)}</span><span className={clsx("text-xs", call.tone)}>{call.text}</span></span>
                           : "—"}
                       </td>
                       <td className="py-3 tabular-nums text-muted">{comparison ? comparison.pValue.toFixed(3) : "—"}</td>
@@ -178,14 +178,14 @@ export function ExperimentResults({ flagKey, refreshKey }: { flagKey: string; re
             <table className="w-full min-w-[520px] text-sm">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-bold">Other goals</th>
-                  {goals.filter(goal => goal !== primary).map(goal => <th key={goal} className="py-2 pr-4 font-bold">{FLAG_EXPERIMENT_GOALS[goal]}</th>)}
+                  <th className="py-2 pr-4 font-semibold">Other goals</th>
+                  {goals.filter(goal => goal !== primary).map(goal => <th key={goal} className="py-2 pr-4 font-semibold">{FLAG_EXPERIMENT_GOALS[goal]}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {results.variants.map(variant => (
-                  <tr key={variant.variant} className="border-t border-white/[0.06]">
-                    <td className="py-2 pr-4 font-mono text-[13px] text-white">{variant.variant}</td>
+                  <tr key={variant.variant} className="border-t border-tint/[0.06]">
+                    <td className="py-2 pr-4 font-mono text-[13px] text-fg">{variant.variant}</td>
                     {goals.filter(goal => goal !== primary).map(goal => (
                       <td key={goal} className="py-2 pr-4 tabular-nums">
                         {percent(variant.metrics[goal].rate)}

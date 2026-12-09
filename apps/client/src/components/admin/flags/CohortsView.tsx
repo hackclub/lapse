@@ -77,7 +77,7 @@ function CohortEditor({ cohort, onDone, onSaved, onDeleted }: {
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-3">
         <AdminButton icon="view-back" onClick={onDone}>All cohorts</AdminButton>
-        <h2 className="min-w-0 flex-1 truncate text-lg font-bold text-white">{isNew ? "New cohort" : cohort.name}</h2>
+        <h2 className="min-w-0 flex-1 truncate text-lg font-semibold text-fg">{isNew ? "New cohort" : cohort.name}</h2>
       </div>
 
       <section className="grid gap-4 sm:grid-cols-2">
@@ -98,13 +98,13 @@ function CohortEditor({ cohort, onDone, onSaved, onDeleted }: {
         <div className="flex flex-wrap gap-2">
           {draft.userIds.length === 0 && <p className="text-sm text-muted">Nobody by name.</p>}
           {draft.userIds.map(id => (
-            <span key={id} className="admin-control flex h-8 items-center gap-2 rounded-[9px] pr-1 pl-3 text-sm text-smoke">
+            <span key={id} className="admin-control flex h-8 items-center gap-2 rounded-lg pr-1 pl-3 text-sm text-fg">
               {labels.get(id) ?? id}
               <button
                 type="button"
                 aria-label={`Remove ${labels.get(id) ?? id}`}
                 onClick={() => setDraft(d => ({ ...d, userIds: d.userIds.filter(u => u !== id) }))}
-                className="flex size-6 cursor-pointer items-center justify-center rounded-[7px] text-muted hover:bg-white/[0.08] hover:text-white"
+                className="flex size-6 cursor-pointer items-center justify-center rounded-[7px] text-muted hover:bg-tint/[0.08] hover:text-fg"
               >
                 ×
               </button>
@@ -124,7 +124,7 @@ function CohortEditor({ cohort, onDone, onSaved, onDeleted }: {
           }}
         >
           <TextBox ariaLabel="Add member" placeholder="Handle or user ID" value={member} onChange={setMember} className="min-w-48 flex-1" />
-          <button type="submit" className="admin-control h-8 cursor-pointer rounded-[9px] px-3 text-sm font-bold text-smoke hover:brightness-125">Add</button>
+          <button type="submit" className="admin-control h-8 cursor-pointer rounded-lg px-3 text-sm font-semibold text-fg hover:brightness-125">Add</button>
         </form>
         <p className="text-xs text-muted">Handles are turned into user IDs when you save, so a member who changes handle stays in.</p>
       </section>
@@ -148,7 +148,7 @@ function CohortEditor({ cohort, onDone, onSaved, onDeleted }: {
       </section>
 
       {cohort && cohort.usedBy.length > 0 && (
-        <p className="text-sm text-muted">Used by {cohort.usedBy.map(key => <code key={key} className="mx-0.5 font-mono text-white">{key}</code>)}.</p>
+        <p className="text-sm text-muted">Used by {cohort.usedBy.map(key => <code key={key} className="mx-0.5 font-mono text-fg">{key}</code>)}.</p>
       )}
 
       <ErrorNote error={error} />
@@ -194,16 +194,16 @@ export function CohortsView({ cohorts, onChange }: {
 
       {cohorts.length === 0 && <p className="py-8 text-center text-sm text-muted">No cohorts yet.</p>}
 
-      <ul className="flex flex-col divide-y divide-white/[0.06]">
+      <ul className="flex flex-col divide-y divide-tint/[0.06]">
         {cohorts.map(cohort => (
           <li key={cohort.key}>
             <button
               type="button"
               onClick={() => setEditing(cohort)}
-              className="flex w-full cursor-pointer items-center gap-4 rounded-[9px] px-2 py-3 text-left transition-colors hover:bg-white/[0.03]"
+              className="flex w-full cursor-pointer items-center gap-4 rounded-lg px-2 py-3 text-left transition-colors hover:bg-tint/[0.03]"
             >
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-bold text-white">{cohort.name} <span className="font-mono text-xs font-normal text-muted">{cohort.key}</span></span>
+                <span className="font-semibold text-fg">{cohort.name} <span className="font-mono text-xs font-normal text-muted">{cohort.key}</span></span>
                 {cohort.description && <span className="truncate text-sm text-muted">{cohort.description}</span>}
               </span>
               <Pill tone="muted">{cohort.userIds.length} {cohort.userIds.length === 1 ? "member" : "members"}{cohort.conditions.length > 0 ? " + matches" : ""}</Pill>

@@ -96,15 +96,15 @@ export function InspectView() {
               <table className="w-full min-w-[520px] text-sm">
                 <thead>
                   <tr className="text-left text-xs uppercase tracking-wide text-muted">
-                    <th className="py-2 pr-4 font-bold">Flag</th>
-                    <th className="py-2 pr-4 font-bold">Value</th>
-                    <th className="py-2 font-bold">Why</th>
+                    <th className="py-2 pr-4 font-semibold">Flag</th>
+                    <th className="py-2 pr-4 font-semibold">Value</th>
+                    <th className="py-2 font-semibold">Why</th>
                   </tr>
                 </thead>
                 <tbody>
                   {result.flags.map(flag => (
-                    <tr key={flag.key} className="border-t border-white/[0.06]">
-                      <td className="py-2.5 pr-4 font-mono text-[13px] text-white">{flag.key}</td>
+                    <tr key={flag.key} className="border-t border-tint/[0.06]">
+                      <td className="py-2.5 pr-4 font-mono text-[13px] text-fg">{flag.key}</td>
                       <td className="py-2.5 pr-4">
                         {flag.value === null ? <Pill tone="off">off</Pill> : <Pill tone="on">{flag.value === true ? "on" : flag.value}</Pill>}
                       </td>
@@ -122,7 +122,7 @@ export function InspectView() {
               {Object.entries(result.properties).map(([key, value]) => (
                 <div key={key} className="contents">
                   <dt className="text-muted">{FLAG_PROPERTIES[key as keyof typeof FLAG_PROPERTIES]?.label ?? key}</dt>
-                  <dd className="min-w-0 break-words font-mono text-[13px] text-white">
+                  <dd className="min-w-0 break-words font-mono text-[13px] text-fg">
                     {value === null ? <span className="text-muted">not set</span> : key === "createdAt" && typeof value === "number" ? new Date(value).toLocaleString() : String(value)}
                   </dd>
                 </div>

@@ -73,7 +73,7 @@ function ListBox({ value, onChange, placeholder }: {
       placeholder={placeholder}
       onChange={e => setText(e.target.value)}
       onBlur={() => onChange(text.split(/[,\n]/).map(item => item.trim()).filter(item => item.length > 0))}
-      className="admin-field h-9 min-w-0 flex-1 rounded-[9px] px-3 font-mono text-[13px] text-white outline-none placeholder:text-muted/70"
+      className="admin-field h-9 min-w-0 flex-1 rounded-lg px-3 font-mono text-[13px] text-fg outline-none placeholder:text-muted/70"
     />
   );
 }
@@ -108,8 +108,8 @@ function ValueInput({ condition, onChange }: {
               aria-pressed={on}
               onClick={() => onChange(on ? selected.filter(item => item !== option) : [...selected, option])}
               className={clsx(
-                "h-8 cursor-pointer rounded-[9px] px-2.5 font-mono text-[13px] transition-colors",
-                on ? "admin-thumb text-white" : "admin-field text-muted hover:text-smoke"
+                "h-8 cursor-pointer rounded-lg px-2.5 font-mono text-[13px] transition-colors",
+                on ? "admin-thumb text-fg" : "admin-field text-muted hover:text-fg"
               )}
             >
               {option}
@@ -214,7 +214,7 @@ export function ConditionEditor<T extends FlagCondition>({ condition, cohorts, o
         onClick={onRemove}
         aria-label="Remove condition"
         title="Remove condition"
-        className="ml-auto flex size-8 cursor-pointer items-center justify-center rounded-[9px] text-muted transition-colors hover:bg-white/[0.06] hover:text-smoke"
+        className="ml-auto flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-tint/[0.06] hover:text-fg"
       >
         <Icon glyph="view-close" size={18} aria-hidden />
       </button>
