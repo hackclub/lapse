@@ -415,7 +415,7 @@ export default function Page({ initialTimelapse }: Props) {
                       />
                     ) }
 
-                    <ShareMenu downloadUrl={t.blocker ? null : t.downloadUrl} />
+                    <ShareMenu title={t.name} downloadUrl={t.blocker ? null : t.downloadUrl} />
                   </div>
                 </div>
 
