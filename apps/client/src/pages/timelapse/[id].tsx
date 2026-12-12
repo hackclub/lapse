@@ -32,6 +32,7 @@ import { Bullet } from "@/components/ui/Bullet";
 import { TimeAgo } from "@/components/TimeAgo";
 import { CommentSection } from "@/components/entity/CommentSection";
 import { TimelapsePlayer } from "@/components/entity/TimelapsePlayer";
+import { ShareMenu } from "@/components/entity/ShareMenu";
 import { Duration } from "@/components/Duration";
 import { formatDuration, sleep } from "@hackclub/lapse-shared";
 import { SAMPLE_TIMELAPSE } from "@/samples";
@@ -96,7 +97,6 @@ export default function Page({ initialTimelapse }: Props) {
   const [hackatimeModalOpen, setHackatimeModalOpen] = useState(false);
   const canSyncHackatime = useHackatimeLinkStatus() !== "restricted";
   const [localComments, setLocalComments] = useState<Comment[]>(timelapse?.comments ?? []);
-  const [linkCopied, setLinkCopied] = useState(false);
 
   useEffect(() => {
     if (!timelapse)
@@ -244,12 +244,6 @@ export default function Page({ initialTimelapse }: Props) {
     finally {
       setIsDeleting(false);
     }
-  }
-
-  function handleCopyLink() {
-    navigator.clipboard.writeText(location.href);
-    setLinkCopied(true);
-    setTimeout(() => setLinkCopied(false), 1500);
   }
 
   if (loadStatus) {
@@ -421,12 +415,7 @@ export default function Page({ initialTimelapse }: Props) {
                       />
                     ) }
 
-                    <Button
-                      className={clsx(linkCopied && "text-green!")}
-                      title={linkCopied ? "Link copied!" : "Copy a link to this timelapse"}
-                      icon={<Icon glyph={linkCopied ? "checkmark" : "link"} size={24} />}
-                      onClick={handleCopyLink}
-                    />
+                    <ShareMenu title={t.name} downloadUrl={t.blocker ? null : t.downloadUrl} />
                   </div>
                 </div>
 

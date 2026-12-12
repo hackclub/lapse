@@ -31,6 +31,7 @@ export const SAMPLE_TIMELAPSE: Timelapse = {
   comments: [],
   // Never loaded - but a timelapse without one counts as still processing, and grids hide those from non-admins.
   playbackUrl: "https://lapse.hackclub.com/sample.mp4",
+  downloadUrl: null,
   blocker: null,
   thumbnailUrl: null,
   duration: 2 * 60 * 60 + 34 * 60,

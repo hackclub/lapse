@@ -100,6 +100,9 @@ export const OwnedTimelapseSchema = TimelapsePayloadSchema.extend({
     playbackUrl: z.url().nullable()
         .describe("The public URL that can be used to stream video data. If `null`, the timelapse is still being processed."),
 
+    downloadUrl: z.url().nullable()
+        .describe("A public URL that downloads the video as a file named after the timelapse, rather than streaming it. `null` while the timelapse is processing, and for some older timelapses that can only be streamed."),
+
     blocker: z.string().nullable()
         .describe("If not `null`, the video has been withheld by Lapse staff, and this text should be shown in place of it. Clients may still let the user view the video anyway."),
 

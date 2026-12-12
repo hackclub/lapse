@@ -63,6 +63,7 @@ export function dtoPublicTimelapse(entity: DbTimelapse): Timelapse {
         blocker: entity.blocker,
         playbackUrl: entity.lookoutVideoUrl
             ?? (entity.s3Key == null ? null : `${env.S3_PUBLIC_URL_PUBLIC}/${entity.s3Key}`),
+        downloadUrl: entity.lookoutVideoUrl == null ? null : lookout.downloadUrlOf(entity.lookoutVideoUrl, entity.name),
         thumbnailUrl: entity.lookoutThumbnailUrl
             ?? (entity.thumbnailS3Key == null ? null : `${env.S3_PUBLIC_URL_PUBLIC}/${entity.thumbnailS3Key}`),
         duration: entity.duration,
