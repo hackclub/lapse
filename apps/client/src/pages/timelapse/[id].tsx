@@ -247,11 +247,9 @@ export default function Page({ initialTimelapse }: Props) {
   }
 
   async function handleDownloadTimelapse() {
-    if (!timelapse.playbackUrl)
+    if (!timelapse || !timelapse.playbackUrl || !isOwned) {
       return;
-
-    if (!timelapse || !isOwned)
-      return;
+    }
 
     // create a link to the blob & navigate to it
     const link = document.createElement("a");
@@ -260,14 +258,21 @@ export default function Page({ initialTimelapse }: Props) {
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
 
-    link.href = url;
+    try {
+      link.href = url;
 
-    const sanitizedName = (timelapse.name || "timelapse").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-")
-    link.download = `${sanitizedName}.mp4`;
+      const sanitizedName = (timelapse.name || "timelapse").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-")
+      link.download = `${sanitizedName}.mp4`;
 
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    finally {
+        URL.revokeObjectURL(url);
+    }
+
   }
 
 
