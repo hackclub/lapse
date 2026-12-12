@@ -246,6 +246,31 @@ export default function Page({ initialTimelapse }: Props) {
     }
   }
 
+  async function handleDownloadTimelapse() {
+    if (!timelapse.playbackUrl)
+      return;
+
+    if (!timelapse || !isOwned)
+      return;
+
+    // create a link to the blob & navigate to it
+    const link = document.createElement("a");
+
+    const res = await fetch(timelapse.playbackUrl);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+
+    link.href = url;
+
+    const sanitizedName = (timelapse.name || "timelapse").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-")
+    link.download = `${sanitizedName}.mp4`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+
   function handleCopyLink() {
     navigator.clipboard.writeText(location.href);
     setLinkCopied(true);
@@ -419,7 +444,17 @@ export default function Page({ initialTimelapse }: Props) {
                         icon={<Icon glyph="flag-fill" size={24} />}
                         onClick={() => alert("Sorry, not implemented yet!")}
                       />
-                    ) }
+                    )}
+
+                    {isOwned && (
+                      <Button
+                        title={"Download timelapse"}
+                        icon={<Icon glyph={"download"} size={24} />}
+                        onClick={handleDownloadTimelapse}
+                      />
+                    )
+                    }
+
 
                     <Button
                       className={clsx(linkCopied && "text-green!")}
