@@ -32,6 +32,7 @@ import { Bullet } from "@/components/ui/Bullet";
 import { TimeAgo } from "@/components/TimeAgo";
 import { CommentSection } from "@/components/entity/CommentSection";
 import { TimelapsePlayer } from "@/components/entity/TimelapsePlayer";
+import { ShareMenu } from "@/components/entity/ShareMenu";
 import { Duration } from "@/components/Duration";
 import { formatDuration, sleep } from "@hackclub/lapse-shared";
 import { SAMPLE_TIMELAPSE } from "@/samples";
@@ -96,7 +97,6 @@ export default function Page({ initialTimelapse }: Props) {
   const [hackatimeModalOpen, setHackatimeModalOpen] = useState(false);
   const canSyncHackatime = useHackatimeLinkStatus() !== "restricted";
   const [localComments, setLocalComments] = useState<Comment[]>(timelapse?.comments ?? []);
-  const [linkCopied, setLinkCopied] = useState(false);
 
   useEffect(() => {
     if (!timelapse)
@@ -244,42 +244,6 @@ export default function Page({ initialTimelapse }: Props) {
     finally {
       setIsDeleting(false);
     }
-  }
-
-  async function handleDownloadTimelapse() {
-    if (!timelapse || !timelapse.playbackUrl || !isOwned) {
-      return;
-    }
-
-    // create a link to the blob & navigate to it
-    const link = document.createElement("a");
-
-    const res = await fetch(timelapse.playbackUrl);
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-
-    try {
-      link.href = url;
-
-      const sanitizedName = (timelapse.name || "timelapse").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-")
-      link.download = `${sanitizedName}.mp4`;
-
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    }
-
-    finally {
-        URL.revokeObjectURL(url);
-    }
-
-  }
-
-
-  function handleCopyLink() {
-    navigator.clipboard.writeText(location.href);
-    setLinkCopied(true);
-    setTimeout(() => setLinkCopied(false), 1500);
   }
 
   if (loadStatus) {
@@ -449,24 +413,9 @@ export default function Page({ initialTimelapse }: Props) {
                         icon={<Icon glyph="flag-fill" size={24} />}
                         onClick={() => alert("Sorry, not implemented yet!")}
                       />
-                    )}
+                    ) }
 
-                    {isOwned && (
-                      <Button
-                        title={"Download timelapse"}
-                        icon={<Icon glyph={"download"} size={24} />}
-                        onClick={handleDownloadTimelapse}
-                      />
-                    )
-                    }
-
-
-                    <Button
-                      className={clsx(linkCopied && "text-green!")}
-                      title={linkCopied ? "Link copied!" : "Copy a link to this timelapse"}
-                      icon={<Icon glyph={linkCopied ? "checkmark" : "link"} size={24} />}
-                      onClick={handleCopyLink}
-                    />
+                    <ShareMenu downloadUrl={t.blocker ? null : t.downloadUrl} />
                   </div>
                 </div>
 

@@ -289,6 +289,28 @@ export function recordingClientOf(clientInfo: string | null): RecordingClient {
     return isDesktopClient(clientInfo) ? "DESKTOP" : "BROWSER";
 }
 
+/**
+ * A URL that saves a published Lookout video as `<name>.mp4` rather than playing it, or `null` when `videoUrl` isn't
+ * one of Lookout's public media URLs (legacy timelapses, which live in our own bucket). Lookout sanitizes the name.
+ */
+export function downloadUrlOf(videoUrl: string, name: string): string | null {
+    let url: URL;
+    try {
+        url = new URL(videoUrl);
+    }
+    catch {
+        return null;
+    }
+
+    const match = /^(.*\/api\/media\/[^/]+\/)video\.mp4$/.exec(url.pathname);
+    if (!match)
+        return null;
+
+    url.pathname = `${match[1]}download.mp4`;
+    url.search = new URLSearchParams({ name }).toString();
+    return url.toString();
+}
+
 export async function getTimings(token: string): Promise<LookoutTimings> {
     const url = `${env.LOOKOUT_API_BASE_URL}/api/sessions/${token}/timings`;
     const res = await fetch(url);

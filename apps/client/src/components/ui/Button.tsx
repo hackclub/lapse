@@ -13,7 +13,7 @@ export type ButtonKind =
   "destructive" |
   "error";
 
-export function Button({ children, kind, disabled, onClick, href, className, icon, title, morph = true }: PropsWithChildren<
+export function Button({ children, kind, disabled, onClick, href, className, icon, title, expanded, morph = true }: PropsWithChildren<
   {
     kind?: ButtonKind,
     disabled?: boolean,
@@ -24,7 +24,10 @@ export function Button({ children, kind, disabled, onClick, href, className, ico
     title?: string,
 
     /** Whether a plain-text label animates when it changes. On by default. */
-    morph?: boolean
+    morph?: boolean,
+
+    /** For a button that opens a menu: whether that menu is open. */
+    expanded?: boolean
   } & (
     { href?: undefined, onClick: () => void } |
     { href: string, onClick?: undefined }
@@ -58,6 +61,8 @@ export function Button({ children, kind, disabled, onClick, href, className, ico
       onAuxClick={handleAuxClick}
       title={title}
       aria-label={!children ? title : undefined}
+      aria-haspopup={expanded === undefined ? undefined : "menu"}
+      aria-expanded={expanded}
       className={clsx(
         "flex items-center gap-2 justify-center rounded-2xl h-12 font-bold text-nowrap flex-nowrap",
         children ? "px-8" : "w-12",
