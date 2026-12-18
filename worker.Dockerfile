@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 ############################  base  ##############################
-FROM --platform=$TARGETPLATFORM node:26-alpine AS base
+FROM --platform=$TARGETPLATFORM node:26.15.1-alpine AS base
 RUN apk update && apk add --no-cache libc6-compat curl bash ffmpeg
 
 RUN npm install -g pnpm@11.18.0
