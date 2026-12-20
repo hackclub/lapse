@@ -2,7 +2,6 @@ import z from "zod";
 import { oc } from "@orpc/contract";
 
 import { apiResult, LapseId } from "@/common";
-import { UserDisplayName, UserHandle } from "@/contracts/user";
 import { contract, NO_INPUT } from "@/internal";
 import { ROUTER_TAGS } from "@/tags";
 import { TimelapseSchema } from "@/contracts/timelapse";

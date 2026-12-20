@@ -2,7 +2,7 @@ import z from "zod";
 import { oc } from "@orpc/contract";
 
 import { apiResult, LapseDate, LapseId } from "@/common";
-import { UserDisplayName, UserHandle } from "@/contracts/user";
+import { StoredUserDisplayName, StoredUserHandle } from "@/contracts/user";
 import { contract, NO_INPUT } from "@/internal";
 import { ROUTER_TAGS } from "@/tags";
 import { TimelapseSchema } from "@/contracts/timelapse";
@@ -14,8 +14,8 @@ import { TimelapseSchema } from "@/contracts/timelapse";
 export type LeaderboardUserEntry = z.infer<typeof LeaderboardUserEntrySchema>;
 export const LeaderboardUserEntrySchema = z.object({
     id: LapseId,
-    handle: UserHandle,
-    displayName: UserDisplayName,
+    handle: StoredUserHandle,
+    displayName: StoredUserDisplayName,
     secondsThisWeek: z.number().nonnegative(),
     pfp: z.url()
 });

@@ -63,6 +63,13 @@ export const MAX_DISPLAY_NAME_LENGTH = 24;
 
 export const UserHandle = z.string().min(MIN_HANDLE_LENGTH).max(MAX_HANDLE_LENGTH);
 export const UserDisplayName = z.string().min(1).max(MAX_DISPLAY_NAME_LENGTH);
+
+/**
+ * A handle or display name as stored, for responses. The length limits above only apply to what a user sets: some
+ * accounts predate them, and a response that failed validation would lock those users out of their own account.
+ */
+export const StoredUserHandle = z.string();
+export const StoredUserDisplayName = z.string();
 export const UserBio = z.string().max(MAX_BIO_LENGTH).default("");
 export const UserUrlList = z.array(z.url().max(64).min(1)).max(4);
 
@@ -105,12 +112,12 @@ export const PublicUserSchema = z.object({
     /**
      * The unique handle of the user.
      */
-    handle: UserHandle,
+    handle: StoredUserHandle,
 
     /**
      * The display name of the user. Cannot be blank.
      */
-    displayName: UserDisplayName,
+    displayName: StoredUserDisplayName,
 
     /**
      * The profile picture URL of the user.
