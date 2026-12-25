@@ -2,6 +2,9 @@ import { useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import clsx from "clsx";
 
+import { phantomSans } from "@/fonts";
+import { useAdminView } from "@/hooks/useAdminView";
+
 function extractDateComponents(seconds: number) {
   seconds = Math.floor(seconds);
 
@@ -59,12 +62,21 @@ function formatExactDate(date: Date) {
   });
 }
 
-function formatEasternDate(date: Date) {
+/** Without a `timeZone`, the date is written in the viewer's own. */
+function formatDateWithZone(date: Date, timeZone?: string) {
   return date.toLocaleString("en-us", {
-    timeZone: "America/New_York",
+    timeZone,
     month: "numeric", day: "numeric", year: "numeric",
     hour: "numeric", minute: "2-digit", timeZoneName: "short"
   });
+}
+
+/** The viewer's own time, and UTC beside it for admins - once only if the two are the same. */
+function formatExactTimes(date: Date, withUtc: boolean) {
+  const local = formatDateWithZone(date);
+  const utc = formatDateWithZone(date, "UTC");
+
+  return withUtc && local !== utc ? [local, utc] : [local];
 }
 
 /**
@@ -113,7 +125,7 @@ function getServerClockSnapshot(): number | null {
 
 export function TimeAgo({ date, exact: showExact = false, className }: {
   date: Date | number;
-  /** Shows the exact Eastern time as the label, with the elapsed time on hover instead. */
+  /** Shows the exact time as the label, in the viewer's time zone (and in UTC for admins), with the elapsed time on hover instead. */
   exact?: boolean;
   className?: string;
 }) {
@@ -135,6 +147,11 @@ export function TimeAgo({ date, exact: showExact = false, className }: {
   */
   const now = useSyncExternalStore(subscribeToClock, getClockSnapshot, getServerClockSnapshot);
 
+  // UTC until hydration is over. React won't correct text that differs from the server's during hydration, so the
+  // viewer's own time zone has to arrive as a change on the re-render after it.
+  const { enabled: isAdminView } = useAdminView();
+  const exactTimes = now === null ? [formatDateWithZone(exact, "UTC")] : formatExactTimes(exact, isAdminView);
+
   // Where the label sits while it's hovered. The tooltip is portalled out so tables and cards can't clip it.
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
 
@@ -147,15 +164,18 @@ export function TimeAgo({ date, exact: showExact = false, className }: {
       className={clsx("hover:underline underline-offset-2", className)}
       suppressHydrationWarning
     >
-      {showExact ? formatEasternDate(exact) : now === null ? formatExactDate(exact) : formatTimeElapsed(exact, now)}
+      {showExact ? exactTimes.join(" · ") : now === null ? formatExactDate(exact) : formatTimeElapsed(exact, now)}
 
       {anchor && now !== null && createPortal(
         <span
           role="tooltip"
           style={{ left: anchor.left + anchor.width / 2, top: anchor.top - 6 }}
-          className="fixed z-50 -translate-x-1/2 -translate-y-full pointer-events-none whitespace-nowrap rounded-md border border-black bg-dark px-2 py-1 text-xs font-normal text-white shadow"
+          className={clsx(
+            phantomSans.className,
+            "fixed z-50 -translate-x-1/2 -translate-y-full pointer-events-none whitespace-pre text-center rounded-md border border-black bg-dark px-2 py-1 text-xs font-normal text-white shadow"
+          )}
         >
-          {showExact ? formatTimeElapsed(exact, now) : formatEasternDate(exact)}
+          {showExact ? formatTimeElapsed(exact, now) : exactTimes.join("\n")}
         </span>,
         document.body
       )}
