@@ -107,6 +107,10 @@ export const INPUTS: Record<string, unknown> = {
     "auth.session": { token: "not-a-token" },
     "auth.token": { body: { grant_type: "authorization_code", code: "code", redirect_uri: "https://lapse.test/auth", client_id: CANONICAL_CLIENT_ID, code_verifier: "verifier" } },
     "auth.signInWithPassword": { email: "review@lapse.test", password: "password", clientId: CANONICAL_CLIENT_ID, redirectUri: "https://lapse.test/auth", scope: "elevated", state: "state", codeChallenge: "challenge" },
+    "auth.startTvSignIn": { state: "state", codeChallenge: "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM" },
+    "auth.pollTvSignIn": { pollToken: "not-a-token" },
+    "auth.findTvSignIn": { code: "BCD-FGH" },
+    "auth.answerTvSignIn": { code: "BCD-FGH", approve: true },
     "auth.hackatimeCallback": { query: { code: "code", state: "state" } },
     "auth.continue": { query: { consentToken: jwt.sign({ sub: OWNER_ID, cid: CANONICAL_CLIENT_ID, scp: ["elevated"] }, "test-consent-token-secret") } },
 

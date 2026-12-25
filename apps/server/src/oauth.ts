@@ -28,6 +28,9 @@ export function generateServiceClientSecret() {
     return `scs_${randomBytes(24).toString("hex")}`;
 }
 
+/** The OAuth client TVs sign in as. See `tvSignIn.ts`. */
+export const TV_CLIENT_ID = "svc_lapse_tv";
+
 const PROGRAM_KEY_PREFIX = "pk_lapse_";
 const ACCESS_TOKEN_LIFETIME_SECONDS = 60 * 60 * 24 * 30; // 30d
 
@@ -165,9 +168,27 @@ export async function revokeGrantTokens(clientId: string, userId: string) {
     await redis().set(revokedGrantKey(clientId, userId), Date.now().toString(), "EX", ACCESS_TOKEN_LIFETIME_SECONDS);
 }
 
+function revokedClientKey(clientId: string) {
+    return `lapse:auth:revoked-client:${clientId}`;
+}
+
+/**
+ * Cuts off every token `clientId` holds for anybody that was issued up to now. A revoked client's tokens don't work
+ * anyway; this is so that they still don't if the client is ever turned back on.
+ */
+export async function revokeClientTokens(clientId: string) {
+    await redis().set(revokedClientKey(clientId), Date.now().toString(), "EX", ACCESS_TOKEN_LIFETIME_SECONDS);
+}
+
+/** Up to when the tokens `clientId` was issued for `userId` are cut off, be it by the user or for everybody. */
 async function grantRevokedAt(clientId: string, userId: string): Promise<number | null> {
-    const value = await redis().get(revokedGrantKey(clientId, userId));
-    return value === null ? null : Number(value);
+    const cutoffs = await Promise.all([
+        redis().get(revokedGrantKey(clientId, userId)),
+        redis().get(revokedClientKey(clientId))
+    ]);
+
+    const times = cutoffs.filter(x => x !== null).map(Number);
+    return times.length > 0 ? Math.max(...times) : null;
 }
 
 /**
@@ -208,7 +229,12 @@ const AuthorizationCodePayloadSchema = z.object({
     /**
      * The expiration date of the authorization code, specified in milliseconds from the Unix epoch.
      */
-    exp: z.number()
+    exp: z.number(),
+
+    /**
+     * When the authorization code was issued, specified in milliseconds from the Unix epoch.
+     */
+    iat: z.number().optional()
 });
 
 /**
@@ -304,22 +330,33 @@ export async function ensureCanonicalClient() {
 }
 
 /**
+ * Lists `clientId` among the apps connected to `userId`'s account, which is where the user can disconnect it.
+ */
+export async function listGrant(clientId: string, userId: string, scopes: string[]) {
+    const client = await database().serviceClient.findFirst({ where: { clientId }, select: { id: true } });
+    if (!client)
+        return null;
+
+    const now = new Date();
+    await database().serviceGrant.upsert({
+        where: { serviceClientId_userId: { serviceClientId: client.id, userId } },
+        create: { serviceClientId: client.id, userId, scopes, lastUsedAt: now },
+        update: { scopes, revokedAt: null, lastUsedAt: now }
+    });
+
+    return client;
+}
+
+/**
  * Remembers that the user connected a third-party app, which is what lists it under their connected apps and lets
  * them disconnect it again. Connecting again after disconnecting clears the revocation; tokens from before it stay
  * dead (see `checkAccessToken`). Never fails the sign-in: the token is good either way.
  */
 async function recordGrant(clientId: string, userId: string, scopes: string[]) {
     try {
-        const client = await database().serviceClient.findFirst({ where: { clientId }, select: { id: true } });
+        const client = await listGrant(clientId, userId, scopes);
         if (!client)
             return;
-
-        const now = new Date();
-        await database().serviceGrant.upsert({
-            where: { serviceClientId_userId: { serviceClientId: client.id, userId } },
-            create: { serviceClientId: client.id, userId, scopes, lastUsedAt: now },
-            update: { scopes, revokedAt: null, lastUsedAt: now }
-        });
 
         await database().serviceTokenAudit.create({
             data: { serviceClientId: client.id, userId, scope: scopes.join(" ") }
@@ -395,7 +432,8 @@ class LapseAuthorizationCodeModel implements OAuth2Server.AuthorizationCodeModel
                     uri: code.redirectUri,
                     ccv: code.codeChallenge,
                     ccm: code.codeChallengeMethod,
-                    exp: code.expiresAt.getTime()
+                    exp: code.expiresAt.getTime(),
+                    iat: Date.now()
                 } satisfies AuthorizationCodePayload
             ),
             "PXAT", code.expiresAt.getTime() // PXAT = expires at, milliseconds, unix time
@@ -428,6 +466,15 @@ class LapseAuthorizationCodeModel implements OAuth2Server.AuthorizationCodeModel
         catch (err) {
             logWarning("An OAuth authorization code stored in Redis is malformed!", { err });
             return null;
+        }
+
+        // Disconnecting an app has to stop the codes it hasn't exchanged yet too, not just the tokens it holds.
+        if (payload.cid !== env.CANONICAL_OAUTH_CLIENT_ID && payload.iat !== undefined) {
+            const revokedAt = await grantRevokedAt(payload.cid, payload.sub);
+            if (revokedAt !== null && payload.iat <= revokedAt) {
+                logWarning(`User ${payload.sub} disconnected client ${payload.cid} before it exchanged its authorization code.`);
+                return null;
+            }
         }
 
         const client = await this.clientById(payload.cid);

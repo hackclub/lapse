@@ -56,7 +56,7 @@ type Expectation =
     /** Any signed-in user acting as themselves. Never a program key. */
     | { for: "users"; scopes: Scope[] }
     /** A user on the Lapse website itself. Never a third-party app, never a program key. */
-    | { for: "website" }
+    | { for: "website"; recently?: true }
     /**
      * Whoever owns the thing being acted on. `admins` says who else may: administrators (on the website only), ROOT
      * for the canonical OAuth client only, or nobody. `program` is the admin scope that lets a program key in.
@@ -68,6 +68,7 @@ type Expectation =
 const anyone: Expectation = { for: "anyone" };
 const users = (...scopes: Scope[]): Expectation => ({ for: "users", scopes });
 const website: Expectation = { for: "website" };
+const websiteRecently: Expectation = { for: "website", recently: true };
 const owner = (scope: Scope, program: ProgramKeyAdminScope | "never"): Expectation => ({ for: "owner", scopes: [scope], admins: "ADMIN", program });
 const appOwner = (admins: "ADMIN" | "ROOT, for the canonical app"): Expectation => ({ for: "owner", scopes: [], websiteOnly: true, admins, program: "never" });
 const panel: Expectation = { for: "admins", level: "ADMIN", program: "admin:panel" };
@@ -153,6 +154,10 @@ const EXPECTED: Record<string, Expectation> = {
     "auth.session": anyone,
     "auth.token": anyone,
     "auth.signInWithPassword": anyone,
+    "auth.startTvSignIn": anyone,
+    "auth.pollTvSignIn": anyone,
+    "auth.findTvSignIn": websiteRecently,
+    "auth.answerTvSignIn": websiteRecently,
     "auth.hackatimeCallback": anyone,
     "auth.continue": anyone,
 
@@ -217,7 +222,7 @@ function expectedOutcome(expectation: Expectation, actor: ExternalActor | null, 
     const onWebsite = actor.scopes.includes("elevated");
     const level = LEVELS[actor.user.permissionLevel];
 
-    // Being an administrator wears off an hour after signing in. Everything else about a session doesn't.
+    // Being an administrator wears off an hour after signing in, as does approving a TV. Nothing else about a session does.
     const signedInRecently = Date.now() - actor.authenticatedAt.getTime() < 60 * 60 * 1000;
 
     if (expectation.for === "admins") {
@@ -232,6 +237,9 @@ function expectedOutcome(expectation: Expectation, actor: ExternalActor | null, 
 
     if (!onWebsite && (expectation.for === "website" || (expectation.for === "owner" && expectation.websiteOnly) || scopes.some(scope => !actor.scopes.includes(scope))))
         return "forbidden";
+
+    if (expectation.for === "website" && expectation.recently && !signedInRecently)
+        return "reauthenticate";
 
     if (expectation.for !== "owner" || actor.user.id === OWNER_ID)
         return "allowed";
@@ -312,6 +320,20 @@ test("only ROOT may touch the Lapse website's own OAuth client", async () => {
     const outcome = await request(PROCEDURES.get("developer.updateApp")!, INPUTS["developer.updateApp"], CALLERS["ROOT, on the website"], { database: canonical });
     assert.deepEqual(outcome.database.writes, []);
     assert.match(JSON.stringify(outcome.output), /NO_PERMISSION/);
+});
+
+test("only ROOT may turn signing in on a TV off", async () => {
+    const tv: Partial<FakeDatabaseOptions> = { rows: { serviceClient: { clientId: "svc_lapse_tv", createdByUserId: null } } };
+
+    for (const [who, actor] of Object.entries(CALLERS)) {
+        const asOwner = actor?.kind === "USER" && actor.user.id === OWNER_ID ? userActor(OTHER_ID, actor.scopes) : actor;
+        const expected = expectedOutcome(EXPECTED["developer.revokeApp"]!, asOwner, true);
+        const outcome = await request(PROCEDURES.get("developer.revokeApp")!, INPUTS["developer.revokeApp"], asOwner, { database: tv });
+        assert.equal(outcome.kind, expected, `revoking the TV client, called by ${who}`);
+
+        const rotated = await request(PROCEDURES.get("developer.rotateAppSecret")!, INPUTS["developer.rotateAppSecret"], asOwner, { database: tv });
+        assert.notEqual(rotated.kind, "allowed", `the TV client's secret was handed to ${who}`);
+    }
 });
 
 test("only ROOT may change the fields that decide who somebody signs in as", async () => {

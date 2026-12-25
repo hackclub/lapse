@@ -150,6 +150,70 @@ export const authRouterContract = oc.tag(ROUTER_TAGS.auth).router({
             redirectUri: z.url()
         })),
 
+    startTvSignIn: contract("POST", "/auth/tv/start")
+        .route({
+            description: `
+                Begins signing in on a TV, which has no browser of its own: it shows a QR code, and the user approves it on their
+                phone (at \`verificationUrl\`). The TV then polls /auth/tv/poll, and ends up with the redirect /auth/authorize would
+                have given it, for the client \`svc_lapse_tv\`. That client can only read.
+            `
+        })
+        .input(z.object({
+            state: z.string().min(1).max(256),
+            codeChallenge: z.string().regex(/^[A-Za-z0-9_-]{43}$/)
+                .describe("The S256 PKCE code challenge, as in /auth/authorize.")
+        }))
+        .output(apiResult({
+            pollToken: z.string()
+                .describe("Identifies this sign-in to /auth/tv/poll. Never show it: only `userCode` is for the user."),
+
+            userCode: z.string()
+                .describe("What the TV shows for the user to compare, or type in, like `BCD-FGH`."),
+
+            verificationUrl: z.url()
+                .describe("Where to approve the sign-in, without the code. Short enough to type."),
+
+            verificationUrlComplete: z.url()
+                .describe("The same with the code filled in, for the QR code."),
+
+            expiresIn: z.number()
+                .describe("How long the code is good for, in seconds."),
+
+            interval: z.number()
+                .describe("How long to wait between polls, in seconds.")
+        })),
+
+    pollTvSignIn: contract("POST", "/auth/tv/poll")
+        .route({ description: "Asks whether a sign-in begun with /auth/tv/start has been answered yet." })
+        .input(z.object({
+            pollToken: z.string().max(128)
+        }))
+        .output(apiResult({
+            status: z.enum(["pending", "approved", "denied", "expired"]),
+            redirectUri: z.url().optional()
+                .describe("Once approved: the redirect URI, carrying `state` and an authorization code to exchange at /auth/token.")
+        })),
+
+    findTvSignIn: contract("POST", "/auth/tv/find")
+        .route({ description: "Checks that a TV is waiting with the given code. Only the Lapse website may call this." })
+        .input(z.object({
+            code: z.string().max(32)
+        }))
+        .output(apiResult({
+            code: z.string()
+                .describe("The code as the TV shows it."),
+            expiresAt: z.number()
+                .describe("When the code stops working, in milliseconds from the Unix epoch.")
+        })),
+
+    answerTvSignIn: contract("POST", "/auth/tv/answer")
+        .route({ description: "Signs the calling user in on the TV showing the given code, or turns it down. A code can be answered once. Only the Lapse website may call this, and only soon after the user signed in to it." })
+        .input(z.object({
+            code: z.string().max(32),
+            approve: z.boolean()
+        }))
+        .output(apiResult({})),
+
     hackatimeCallback: contract()
         .route({
             method: "GET",

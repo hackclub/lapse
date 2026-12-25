@@ -67,6 +67,10 @@ const App: AppType = ({ Component, pageProps }) => {
     if (router.pathname.startsWith("/lookout/"))
       return;
 
+    // Nor does signing in, or approving a TV's sign-in, which people do on whatever phone they have.
+    if (router.pathname === "/tv" || router.pathname === "/auth")
+      return;
+
     if (localStorage.getItem(BYPASS_BROWSER_CHECK_KEY) === "1")
       return;
 

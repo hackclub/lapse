@@ -52,6 +52,20 @@ Cookies are switched on with the server's `SESSION_COOKIES` variable, in two ste
 2. Set `SESSION_COOKIES=on` once every instance runs this build. Browsers start moving their sessions into cookies as they load pages. From here on, don't roll the server back to a build from before session cookies: it would ignore them, and everyone who has moved would be signed out.
 3. Set `SESSION_COOKIES=only` once the website build that asks for a cookie is the only one being served. From then on the website can't be given a token in a response at all, whatever it asks for, so a script injected into it can't get one by signing in afresh.
 
+## Signing in on a TV
+A TV has no browser and no keyboard worth using, so Lapse for TV shows a QR code and the user approves it on their phone, at `/tv` on the website. This is OAuth's device authorization grant (RFC 8628), except that the TV ends up with an authorization code bound to its own PKCE challenge, which it exchanges at `/auth/token` like any other sign-in. See [`tvSignIn.ts`](/apps/server/src/tvSignIn.ts).
+
+1. The TV calls `/auth/tv/start` with a `state` and a `codeChallenge`. It gets a `pollToken`, which never leaves the TV, and a `userCode`, which it shows along with a QR code for `/tv?code=...`.
+2. The user opens that page, and confirms that their TV shows the same code (`/auth/tv/find`, `/auth/tv/answer`).
+3. The TV, which has been polling `/auth/tv/poll`, gets its redirect and exchanges the code in it.
+
+- **The link never signs anybody in by itself.** Whoever approves is signed in on that TV, so somebody could send you *their* code. The page always asks, and says what approving does.
+- **Approving takes a sign-in from the last hour**, like administrator powers do, and only the website may do it.
+- **There is one other way to that client's tokens**, the consent screen, for signing in with a browser on the TV itself. It takes a sign-in from the last hour as well.
+- **A TV can only read.** It signs in as an OAuth client of its own, `svc_lapse_tv`, with `user:read` and `timelapse:read`. It can't change anything, isn't an administrator whoever signed in, and can't approve another TV.
+- **A TV can be cut off.** It is listed under Connected services in the website's settings, and revoking it there signs the user out on all their TVs, including one that was approved but hasn't finished signing in. A `ROOT` administrator can revoke the client itself, which turns the whole thing off and signs everybody out of their TVs. Turning it back on takes clearing its `revokedAt` in the database; tokens from before it was revoked stay cut off.
+- **Codes** last ten minutes and can be answered once. How many a user may look up is limited, and so is how many sign-ins may be underway. That last limit is shared by everybody, so to keep one machine from using it up, limit `/api/auth/tv/start` by IP address at the edge.
+
 ## Who may call what
 Every procedure has a policy, in [`policies.ts`](/apps/server/src/policies.ts), and nothing else decides who may call it - handlers don't check permissions themselves. A policy says whether the procedure is public, for users only, or for users and program keys; which scopes a third-party app needs; and, where it acts on something that belongs to somebody, who besides the owner may act on it. [`policy.ts`](/apps/server/src/policy.ts) enforces it before the handler runs.
 

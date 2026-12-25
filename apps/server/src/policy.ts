@@ -8,6 +8,7 @@ import { apiErr } from "@/common.js";
 import { database } from "@/db.js";
 import { env } from "@/env.js";
 import { isAdmin, programHasAdminScope, type ExternalActor, type ProgramActor, type UserActor } from "@/ownership.js";
+import { TV_CLIENT_ID } from "@/oauth.js";
 import type { Context } from "@/router.js";
 import { ADMIN_REAUTH_WINDOW_MS } from "@/session.js";
 import type * as safe from "@/secrets.js";
@@ -21,7 +22,12 @@ export type Policy<TInput = unknown> =
     | { access: "public" }
 
     /** A signed-in user, acting as themselves. Program keys are refused. */
-    | ({ access: "user" } & Requirements<TInput>)
+    | ({
+        access: "user";
+
+        /** Only within the hour after the user signed in, as administrator powers are - always, or for some inputs. */
+        recentSignIn?: true | ((input: TInput) => boolean);
+    } & Requirements<TInput>)
 
     /** A signed-in user, or a program key. */
     | ({ access: "any" } & Requirements<TInput> & {
@@ -73,6 +79,9 @@ export interface Resource {
 
     /** For apps: whether this is the Lapse website's own OAuth client. */
     canonical?: boolean;
+
+    /** For apps: whether this is the one TVs sign in as, which nobody owns either. */
+    tv?: boolean;
 }
 
 /**
@@ -93,7 +102,7 @@ const RESOURCES = {
 
     app: async (id: string) => {
         const app = await database().serviceClient.findFirst({ where: { id, revokedAt: null }, select: { createdByUserId: true, clientId: true } });
-        return app && { ownerId: app.createdByUserId, canonical: app.clientId === env.CANONICAL_OAUTH_CLIENT_ID };
+        return app && { ownerId: app.createdByUserId, canonical: app.clientId === env.CANONICAL_OAUTH_CLIENT_ID, tv: app.clientId === TV_CLIENT_ID };
     },
 
     oauthGrant: async (id: string) => {
@@ -175,7 +184,8 @@ export async function decide(policy: Policy, actor: ExternalActor | null, input:
     if (missing)
         throw missingScope(missing, required);
 
-    if (policy.level)
+    const recentSignIn = policy.access === "user" && policy.recentSignIn;
+    if (policy.level || (typeof recentSignIn === "function" ? recentSignIn(input) : recentSignIn))
         requireRecentSignIn(actor);
 
     if (!policy.resource)
@@ -198,8 +208,8 @@ export async function decide(policy: Policy, actor: ExternalActor | null, input:
 }
 
 /**
- * The error an administrator gets when they haven't signed in recently enough to act as one. The website answers
- * it by sending them through sign-in again, after which the same call goes through.
+ * The error somebody gets when a call takes a recent sign-in, as acting as an administrator does, and theirs isn't.
+ * The website answers it by sending them through sign-in again, after which the same call goes through.
  */
 export const REAUTHENTICATION_REQUIRED = "REAUTHENTICATION_REQUIRED";
 
@@ -208,7 +218,7 @@ export const REAUTHENTICATION_REQUIRED = "REAUTHENTICATION_REQUIRED";
  * to act through an admin's session during that time - a script injected into a page they have open, say - should
  * find that being an administrator took something they can't do: sign in.
  *
- * Only ever reached by somebody who is an administrator, so nobody else can run into it.
+ * Other than administrators, only somebody calling a procedure marked `recentSignIn` can run into this.
  */
 function requireRecentSignIn(actor: UserActor) {
     if (Date.now() - actor.authenticatedAt.getTime() <= ADMIN_REAUTH_WINDOW_MS)
@@ -216,7 +226,7 @@ function requireRecentSignIn(actor: UserActor) {
 
     throw new ORPCError(REAUTHENTICATION_REQUIRED, {
         status: 403,
-        message: "Please sign in again to use administrator powers."
+        message: "Please sign in again to do this."
     });
 }
 

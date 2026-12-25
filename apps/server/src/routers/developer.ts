@@ -5,7 +5,7 @@ import { type Context, logMiddleware } from "@/router.js";
 import { authorize } from "@/policies.js";
 import { apiErr, apiOk } from "@/common.js";
 import { database } from "@/db.js";
-import { createServiceClient, normalizeRedirectUris, normalizeScopes, revokeGrantTokens, rotateServiceClientSecret } from "@/oauth.js";
+import { createServiceClient, normalizeRedirectUris, normalizeScopes, revokeClientTokens, revokeGrantTokens, rotateServiceClientSecret, TV_CLIENT_ID } from "@/oauth.js";
 import { env } from "@/env.js";
 import { isAdmin } from "@/ownership.js";
 
@@ -86,6 +86,10 @@ export default os.router({
             // its redirect URIs can collect anyone's full-access token. It is configured from the environment, never here.
             if (app.clientId === env.CANONICAL_OAUTH_CLIENT_ID)
                 return apiErr("NO_PERMISSION", "The canonical client can only be changed through the server's environment.");
+
+            // That a TV can only read rests on this client's scopes, which `ensureTvClient` sets.
+            if (app.clientId === TV_CLIENT_ID)
+                return apiErr("NO_PERMISSION", "The client TVs sign in as can't be changed.");
         
             let normalizedScopes: LapseOAuthScope[] | undefined = undefined;
 
@@ -137,6 +141,9 @@ export default os.router({
             if (!app)
                 return apiErr("NOT_FOUND", `App with ID ${req.input.id} not found.`);
 
+            // First, so that a client is never revoked with tokens that would come back along with it.
+            await revokeClientTokens(app.clientId);
+
             await database().serviceClient.update({
                 where: { id: req.input.id },
                 data: { revokedAt: new Date() }
@@ -155,7 +162,7 @@ export default os.router({
                     revokedAt: null,
                     OR: [
                         { createdByUserId: caller.id },
-                        ...(isAdmin(req.context.actor, "ROOT") ? [{ clientId: env.CANONICAL_OAUTH_CLIENT_ID }] : [])
+                        ...(isAdmin(req.context.actor, "ROOT") ? [{ clientId: { in: [env.CANONICAL_OAUTH_CLIENT_ID, TV_CLIENT_ID] } }] : [])
                     ]
                 },
                 orderBy: { createdAt: "desc" },
