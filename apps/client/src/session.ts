@@ -182,7 +182,8 @@ export function askToSignInAgain() {
     return;
 
   const path = window.location.pathname;
-  if (path === "/auth" || path.startsWith("/oauth/"))
+  // Signing in on a TV also takes a recent sign-in, of everybody; that page sees to it itself.
+  if (path === "/auth" || path === "/tv" || path.startsWith("/oauth/"))
     return;
 
   toast("Confirm it's you to keep using admin tools", {

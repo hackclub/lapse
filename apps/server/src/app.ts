@@ -11,6 +11,7 @@ import dedent from "dedent";
 import z from "zod";
 
 import { ensureCanonicalClient, getAuthenticatedUser } from "@/oauth.js"
+import { ensureTvClient } from "@/tvSignIn.js"
 import { apiErr } from "@/common.js"
 import type { Context } from "@/router.js"
 import { database, initDatabase } from "@/db.js";
@@ -224,4 +225,5 @@ server.listen({ port: parseInt(env.PORT), host: env.HOST })
 
         initDatabase();
         await ensureCanonicalClient();
+        await ensureTvClient();
     });

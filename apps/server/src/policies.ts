@@ -1,3 +1,4 @@
+import { TV_CLIENT_ID } from "@/oauth.js";
 import { createAuthorize, type Policies, type Refusal } from "@/policy.js";
 
 function refusal(error: Refusal["error"], message: string): Refusal {
@@ -193,7 +194,7 @@ export const POLICIES = {
         revokeApp: {
             access: "user",
             firstParty: true,
-            resource: { kind: "app", id: input => input.id, alsoFor: "ROOT", onlyIf: app => app.canonical === true, missing: APP_NOT_FOUND, denied: APP_NOT_FOUND }
+            resource: { kind: "app", id: input => input.id, alsoFor: "ROOT", onlyIf: app => app.canonical === true || app.tv === true, missing: APP_NOT_FOUND, denied: APP_NOT_FOUND }
         },
         getAllOwnedApps: { access: "user", firstParty: true },
         createApp: { access: "user", firstParty: true },
@@ -230,12 +231,26 @@ export const POLICIES = {
 
     auth: {
         authorize: { access: "public" },
-        grantConsent: { access: "user", firstParty: true },
+        grantConsent: {
+            access: "user",
+            firstParty: true,
+
+            // The other way to a TV's token, which has to be as hard as approving one below.
+            recentSignIn: input => input.clientId === TV_CLIENT_ID
+        },
         token: { access: "public" },
 
         // The token being moved is the credential, so there's nobody to be signed in as yet.
         session: { access: "public" },
         signInWithPassword: { access: "public" },
+
+        // Approving a TV hands out a token that, unlike the website's own session, isn't tied to a browser. It can only
+        // read, but that still includes what is private. So a session alone doesn't do: it takes having just signed in,
+        // which a script injected into the website can't do.
+        startTvSignIn: { access: "public" },
+        pollTvSignIn: { access: "public" },
+        findTvSignIn: { access: "user", firstParty: true, recentSignIn: true },
+        answerTvSignIn: { access: "user", firstParty: true, recentSignIn: true },
         hackatimeCallback: { access: "public" },
         continue: { access: "public" }
     },

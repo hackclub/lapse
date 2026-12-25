@@ -146,7 +146,13 @@ export default function OAuthAuthorize() {
       continueUrl.searchParams.set("consentToken", result.token);
       window.location.href = continueUrl.href;
     }
-    catch {
+    catch (error) {
+      // Lapse for TV takes a recent sign-in. Afterwards they land back here, to be asked again.
+      if (typeof error === "object" && error !== null && "code" in error && error.code === "REAUTHENTICATION_REQUIRED") {
+        router.push(`/auth?force=1&redirect=${encodeURIComponent(router.asPath)}`);
+        return;
+      }
+
       setError("Unable to process authorization.");
       setIsLoading(false);
     }

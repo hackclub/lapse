@@ -16,7 +16,8 @@ import { HackatimeOAuthApi } from "@/hackatime.js";
 import { slackQueryProfile } from "@/slack.js";
 import { checkAccessToken, issueSessionTokenFrom, oauthSrv, revokeAccessToken, verifySecretHash } from "@/oauth.js";
 import { isFromWebsite, sessionCookieOf, setSessionCookie } from "@/session.js";
-import { apiErr, apiOk } from "@/common.js";
+import { apiErr, apiOk, Err } from "@/common.js";
+import { answerTvSignIn, findTvSignIn, pollTvSignIn, startTvSignIn, TV_CODE_LIFETIME_SECONDS, TV_POLL_INTERVAL_SECONDS } from "@/tvSignIn.js";
 import type * as safe from "@/secrets.js";
 
 const os = implement(authRouterContract)
@@ -386,6 +387,44 @@ export default os.router({
 
             logInfo(`Password sign-in for ${user.handle}.`);
             return apiOk({ redirectUri: location });
+        }),
+
+    startTvSignIn: os.startTvSignIn
+        .use(authorize("auth.startTvSignIn"))
+        .handler(async (req) => {
+            const started = await startTvSignIn(req.input);
+            if (started instanceof Err)
+                return started.toApiError();
+
+            const url = new URL("/tv", env.WEB_BASE_URL);
+            const complete = new URL(url);
+            complete.searchParams.set("code", started.userCode);
+
+            return apiOk({
+                ...started,
+                verificationUrl: url.href,
+                verificationUrlComplete: complete.href,
+                expiresIn: TV_CODE_LIFETIME_SECONDS,
+                interval: TV_POLL_INTERVAL_SECONDS
+            });
+        }),
+
+    pollTvSignIn: os.pollTvSignIn
+        .use(authorize("auth.pollTvSignIn"))
+        .handler(async (req) => apiOk(await pollTvSignIn(req.input.pollToken))),
+
+    findTvSignIn: os.findTvSignIn
+        .use(authorize("auth.findTvSignIn"))
+        .handler(async (req) => {
+            const result = await findTvSignIn(req.context.user.id, req.input.code);
+            return result instanceof Err ? result.toApiError() : apiOk(result);
+        }),
+
+    answerTvSignIn: os.answerTvSignIn
+        .use(authorize("auth.answerTvSignIn"))
+        .handler(async (req) => {
+            const result = await answerTvSignIn(req.context.actor, req.input.code, req.input.approve);
+            return result instanceof Err ? result.toApiError() : apiOk({});
         }),
 
     // The routes below are not defined in the contracts, as we don't want the client to be calling them directly! We only want to access them through redirects.
