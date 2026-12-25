@@ -150,7 +150,7 @@ const EXPECTED: Record<string, Expectation> = {
     "hackatime.timelapsesForProject": anyone,
 
     "auth.authorize": anyone,
-    "auth.grantConsent": website,
+    "auth.grantConsent": websiteRecently,
     "auth.session": anyone,
     "auth.token": anyone,
     "auth.signInWithPassword": anyone,
@@ -222,7 +222,7 @@ function expectedOutcome(expectation: Expectation, actor: ExternalActor | null, 
     const onWebsite = actor.scopes.includes("elevated");
     const level = LEVELS[actor.user.permissionLevel];
 
-    // Being an administrator wears off an hour after signing in, as does approving a TV. Nothing else about a session does.
+    // Being an administrator wears off an hour after signing in, as does connecting an app or a TV. Nothing else about a session does.
     const signedInRecently = Date.now() - actor.authenticatedAt.getTime() < 60 * 60 * 1000;
 
     if (expectation.for === "admins") {

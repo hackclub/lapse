@@ -1,4 +1,3 @@
-import { TV_CLIENT_ID } from "@/oauth.js";
 import { createAuthorize, type Policies, type Refusal } from "@/policy.js";
 
 function refusal(error: Refusal["error"], message: string): Refusal {
@@ -231,13 +230,8 @@ export const POLICIES = {
 
     auth: {
         authorize: { access: "public" },
-        grantConsent: {
-            access: "user",
-            firstParty: true,
-
-            // The other way to a TV's token, which has to be as hard as approving one below.
-            recentSignIn: input => input.clientId === TV_CLIENT_ID
-        },
+        // Like approving a TV below, this connects something that keeps its access after the session is gone.
+        grantConsent: { access: "user", firstParty: true, recentSignIn: true },
         token: { access: "public" },
 
         // The token being moved is the credential, so there's nobody to be signed in as yet.

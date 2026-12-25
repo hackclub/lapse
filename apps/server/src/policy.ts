@@ -25,8 +25,8 @@ export type Policy<TInput = unknown> =
     | ({
         access: "user";
 
-        /** Only within the hour after the user signed in, as administrator powers are - always, or for some inputs. */
-        recentSignIn?: true | ((input: TInput) => boolean);
+        /** Only within the hour after the user signed in, as administrator powers are. */
+        recentSignIn?: true;
     } & Requirements<TInput>)
 
     /** A signed-in user, or a program key. */
@@ -184,8 +184,7 @@ export async function decide(policy: Policy, actor: ExternalActor | null, input:
     if (missing)
         throw missingScope(missing, required);
 
-    const recentSignIn = policy.access === "user" && policy.recentSignIn;
-    if (policy.level || (typeof recentSignIn === "function" ? recentSignIn(input) : recentSignIn))
+    if (policy.level || (policy.access === "user" && policy.recentSignIn))
         requireRecentSignIn(actor);
 
     if (!policy.resource)
