@@ -10,9 +10,10 @@ import { useAuth } from "@/hooks/useAuth";
 import RootLayout from "@/components/layout/RootLayout";
 import { ProfilePicture } from "@/components/entity/ProfilePicture";
 import { Button } from "@/components/ui/Button";
+import { CodeInput } from "@/components/ui/CodeInput";
 
 /** The letters a code is made of. Anything else typed is a slip. */
-const NOT_IN_CODE = /[^BCDFGHJKLMNPQRSTVWXZ]/g;
+const IN_CODE = /^[BCDFGHJKLMNPQRSTVWXZ]$/;
 const CODE_LENGTH = 6;
 
 const FAILED = "Something went wrong. Check your connection and try again.";
@@ -24,8 +25,13 @@ type Step =
     | { is: "approved" }
     | { is: "denied" };
 
-function formatCode(typed: string) {
-    const letters = typed.toUpperCase().replace(NOT_IN_CODE, "").slice(0, CODE_LENGTH);
+/** The letters of a code as it was in the link, without the dash. */
+function lettersOf(code: unknown) {
+    return typeof code === "string" ? [...code.toUpperCase()].filter(x => IN_CODE.test(x)).join("").slice(0, CODE_LENGTH) : "";
+}
+
+/** A code as the TV shows it. */
+function formatCode(letters: string) {
     return letters.length > 3 ? `${letters.slice(0, 3)}-${letters.slice(3)}` : letters;
 }
 
@@ -94,7 +100,7 @@ export default function Page() {
             return;
 
         hasStarted.current = true;
-        const code = formatCode(typeof router.query["code"] === "string" ? router.query["code"] : "");
+        const code = lettersOf(router.query["code"]);
         setTyped(code);
 
         if (!auth.currentUser)
@@ -121,7 +127,7 @@ export default function Page() {
         }
     }
 
-    const shown = step.is === "loading" ? { is: "asking" as const, code: typed || "BCD-FGH" } : step;
+    const shown = step.is === "loading" ? { is: "asking" as const, code: formatCode(typed) || "BCD-FGH" } : step;
 
     return (
         <RootLayout title="Sign in on your TV - Lapse">
@@ -135,26 +141,25 @@ export default function Page() {
                             </div>
 
                             <div className="w-full flex flex-col gap-3">
-                                <input
+                                <CodeInput
                                     value={typed}
-                                    onChange={ev => setTyped(formatCode(ev.target.value))}
-                                    aria-label="Code on your TV"
-                                    aria-invalid={shown.error !== undefined}
-                                    aria-describedby={shown.error ? "code-error" : undefined}
-                                    placeholder="XXX-XXX"
-                                    autoFocus
-                                    autoCapitalize="characters"
-                                    autoComplete="one-time-code"
-                                    autoCorrect="off"
-                                    spellCheck={false}
-                                    className="w-full h-18 rounded-2xl border border-slate bg-dark text-center font-mono text-3xl font-bold tracking-widest outline-red focus:outline-2 placeholder:text-slate"
+                                    onChange={letters => {
+                                        setTyped(letters);
+                                        setStep({ is: "typing" });
+                                    }}
+                                    onComplete={find}
+                                    length={CODE_LENGTH}
+                                    pattern={IN_CODE}
+                                    label="Code on your TV"
+                                    error={shown.error !== undefined}
+                                    errorId="code-error"
                                 />
                                 {shown.error && <p id="code-error" role="alert" className="text-red">{shown.error}</p>}
                             </div>
 
                             <Button
                                 onClick={() => find(typed)}
-                                disabled={isChecking || typed.length !== CODE_LENGTH + 1}
+                                disabled={isChecking || typed.length !== CODE_LENGTH}
                                 kind="primary"
                                 className="w-full h-14! text-lg"
                             >
