@@ -41,9 +41,9 @@ export function CodeInput({ value, onChange, onComplete, length, pattern, label,
             aria-label={label}
             aria-invalid={error}
             aria-describedby={error ? errorId : undefined}
-            containerClassName="w-full flex items-center justify-center gap-4 sm:gap-6"
+            containerClassName="w-full flex items-center gap-5"
             render={({ slots }) => [slots.slice(0, length / 2), slots.slice(length / 2)].map((half, i) => (
-                <div key={i} className="flex flex-1 max-w-37 gap-2">
+                <div key={i} className="flex flex-1 gap-2">
                     {half.map((slot, j) => <Slot key={j} {...slot} error={error} />)}
                 </div>
             ))}
@@ -54,8 +54,8 @@ export function CodeInput({ value, onChange, onComplete, length, pattern, label,
 function Slot({ char, isActive, hasFakeCaret, error }: SlotProps & { error?: boolean }) {
     return (
         <div className={clsx(
-            "flex-1 h-15 flex items-center justify-center rounded-xl border-2 bg-dark text-3xl font-bold transition-colors duration-150",
-            isActive ? "border-white" : error ? "border-red" : "border-slate"
+            "flex-1 h-16 flex items-center justify-center rounded-xl bg-darkless text-3xl transition-shadow duration-150",
+            error ? "ring-2 ring-red" : isActive && "ring-2 ring-white"
         )}>
             {char}
             {hasFakeCaret && <div className="w-0.5 h-7 rounded-full bg-white motion-safe:animate-caret" />}
