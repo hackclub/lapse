@@ -274,8 +274,8 @@ export default function AdminUserPage() {
                 <InfoRow label="Slack ID">
                   {u.slackId && <ExternalIdLink kind="slack" id={u.slackId} />}
                 </InfoRow>
-                <InfoRow label="Joined"><TimeAgo date={u.createdAt} /></InfoRow>
-                <InfoRow label="Last recording"><TimeAgo date={u.lastHeartbeat} /></InfoRow>
+                <InfoRow label="Joined"><TimeAgo date={u.createdAt} className="whitespace-normal" /></InfoRow>
+                <InfoRow label="Last recording"><TimeAgo date={u.lastHeartbeat} className="whitespace-normal" /></InfoRow>
               </div>
             </div>
           )}

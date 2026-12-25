@@ -71,12 +71,11 @@ function formatDateWithZone(date: Date, timeZone?: string) {
   });
 }
 
-/** The viewer's own time, and UTC beside it for admins - once only if the two are the same. */
+/** The viewer's own time, and UTC beside it for admins - unless their clock read the same as UTC on that date. */
 function formatExactTimes(date: Date, withUtc: boolean) {
   const local = formatDateWithZone(date);
-  const utc = formatDateWithZone(date, "UTC");
 
-  return withUtc && local !== utc ? [local, utc] : [local];
+  return withUtc && date.getTimezoneOffset() !== 0 ? [local, formatDateWithZone(date, "UTC")] : [local];
 }
 
 /**
@@ -123,10 +122,13 @@ function getServerClockSnapshot(): number | null {
   return null;
 }
 
-export function TimeAgo({ date, exact: showExact = false, className }: {
+/**
+ * How long ago something happened, with the exact time on hover. Admins get the two the other way around.
+ */
+export function TimeAgo({ date, stacked = false, className }: {
   date: Date | number;
-  /** Shows the exact time as the label, in the viewer's time zone (and in UTC for admins), with the elapsed time on hover instead. */
-  exact?: boolean;
+  /** Puts an admin's local time and UTC on a line each, for places too narrow to fit both on one. */
+  stacked?: boolean;
   className?: string;
 }) {
   const timestamp = typeof date === "number" ? date : date.getTime();
@@ -140,17 +142,15 @@ export function TimeAgo({ date, exact: showExact = false, className }: {
     Hence the clock: it reads as `null` while server-rendering *and* through hydration, so both sides render the
     same shape of thing and React re-renders with the real clock the moment hydration is over. The two absolute
     dates can still disagree - they're written in different timezones - which is what the suppression below is for;
-    the re-render replaces the text with elapsed time regardless.
+    the re-render replaces the text regardless.
 
     Labels that were never server-rendered - cards fetched client-side, say - get the real clock on their very
     first render, and so never flash an absolute date at anyone.
   */
   const now = useSyncExternalStore(subscribeToClock, getClockSnapshot, getServerClockSnapshot);
 
-  // UTC until hydration is over. React won't correct text that differs from the server's during hydration, so the
-  // viewer's own time zone has to arrive as a change on the re-render after it.
   const { enabled: isAdminView } = useAdminView();
-  const exactTimes = now === null ? [formatDateWithZone(exact, "UTC")] : formatExactTimes(exact, isAdminView);
+  const exactTimes = formatExactTimes(exact, isAdminView);
 
   // Where the label sits while it's hovered. The tooltip is portalled out so tables and cards can't clip it.
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
@@ -161,10 +161,10 @@ export function TimeAgo({ date, exact: showExact = false, className }: {
       dateTime={exact.toISOString()}
       onMouseEnter={e => setAnchor(e.currentTarget.getBoundingClientRect())}
       onMouseLeave={() => setAnchor(null)}
-      className={clsx("hover:underline underline-offset-2", className)}
+      className={clsx("hover:underline underline-offset-2", stacked && "whitespace-pre-line", className)}
       suppressHydrationWarning
     >
-      {showExact ? exactTimes.join(" · ") : now === null ? formatExactDate(exact) : formatTimeElapsed(exact, now)}
+      {now === null ? formatExactDate(exact) : isAdminView ? exactTimes.join(stacked ? "\n" : " · ") : formatTimeElapsed(exact, now)}
 
       {anchor && now !== null && createPortal(
         <span
@@ -175,7 +175,7 @@ export function TimeAgo({ date, exact: showExact = false, className }: {
             "fixed z-50 -translate-x-1/2 -translate-y-full pointer-events-none whitespace-pre text-center rounded-md border border-black bg-dark px-2 py-1 text-xs font-normal text-white shadow"
           )}
         >
-          {showExact ? formatTimeElapsed(exact, now) : exactTimes.join("\n")}
+          {isAdminView ? formatTimeElapsed(exact, now) : exactTimes.join("\n")}
         </span>,
         document.body
       )}

@@ -87,7 +87,7 @@ export function FlagHistory({ entity, entityKey, refreshKey = 0 }: {
                 <span className="font-mono text-[13px] text-white">{entry.entityKey}</span>
                 {entry.entity === "cohort" && <span className="text-muted"> (cohort)</span>}
               </span>
-              <span className="shrink-0 text-xs text-muted" title={new Date(entry.createdAt).toLocaleString()}>
+              <span className="shrink-0 text-xs text-muted">
                 <TimeAgo date={entry.createdAt} />
               </span>
             </p>

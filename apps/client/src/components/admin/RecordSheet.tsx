@@ -726,7 +726,7 @@ function ReferenceRow({ entity, name, def, value }: {
   if (value === null || value === undefined || value === "")
     content = <span className="text-muted/60">—</span>;
   else if (def.kind === "date" && typeof value === "number")
-    content = <span>{new Date(value).toLocaleString()} <span className="text-muted">· <TimeAgo date={value} /></span></span>;
+    content = <TimeAgo date={value} />;
   else if (entity === "user" && (name === "hackatimeId" || name === "slackId") && typeof value === "string")
     content = <ExternalIdLink kind={name === "hackatimeId" ? "hackatime" : "slack"} id={value} />;
   else if ((name === "ownerId" || name === "authorId") && typeof value === "string")

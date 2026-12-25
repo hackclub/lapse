@@ -143,7 +143,7 @@ export function TimelapseCard({ timelapse }: {
            <h1 className="font-bold text-md leading-none sm:leading-normal sm:text-xl wrap-break-word">{timelapse.name ?? "(untitled)"}</h1>
           <h2 className={clsx(
             "text-md sm:text-xl text-secondary",
-            !timelapse.isDraft && "flex gap-1 sm:gap-2"
+            !timelapse.isDraft && (adminView.enabled ? "flex flex-col" : "flex gap-1 sm:gap-2")
           )}>
             {
               !timelapse.isDraft
@@ -157,12 +157,13 @@ export function TimelapseCard({ timelapse }: {
                     >
                       @{timelapse.owner.displayName}
                     </NextLink>
-                    <Bullet />
-                    <TimeAgo date={timelapse.createdAt} className="shrink-0" />
+                    {/* Admins see the exact time, which is too long to share a line with the name. */}
+                    {!adminView.enabled && <Bullet />}
+                    <TimeAgo date={timelapse.createdAt} stacked className={adminView.enabled ? "text-sm" : "shrink-0"} />
                   </>
                 ) : (
                   <>
-                    Created <b><TimeAgo date={timelapse.createdAt} className="shrink-0" /></b>
+                    Created <b><TimeAgo date={timelapse.createdAt} stacked className="shrink-0" /></b>
                   </>
                 )
             }
