@@ -10,9 +10,10 @@ import { useAuth } from "@/hooks/useAuth";
 import RootLayout from "@/components/layout/RootLayout";
 import { ProfilePicture } from "@/components/entity/ProfilePicture";
 import { Button } from "@/components/ui/Button";
+import { CodeInput } from "@/components/ui/CodeInput";
 
 /** The letters a code is made of. Anything else typed is a slip. */
-const NOT_IN_CODE = /[^BCDFGHJKLMNPQRSTVWXZ]/g;
+const IN_CODE = /^[BCDFGHJKLMNPQRSTVWXZ]$/;
 const CODE_LENGTH = 6;
 
 const FAILED = "Something went wrong. Check your connection and try again.";
@@ -24,8 +25,13 @@ type Step =
     | { is: "approved" }
     | { is: "denied" };
 
-function formatCode(typed: string) {
-    const letters = typed.toUpperCase().replace(NOT_IN_CODE, "").slice(0, CODE_LENGTH);
+/** The letters of a code as it was in the link, without the dash. */
+function lettersOf(code: unknown) {
+    return typeof code === "string" ? [...code.toUpperCase()].filter(x => IN_CODE.test(x)).join("").slice(0, CODE_LENGTH) : "";
+}
+
+/** A code as the TV shows it. */
+function formatCode(letters: string) {
     return letters.length > 3 ? `${letters.slice(0, 3)}-${letters.slice(3)}` : letters;
 }
 
@@ -35,17 +41,14 @@ function needsSignIn(error: unknown) {
 }
 
 /** The TV across the room, so it is plain which screen this is about. */
-function Television({ children, glow = false }: { children: ReactNode; glow?: boolean }) {
+function Television({ children }: { children: ReactNode }) {
     return (
-        <div className="flex flex-col items-center w-full max-w-72" aria-hidden>
-            <div className={clsx(
-                "w-full aspect-video rounded-2xl border-4 border-slate bg-darker flex items-center justify-center transition-shadow duration-500",
-                glow && "shadow-[0_0_64px_-12px_var(--color-green)]"
-            )}>
+        <div className="flex flex-col items-center w-full max-w-56" aria-hidden>
+            <div className="w-full aspect-video rounded-xl border-3 border-slate bg-darker flex items-center justify-center">
                 {children}
             </div>
-            <div className="h-3 w-10 bg-slate" />
-            <div className="h-1.5 w-28 rounded-full bg-slate" />
+            <div className="h-2.5 w-8 bg-slate" />
+            <div className="h-1 w-22 rounded-full bg-slate" />
         </div>
     );
 }
@@ -94,7 +97,7 @@ export default function Page() {
             return;
 
         hasStarted.current = true;
-        const code = formatCode(typeof router.query["code"] === "string" ? router.query["code"] : "");
+        const code = lettersOf(router.query["code"]);
         setTyped(code);
 
         if (!auth.currentUser)
@@ -121,7 +124,7 @@ export default function Page() {
         }
     }
 
-    const shown = step.is === "loading" ? { is: "asking" as const, code: typed || "BCD-FGH" } : step;
+    const shown = step.is === "loading" ? { is: "asking" as const, code: formatCode(typed) || "BCD-FGH" } : step;
 
     return (
         <RootLayout title="Sign in on your TV - Lapse">
@@ -135,28 +138,27 @@ export default function Page() {
                             </div>
 
                             <div className="w-full flex flex-col gap-3">
-                                <input
+                                <CodeInput
                                     value={typed}
-                                    onChange={ev => setTyped(formatCode(ev.target.value))}
-                                    aria-label="Code on your TV"
-                                    aria-invalid={shown.error !== undefined}
-                                    aria-describedby={shown.error ? "code-error" : undefined}
-                                    placeholder="XXX-XXX"
-                                    autoFocus
-                                    autoCapitalize="characters"
-                                    autoComplete="one-time-code"
-                                    autoCorrect="off"
-                                    spellCheck={false}
-                                    className="w-full h-18 rounded-2xl border border-slate bg-dark text-center font-mono text-3xl font-bold tracking-widest outline-red focus:outline-2 placeholder:text-slate"
+                                    onChange={letters => {
+                                        setTyped(letters);
+                                        setStep({ is: "typing" });
+                                    }}
+                                    onComplete={find}
+                                    length={CODE_LENGTH}
+                                    pattern={IN_CODE}
+                                    label="Code on your TV"
+                                    error={shown.error !== undefined}
+                                    errorId="code-error"
                                 />
-                                {shown.error && <p id="code-error" role="alert" className="text-red">{shown.error}</p>}
+                                {shown.error && <p id="code-error" role="alert" className="text-red text-balance">{shown.error}</p>}
                             </div>
 
                             <Button
                                 onClick={() => find(typed)}
-                                disabled={isChecking || typed.length !== CODE_LENGTH + 1}
+                                disabled={isChecking || typed.length !== CODE_LENGTH}
                                 kind="primary"
-                                className="w-full h-14! text-lg"
+                                className={clsx("w-full h-14! text-lg", typed.length !== CODE_LENGTH && "text-muted!")}
                             >
                                 {isChecking ? "Checking..." : "Continue"}
                             </Button>
@@ -167,13 +169,15 @@ export default function Page() {
                         <Skeleton loading={step.is === "loading"} label="Finding your TV">
                             <div className="w-full flex flex-col items-center gap-8">
                                 <Television>
-                                    <span className="font-mono text-2xl font-bold tracking-widest">{shown.code}</span>
+                                    <span className="flex gap-3 text-3xl tracking-widest">
+                                        {shown.code.split("-").map((half, i) => <span key={i} className="-mr-[0.1em]">{half}</span>)}
+                                    </span>
                                 </Television>
 
                                 <div className="flex flex-col gap-2">
                                     <h1 className="text-3xl font-bold">Sign in on this TV?</h1>
                                     <p className="text-muted text-lg">
-                                        Make sure your TV is showing <b className="text-smoke whitespace-nowrap">{shown.code}</b>.
+                                        Only if it&apos;s showing this same code<span className="sr-only">: {shown.code}</span>.
                                     </p>
                                 </div>
 
@@ -185,9 +189,9 @@ export default function Page() {
                                     </div>
                                 </div>
 
-                                <p>
-                                    <b>Did somebody send you this link or code? Don&apos;t continue.</b> Whoever has that TV would
-                                    see everything in your account, private timelapses too. They can&apos;t change anything.
+                                <p className="text-balance">
+                                    <b>Did somebody send you this link or code? Don&apos;t continue.</b> They&apos;d
+                                    see everything in your account, even private timelapses.
                                 </p>
 
                                 <div className="w-full flex flex-col gap-3">
@@ -217,13 +221,13 @@ export default function Page() {
 
                     {shown.is === "approved" && (
                         <div role="status" className="w-full flex flex-col items-center gap-8">
-                            <Television glow>
+                            <Television>
                                 <Icon glyph="checkmark" size={72} className="text-green" />
                             </Television>
                             <div className="flex flex-col gap-2">
                                 <h1 className="text-3xl font-bold">You&apos;re signed in</h1>
                                 <p className="text-muted text-lg">Your TV will catch up in a moment.</p>
-                                <p className="text-muted text-sm">To sign it out from here, go to Settings, then Connected services.</p>
+                                <p className="text-muted text-sm text-balance">To sign it out from here, go to Settings, then Connected services.</p>
                             </div>
                         </div>
                     )}
@@ -232,7 +236,7 @@ export default function Page() {
                         <div role="status" className="w-full flex flex-col items-center gap-8">
                             <div className="flex flex-col gap-2">
                                 <h1 className="text-3xl font-bold">Nothing was signed in</h1>
-                                <p className="text-muted text-lg">That code no longer works. If somebody sent it to you, they can&apos;t get into your account with it.</p>
+                                <p className="text-muted text-lg text-balance">That code no longer works. If somebody sent it to you, they can&apos;t get into your account with it.</p>
                             </div>
                             <Button href="/" className="w-full h-14! text-lg">Go to Lapse</Button>
                         </div>
