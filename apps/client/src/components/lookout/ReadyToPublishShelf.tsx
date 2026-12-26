@@ -75,7 +75,7 @@ function ReadyCard({ draft, index }: {
       <div className="flex flex-col w-full">
         <h1 className="font-bold text-md leading-none sm:leading-normal sm:text-xl">Unpublished timelapse</h1>
         <h2 className="text-md sm:text-xl text-secondary">
-          Recorded <b><TimeAgo date={draft.createdAt} stacked /></b>
+          Recorded <b><TimeAgo date={draft.createdAt} /></b>
         </h2>
       </div>
     </motion.article>
@@ -132,7 +132,7 @@ function PausedCard({ draft, index }: {
         <div className="flex flex-col">
           <h1 className="font-bold text-md leading-none sm:leading-normal sm:text-xl">Paused recording</h1>
           <h2 className="text-md sm:text-xl text-secondary">
-            Started <b><TimeAgo date={draft.createdAt} stacked /></b>
+            Started <b><TimeAgo date={draft.createdAt} /></b>
           </h2>
         </div>
 

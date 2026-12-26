@@ -159,11 +159,11 @@ export function TimelapseCard({ timelapse }: {
                     </NextLink>
                     {/* Admins see the exact time, which is too long to share a line with the name. */}
                     {!adminView.enabled && <Bullet />}
-                    <TimeAgo date={timelapse.createdAt} stacked className={adminView.enabled ? "text-sm" : "shrink-0"} />
+                    <TimeAgo date={timelapse.createdAt} className={adminView.enabled ? "text-sm" : "shrink-0"} />
                   </>
                 ) : (
                   <>
-                    Created <b><TimeAgo date={timelapse.createdAt} stacked className="shrink-0" /></b>
+                    Created <b><TimeAgo date={timelapse.createdAt} className="shrink-0" /></b>
                   </>
                 )
             }

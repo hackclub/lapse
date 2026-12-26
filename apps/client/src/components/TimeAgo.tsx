@@ -62,20 +62,12 @@ function formatExactDate(date: Date) {
   });
 }
 
-/** Without a `timeZone`, the date is written in the viewer's own. */
-function formatDateWithZone(date: Date, timeZone?: string) {
+/** The date in the viewer's own time zone, which it names. */
+function formatDateWithZone(date: Date) {
   return date.toLocaleString("en-us", {
-    timeZone,
     month: "numeric", day: "numeric", year: "numeric",
     hour: "numeric", minute: "2-digit", timeZoneName: "short"
   });
-}
-
-/** The viewer's own time, and UTC beside it for admins - unless their clock read the same as UTC on that date. */
-function formatExactTimes(date: Date, withUtc: boolean) {
-  const local = formatDateWithZone(date);
-
-  return withUtc && date.getTimezoneOffset() !== 0 ? [local, formatDateWithZone(date, "UTC")] : [local];
 }
 
 /**
@@ -123,12 +115,13 @@ function getServerClockSnapshot(): number | null {
 }
 
 /**
- * How long ago something happened, with the exact time on hover. Admins get the two the other way around.
+ * How long ago something happened, with the exact time on hover. Admins get the two the other way around, unless the
+ * label is `alwaysElapsed`.
  */
-export function TimeAgo({ date, stacked = false, className }: {
+export function TimeAgo({ date, alwaysElapsed = false, className }: {
   date: Date | number;
-  /** Puts an admin's local time and UTC on a line each, for places too narrow to fit both on one. */
-  stacked?: boolean;
+  /** Shows admins the elapsed time as the label too, like everybody else. */
+  alwaysElapsed?: boolean;
   className?: string;
 }) {
   const timestamp = typeof date === "number" ? date : date.getTime();
@@ -150,7 +143,7 @@ export function TimeAgo({ date, stacked = false, className }: {
   const now = useSyncExternalStore(subscribeToClock, getClockSnapshot, getServerClockSnapshot);
 
   const { enabled: isAdminView } = useAdminView();
-  const exactTimes = formatExactTimes(exact, isAdminView);
+  const showExact = isAdminView && !alwaysElapsed;
 
   // Where the label sits while it's hovered. The tooltip is portalled out so tables and cards can't clip it.
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
@@ -161,10 +154,10 @@ export function TimeAgo({ date, stacked = false, className }: {
       dateTime={exact.toISOString()}
       onMouseEnter={e => setAnchor(e.currentTarget.getBoundingClientRect())}
       onMouseLeave={() => setAnchor(null)}
-      className={clsx("hover:underline underline-offset-2", stacked && "whitespace-pre-line", className)}
+      className={clsx("hover:underline underline-offset-2", className)}
       suppressHydrationWarning
     >
-      {now === null ? formatExactDate(exact) : isAdminView ? exactTimes.join(stacked ? "\n" : " · ") : formatTimeElapsed(exact, now)}
+      {now === null ? formatExactDate(exact) : showExact ? formatDateWithZone(exact) : formatTimeElapsed(exact, now)}
 
       {anchor && now !== null && createPortal(
         <span
@@ -172,10 +165,10 @@ export function TimeAgo({ date, stacked = false, className }: {
           style={{ left: anchor.left + anchor.width / 2, top: anchor.top - 6 }}
           className={clsx(
             phantomSans.className,
-            "fixed z-50 -translate-x-1/2 -translate-y-full pointer-events-none whitespace-pre text-center rounded-md border border-black bg-dark px-2 py-1 text-xs font-normal text-white shadow"
+            "fixed z-50 -translate-x-1/2 -translate-y-full pointer-events-none whitespace-nowrap rounded-md border border-black bg-dark px-2 py-1 text-xs font-normal text-white shadow"
           )}
         >
-          {isAdminView ? formatTimeElapsed(exact, now) : exactTimes.join("\n")}
+          {showExact ? formatTimeElapsed(exact, now) : formatDateWithZone(exact)}
         </span>,
         document.body
       )}
