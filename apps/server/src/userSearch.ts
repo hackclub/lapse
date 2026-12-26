@@ -90,6 +90,7 @@ type Ranking = {
 function rankIdentifier(query: string, user: SearchableUser): Ranking | null {
     const candidates: Array<[UserSearchMatchField, string | null]> = [
         ["id", user.id],
+        ["email", user.email],
         ["slackId", user.slackId],
         ["hackatimeId", user.hackatimeId]
     ];
@@ -229,6 +230,7 @@ const dependencies = (): UserSearchDependencies => ({
             OR: [
                 { id: { equals: query, mode: "insensitive" } },
                 { handle: { equals: query, mode: "insensitive" } },
+                { email: { equals: query, mode: "insensitive" } },
                 { slackId: { equals: query, mode: "insensitive" } },
                 { hackatimeId: { equals: query, mode: "insensitive" } }
             ]

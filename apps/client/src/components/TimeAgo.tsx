@@ -1,4 +1,9 @@
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import clsx from "clsx";
+
+import { phantomSans } from "@/fonts";
+import { useAdminView } from "@/hooks/useAdminView";
 
 function extractDateComponents(seconds: number) {
   seconds = Math.floor(seconds);
@@ -57,6 +62,14 @@ function formatExactDate(date: Date) {
   });
 }
 
+/** The date in the viewer's own time zone, which it names. */
+function formatDateWithZone(date: Date) {
+  return date.toLocaleString("en-us", {
+    month: "numeric", day: "numeric", year: "numeric",
+    hour: "numeric", minute: "2-digit", timeZoneName: "short"
+  });
+}
+
 /**
  * A clock shared by every elapsed-time label on the page, so that a list of a hundred of them keeps one timer
  * between them rather than a hundred. The snapshot only ever changes on a tick, as `useSyncExternalStore` requires.
@@ -101,8 +114,14 @@ function getServerClockSnapshot(): number | null {
   return null;
 }
 
-export function TimeAgo({ date, className }: {
+/**
+ * How long ago something happened, with the exact time on hover. Admins get the two the other way around, unless the
+ * label is `alwaysElapsed`.
+ */
+export function TimeAgo({ date, alwaysElapsed = false, className }: {
   date: Date | number;
+  /** Shows admins the elapsed time as the label too, like everybody else. */
+  alwaysElapsed?: boolean;
   className?: string;
 }) {
   const timestamp = typeof date === "number" ? date : date.getTime();
@@ -116,22 +135,43 @@ export function TimeAgo({ date, className }: {
     Hence the clock: it reads as `null` while server-rendering *and* through hydration, so both sides render the
     same shape of thing and React re-renders with the real clock the moment hydration is over. The two absolute
     dates can still disagree - they're written in different timezones - which is what the suppression below is for;
-    the re-render replaces the text with elapsed time regardless.
+    the re-render replaces the text regardless.
 
     Labels that were never server-rendered - cards fetched client-side, say - get the real clock on their very
     first render, and so never flash an absolute date at anyone.
   */
   const now = useSyncExternalStore(subscribeToClock, getClockSnapshot, getServerClockSnapshot);
 
+  const { enabled: isAdminView } = useAdminView();
+  const showExact = isAdminView && !alwaysElapsed;
+
+  // Where the label sits while it's hovered. The tooltip is portalled out so tables and cards can't clip it.
+  const [anchor, setAnchor] = useState<DOMRect | null>(null);
+
   return (
     <time
       // Always UTC, and so identical on both sides of the wire.
       dateTime={exact.toISOString()}
-      title={now === null ? undefined : formatExactDate(exact)}
-      className={className}
+      onMouseEnter={e => setAnchor(e.currentTarget.getBoundingClientRect())}
+      onMouseLeave={() => setAnchor(null)}
+      className={clsx("hover:underline underline-offset-2", className)}
       suppressHydrationWarning
     >
-      {now === null ? formatExactDate(exact) : formatTimeElapsed(exact, now)}
+      {now === null ? formatExactDate(exact) : showExact ? formatDateWithZone(exact) : formatTimeElapsed(exact, now)}
+
+      {anchor && now !== null && createPortal(
+        <span
+          role="tooltip"
+          style={{ left: anchor.left + anchor.width / 2, top: anchor.top - 6 }}
+          className={clsx(
+            phantomSans.className,
+            "fixed z-50 -translate-x-1/2 -translate-y-full pointer-events-none whitespace-nowrap rounded-md border border-black bg-dark px-2 py-1 text-xs font-normal text-white shadow"
+          )}
+        >
+          {showExact ? formatTimeElapsed(exact, now) : formatDateWithZone(exact)}
+        </span>,
+        document.body
+      )}
     </time>
   );
 }

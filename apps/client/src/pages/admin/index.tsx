@@ -11,7 +11,7 @@ import RootLayout from "@/components/layout/RootLayout";
 import { Modal, ModalHeader, ModalContent } from "@/components/layout/Modal";
 import { Button } from "@/components/ui/Button";
 import { TextInput } from "@/components/ui/TextInput";
-import { ExternalIdLink, StatusBadge, statusFromVisibility } from "@/components/ui/AdminOnly";
+import { ExternalIdLink, PermissionBadge, StatusBadge, statusFromVisibility } from "@/components/ui/AdminOnly";
 import { AuditLog } from "@/components/admin/AuditLog";
 import { FilterBar } from "@/components/admin/FilterBar";
 import { RecordSheet } from "@/components/admin/RecordSheet";
@@ -24,8 +24,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { sampleAdminList } from "@/samples";
 import { api } from "@/api";
 import type { IconGlyph } from "@/common";
-
-import LapseLogo from "@/assets/icon.svg";
 
 type QueryState = {
   filters: AdminFilter[];
@@ -90,8 +88,8 @@ function isAdminPanelEntity(value: string): value is AdminPanelEntity {
   return ENTITIES.includes(value as AdminPanelEntity);
 }
 
-function defaultQuery(): QueryState {
-  return { filters: [], page: 1, pageSize: 25 };
+function defaultQuery(sort?: AdminSort): QueryState {
+  return { filters: [], page: 1, pageSize: 25, sort };
 }
 
 function formatCellValue(value: unknown, kind: string): string {
@@ -1035,6 +1033,11 @@ function AdminAppsTable() {
   );
 }
 
+/** Fields left out of the table. They can still be filtered on, and edited in the record sheet. */
+const HIDDEN_TABLE_COLUMNS: Partial<Record<AdminEntity, string[]>> = {
+  user: ["bio", "profilePictureUrl"]
+};
+
 const COUNT_PAGE_SIZE = 500;
 const PUSH_PAGE_SIZE = 5;
 const RATE_LIMIT_PAUSE_SECONDS = 20;
@@ -1074,7 +1077,7 @@ const AdminEntityTable = memo(function AdminEntityTable({ entity, active, viewer
   const tableColumnKeys = [
     ...(entity === "timelapse" ? ["__thumbnail"] : []),
     ...(entity === "user" ? ["__profilePicture"] : []),
-    ...fieldKeys,
+    ...fieldKeys.filter(key => !HIDDEN_TABLE_COLUMNS[entity]?.includes(key)),
   ];
 
   const fetchData = useCallback(async () => {
@@ -1558,6 +1561,14 @@ const AdminEntityTable = memo(function AdminEntityTable({ entity, active, viewer
                         );
                       }
 
+                      if (entity === "user" && key === "permissionLevel") {
+                        return (
+                          <td key={key} className="max-w-0 px-3 py-2 align-top">
+                            <PermissionBadge level={String(row[key])} />
+                          </td>
+                        );
+                      }
+
                       if (entity === "timelapse" && key === "visibility") {
                         return (
                           <td key={key} className="max-w-0 px-3 py-2 align-top">
@@ -1622,7 +1633,7 @@ export default function AdminDashboard() {
     setVisited(new Set([...visited, shownEntity]));
   const [focusId, setFocusId] = useState<string | null>(null);
   const [queries, setQueries] = useState<Record<AdminEntity, QueryState>>({
-    user: defaultQuery(),
+    user: defaultQuery({ field: "lastHeartbeat", direction: "desc" }),
     timelapse: defaultQuery(),
     comment: defaultQuery(),
     draftTimelapse: defaultQuery(),
@@ -1696,11 +1707,11 @@ export default function AdminDashboard() {
   }
 
   if (auth.isLoading)
-    return <RootLayout showHeader={false} title="Admin Dashboard"><div /></RootLayout>;
+    return <RootLayout showHeader={true} title="Admin Dashboard"><div /></RootLayout>;
 
   if (!isAdmin) {
     return (
-      <RootLayout showHeader={false} title="Admin Dashboard">
+      <RootLayout showHeader={true} title="Admin Dashboard">
         <div className="flex flex-col items-center justify-center gap-4 p-16">
           <Icon glyph="private-outline" size={64} className="text-muted" />
           <h1 className="text-2xl font-bold">Access Denied</h1>
@@ -1712,20 +1723,13 @@ export default function AdminDashboard() {
   }
 
   return (
-    <RootLayout showHeader={false} title="Admin Dashboard">
+    <RootLayout showHeader={true} title="Admin Dashboard">
       <div className="admin-root flex w-full min-w-0 flex-col px-4 pb-10 sm:px-8 lg:px-10">
-        {/* One row: the brand and search sit level with the tab pills, and the row overlaps the panel by its 1px
-            edge so the selected tab joins it. */}
-        <header className="relative z-10 -mb-px flex items-end gap-3 pt-6 sm:pt-8">
-          <Link
-            href="/"
-            aria-label="Lapse admin - go to homepage"
-            className="-mr-4 mb-1.5 flex h-7 shrink-0 items-center gap-2.5 rounded-[9px] pr-1 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96]"
-          >
-            <LapseLogo className="h-6 w-auto" />
-            <h1 className="hidden text-base font-bold text-white sm:block">Admin</h1>
-          </Link>
+        <h1 className="sr-only">Admin</h1>
 
+        {/* One row: search sits level with the tab pills, and the row overlaps the panel by its 1px edge so the
+            selected tab joins it. */}
+        <header className="relative z-10 -mb-px flex items-end gap-3 pt-6 sm:pt-2">
           <AdminTabs tabs={tabs} active={activeEntity} onChange={handleEntityChange} />
 
           <button
